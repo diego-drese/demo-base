@@ -8,8 +8,8 @@ Resolvidas:
 - OD-03, OD-08 a OD-10 → ADR-009;
 - OD-11, OD-12 → ADR-010;
 - OD-13 → ADR-011;
-- OD-14 a OD-16 → ADR-012.
+- OD-14 a OD-16 → ADR-012;
+- OD-17 → ADR-019 (painel do super admin = área "Sistema" no `apps/web`).
 
 | OD | Assunto | Pergunta | Bloqueia |
 |---|---|---|---|
-| OD-17 | Painel do super administrador: área "Sistema" no `apps/web` ou app separado `apps/admin` | ADR-019 | blocos 8 e 10 |
