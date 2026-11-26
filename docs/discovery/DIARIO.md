@@ -505,3 +505,8 @@ projeto novo.
 **Próximo passo:** usar a casca no primeiro projeto de verdade. O texto para colar no agente está no README, e o
 roteiro em `docs/NOVO-PROJETO.md`. Melhorias da casca entram aqui, num PR para a `homolog`, e o `make docs-bundle` é
 gerado de novo.
+### 2026-11-26 — Correção: Pulse quebrando ("incomplete object")
+- O Laravel 13 vem com `cache.serializable_classes => false`: o cache não devolve objeto nenhum. O Pulse guarda listas
+  (`Collection` de `stdClass`) e datas no cache, e na segunda carga dava "incomplete object".
+- Liberadas só essas classes em `config/cache.php`; o resto continua bloqueado. Há um teste (`CacheSerializationTest`).
+- Conferido no Chrome: o Pulse abre e se atualiza sem erro novo.

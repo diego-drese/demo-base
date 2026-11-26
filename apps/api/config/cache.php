@@ -1,5 +1,7 @@
 <?php
 
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -131,6 +133,14 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Só o que o Pulse guarda no cache (listas de linhas e datas, ADR-024). O resto continua barrado: um objeto de outra
+    // classe volta como "incompleto". Precisou guardar outra classe no cache? Acrescente aqui, com o motivo.
+    'serializable_classes' => [
+        Collection::class,
+        stdClass::class,
+        Carbon\Carbon::class,
+        CarbonImmutable::class,
+        Illuminate\Support\Carbon::class,
+    ],
 
 ];
