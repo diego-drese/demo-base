@@ -27,7 +27,7 @@ const { default: App } = await import('./App.vue');
 const pw = crypto.randomUUID();
 const newPw = crypto.randomUUID();
 
-const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com' }, permissions: [], product: { name: 'Demo Base' } };
+const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com', avatar: null, home_path: null }, role: null, permissions: [] as string[], product: { name: 'Demo Base' } };
 
 async function boot(path: string) {
   const pinia = createPinia();
@@ -52,7 +52,7 @@ describe('login e sessão', () => {
       if (path.startsWith('/auth/access/')) {
         if (method === 'GET') return { data: { name: 'Novo', email: 'novo@empresa.com', first_access: true, password_hint: 'Pelo menos 8 caracteres.' } };
 
-        return { data: { ...me, user: { id: 2, name: 'Novo', email: 'novo@empresa.com' } } };
+        return { data: { ...me, user: { id: 2, name: 'Novo', email: 'novo@empresa.com', avatar: null, home_path: null } } };
       }
 
       return {};
@@ -141,5 +141,35 @@ describe('login e sessão', () => {
 
     expect(router.currentRoute.value.path).toBe('/entrar');
     wrapper.unmount();
+  });
+
+  it('sem ?voltar=, a pessoa cai na página inicial dela', async () => {
+    handler = (_method, path) => {
+      if (path === '/auth/me') throw new ApiError(401, 'Não autenticado.');
+      if (path === '/auth/login') return { data: { ...me, user: { ...me.user, home_path: '/administracao/usuarios' }, permissions: ['users.view'] } };
+
+      return { data: [], meta: { total: 0, pages: 1, page: 1, columns: [], situations: [], situation: null, filters: [], actions: [], exportable: true } };
+    };
+    const { wrapper, router } = await boot('/entrar');
+
+    await wrapper.get('[data-test="login-form"]').trigger('submit');
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/administracao/usuarios');
+    wrapper.unmount();
+  });
+
+  it('o menu e a rota respeitam a permissão; o Administrador ("*") vê tudo', async () => {
+    handler = (_method, path) => (path === '/auth/me' ? { data: me } : {});
+    const { wrapper, router } = await boot('/administracao/usuarios');
+
+    expect(router.currentRoute.value.path).toBe('/');
+    expect(wrapper.find('[data-test="nav-/administracao/usuarios"]').exists()).toBe(false);
+    wrapper.unmount();
+
+    handler = (_method, path) => (path === '/auth/me' ? { data: { ...me, permissions: ['*'] } } : {});
+    const admin = await boot('/');
+    expect(admin.wrapper.find('[data-test="nav-/administracao/usuarios"]').exists()).toBe(true);
+    admin.wrapper.unmount();
   });
 });

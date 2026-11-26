@@ -60,6 +60,17 @@ docs/         Esta documentação.
 | `POST /api/v1/auth/access-link` | pedir o link por e-mail |
 | `GET`/`POST /api/v1/auth/access/{token}` | ver de quem é o link / usar o link (com senha nova, se for o caso) |
 
+## Usuários e perfis
+- **Usuários** (Administração → Usuários) é uma tela Resource:
+  - cadastrar manda o link de primeiro acesso;
+  - ninguém é apagado, só desativado;
+  - foto recortada pelo servidor;
+  - página inicial por pessoa.
+- **Perfil** = um nome + a lista de permissões que ele concede. O **Administrador** é perfil de sistema e pode tudo.
+  Sempre sobra pelo menos um Administrador ativo, e ninguém tira o perfil de si mesmo.
+- **Permissões** são textos `recurso.acao` (`users.view`, `users.manage`), conferidas com `$user->can(...)` na API e
+  `session.can(...)` no app (que só esconde). O Administrador recebe `["*"]`.
+
 ## API: construída por domínios
 Toda regra de negócio mora num **módulo de domínio** (`app/Domain/<Modulo>`). HTTP, telas, comandos e jobs só recebem,
 validam o formato e **chamam o domínio**. É o padrão do rodaro e do seadv2.

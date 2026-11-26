@@ -5,10 +5,15 @@ export interface SessionUser {
   id: number;
   name: string;
   email: string;
+  avatar: string | null;
+  /** A tela que abre quando a pessoa entra (null = Início). */
+  home_path: string | null;
 }
 
 export interface Me {
   user: SessionUser;
+  role: { key: string; name: string } | null;
+  /** "*" = Administrador (pode tudo). */
   permissions: string[];
   product: { name: string };
 }
@@ -31,7 +36,14 @@ export const useSessionStore = defineStore('session', {
 
   actions: {
     can(permission: string | undefined): boolean {
-      return permission === undefined || this.permissions.includes(permission);
+      return permission === undefined || this.permissions.includes('*') || this.permissions.includes(permission);
+    },
+
+    /** Para onde a pessoa vai ao entrar: a página que pediu (?voltar=), a página inicial dela ou o Início. */
+    landing(back?: unknown): string {
+      if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//')) return back;
+
+      return this.user?.home_path ?? '/';
     },
 
     apply(me: Me): void {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\Identity\AccessLinkController;
+use App\Http\Controllers\Api\V1\Identity\AvatarController;
 use App\Http\Controllers\Api\V1\Identity\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +21,6 @@ Route::prefix('auth')->group(function (): void {
         Route::post('logout', [SessionController::class, 'destroy'])->name('auth.logout');
     });
 });
+
+// Fotos da equipe (ADR-005), para quem está logado.
+Route::get('avatars/{user}/{size}', AvatarController::class)->middleware('auth:sanctum')->whereNumber('size')->name('avatars.show');

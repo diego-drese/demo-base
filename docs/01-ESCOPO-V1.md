@@ -33,9 +33,10 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Link de acesso por e-mail (também é o primeiro acesso).
 - Regra de senha configurável.
 
-## 5. Usuários (Resource) — oka6: Users
+## 5. Usuários (Resource) — oka6: Users — FEITO (2026-11-26, ADR-018)
 - Nome, e-mail, foto, perfil, página inicial, ativo.
-- Enviar e reenviar acesso, encerrar sessões.
+- Enviar e reenviar acesso, desativar/reativar. (Encerrar sessões → bloco 7.)
+- Trouxe do bloco 6 o mínimo de perfis: a tabela, o Administrador e o vínculo da pessoa.
 
 ## 6. Perfis e permissões (Resource) — oka6: Profiles + Resources
 - Permissões agrupadas, sincronizadas das rotas (`permissions:sync`).

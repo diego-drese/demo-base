@@ -17,7 +17,16 @@ export interface Screen {
   permission: string;
 }
 
-export const SCREENS: Screen[] = [];
+export const SCREENS: Screen[] = [
+  {
+    path: '/administracao/usuarios',
+    resource: 'usuarios',
+    title: 'Usuários',
+    description: 'Quem opera o sistema. Ao cadastrar, a pessoa recebe por e-mail o link para o primeiro acesso.',
+    empty: 'Ninguém com esse filtro.',
+    permission: 'users.view',
+  },
+];
 
 export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {
   return screens.map((screen) => ({

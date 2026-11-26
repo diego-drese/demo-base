@@ -18,6 +18,9 @@ return [
     // Validade do link criado pelo `make admin-create` (a pessoa pode demorar a abrir o e-mail).
     'first_admin_link_minutes' => 60 * 24,
 
+    // Disco da foto das pessoas (ADR-005): local no dev, S3 em produção.
+    'avatars_disk' => env('AVATARS_DISK', 'local'),
+
     // Tentativas de login por minuto, por e-mail + IP.
     'login_attempts_per_minute' => 5,
 ];

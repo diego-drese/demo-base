@@ -7,6 +7,7 @@ namespace App\Domain\Identity\Models;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -19,14 +20,18 @@ use Illuminate\Notifications\Notifiable;
  * @property string $email
  * @property ?string $password
  * @property bool $active
+ * @property ?int $role_id
+ * @property ?string $home_path
+ * @property ?CarbonImmutable $avatar_updated_at
  * @property ?CarbonImmutable $last_login_at
+ * @property-read ?Role $role
  */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'active'];
+    protected $fillable = ['name', 'email', 'password', 'active', 'role_id', 'home_path'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -38,7 +43,25 @@ class User extends Authenticatable
             'password' => 'hashed',
             'active' => 'boolean',
             'last_login_at' => 'immutable_datetime',
+            'avatar_updated_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return BelongsTo<Role, $this> */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function isAdministrator(): bool
+    {
+        return $this->role?->isAdministrator() === true;
+    }
+
+    /** O que o perfil concede. Sem perfil, nada. */
+    public function grants(string $permission): bool
+    {
+        return $this->role?->grants($permission) === true;
     }
 
     public function hasPassword(): bool
