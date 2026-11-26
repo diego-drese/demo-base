@@ -418,3 +418,27 @@ que exige, e sessões por dispositivo).
 - O `UiAppShell` ganhou `back`, `note` e `shortcuts`.
 - Corrigido um teste instável (`UiConfirmButton`: conferia antes da ação assíncrona terminar).
 - Conferido no Chrome: atalho → Saúde com o menu da plataforma → Auditoria → Voltar para o sistema.
+
+## 2026-11-26 — Bloco 13 (Consolidar) — v1 da casca concluída
+
+- O PR #12 entrou na `homolog` por squash merge. O bloco 13 está na branch `bloco-13`.
+- **Revisão da documentação** contra as 27 ADRs e o código, feita por um agente separado (leitura independente):
+  - `ARQUITETURA.md` ganhou o que só estava nas ADRs: regras de senha e link, onde fica a foto, órfãs e `system.*` no
+    catálogo, os detalhes do backup (horários, retenção, S3, `DB_DUMP_VERIFY_SSL`), as rotas da plataforma, o
+    `Account` do portal, filtros e exportar do Resource;
+  - `PADROES.md`: tiradas as frases "a partir do bloco N" e os exemplos errados (`City::class` de outro módulo,
+    `/inicio`, nomes de módulo em português); receitas novas: tela Vue, tipo de campo novo, filtros/ordem/quem vê o
+    quê, tipo novo de pessoa;
+  - `02-COMPONENTES`, `01-ESCOPO`, `CHATGPT.md`, `NOVO-PROJETO.md` e o `.env.example` (variáveis que faltavam)
+    acertados.
+- **`make new-project` testado de ponta a ponta** ("Casca de Teste" em `~/projects/casca-teste`):
+  - `make setup`, 99 testes da API e 143 do front, `make up` e os três endereços respondendo com o nome novo.
+  - Depois tudo foi removido: containers, volumes, imagens, endereços no NPM e a pasta.
+- **Corrigido no `new-project`:**
+  - copiava a pasta inteira (iria junto o backup do banco de dev e as fotos); agora copia só o que está no Git;
+  - as citações às ADRs da casca viram "demo-base ADR-0xx", para não confundir com as ADRs do projeto novo.
+- `make proxy-remove`: tira os endereços do NPM antes de apagar um projeto.
+- `make docs-bundle` final: `docs/dist/demo-base-conhecimento.md` (55 kB), para subir no projeto do ChatGPT.
+
+**Próximo passo:** PR da `homolog` para a `main` quando o Diego quiser fechar a v1. Depois, usar a casca no primeiro
+projeto novo.

@@ -1,6 +1,7 @@
 // Cadastra (ou atualiza) no NPM local os endereços deste projeto, listados em infra/proxy-hosts.json (ADR-014).
 // Roda dentro do container `node`, que está na rede `public` junto com o NPM: `make proxy`.
 // Pode rodar quantas vezes quiser: endereço que já existe é atualizado, não duplicado.
+// Com --remover (make proxy-remove), apaga do NPM os endereços deste projeto (antes de apagar a pasta do projeto).
 import { readFileSync } from 'node:fs';
 
 const base = process.env.NPM_LOCAL_URL ?? 'http://npm-local:81/api';
@@ -41,6 +42,17 @@ async function login() {
 
 const token = await login();
 const existing = await call('GET', '/nginx/proxy-hosts', token);
+
+if (process.argv.includes('--remover')) {
+  for (const host of hosts) {
+    const found = existing.find((item) => item.domain_names.includes(host.domain));
+    if (found) {
+      await call('DELETE', `/nginx/proxy-hosts/${found.id}`, token);
+      console.log(`removido  http://${host.domain}`);
+    }
+  }
+  process.exit(0);
+}
 
 for (const host of hosts) {
   const body = {

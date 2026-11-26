@@ -47,6 +47,13 @@ docs/         Esta documentação.
 - Quem foi cadastrado nasce **sem senha** e a escolhe pelo link. O primeiro Administrador vem de `make admin-create EMAIL=...`.
 - Respostas iguais para senha errada, e-mail desconhecido e pessoa inativa (não revela quem existe). Login limitado a 5
   tentativas por minuto.
+- **Senha:** no mínimo `PASSWORD_MIN_LENGTH` (8) caracteres. Em produção, recusa senha que já vazou na internet
+  (`PASSWORD_UNCOMPROMISED`). O link de acesso vale `ACCESS_LINK_MINUTES` (15); o de primeiro acesso, 24 horas.
+- Não usa o "reset de senha" padrão do Laravel: o link de acesso faz esse papel. O model é
+  `App\Domain\Identity\Models\User` (não há `App\Models`). Traduções em `lang/pt_BR`.
+- **Foto:** recortada em quadrado no navegador e de novo no servidor, guardada em 64 e 256 px (webp) no disco
+  `AVATARS_DISK`. A equipe vê em `GET /api/v1/avatars/{id}/{tamanho}`; o cliente do portal vê a dele em
+  `/api/v1/portal/me/avatar/{tamanho}`.
 - Quem é desativado sai na próxima requisição. O app trata o `session_ended` e volta para Entrar.
 - **Verificação em duas etapas** (TOTP, ADR-021):
   - obrigatória para super administrador e para perfil com "exige MFA"; opcional para os outros, em "Meu perfil";
@@ -91,7 +98,14 @@ docs/         Esta documentação.
 - **As telas de entrar são as mesmas** (`@demo-base/auth`); o portal só chama `setApiBase('/api/v1/portal')`.
 - **A equipe cuida dos clientes** em Administração → Clientes do portal: cadastra (manda o link), bloqueia, reenvia o
   acesso, encerra sessões e zera o MFA. Não há cadastro público.
-- **Google:** desligado por padrão (`PORTAL_GOOGLE_ENABLED`). Só para quem já é cliente.
+- **Google:** desligado por padrão (`PORTAL_GOOGLE_ENABLED`). Só para quem já é cliente. As duas rotas do Google ficam
+  em `routes/web.php`, porque a volta do Google é uma navegação do navegador.
+- **Por dentro:**
+  - os dois tipos de pessoa implementam `App\Domain\Identity\Account`;
+  - `Accounts::TYPES` liga o tipo ao model e ao guard;
+  - nos controllers, `AccountType::of($request)` diz se a rota é da equipe ou do portal (nome começando com `portal.`).
+  - **Tipo novo de pessoa** (motorista, investidor): um model que implementa `Account`, um guard em `config/auth.php`
+    e uma linha em `Accounts::TYPES`.
 
 ## Usuários e perfis
 - **Usuários** (Administração → Usuários) é uma tela Resource:
@@ -108,14 +122,16 @@ docs/         Esta documentação.
     `config/permissions.php`.
   - Roda sozinho no fim de toda migration. Rota ou tela nova aparece sozinha em Administração → Perfis.
   - Um teste barra rota com login que não declara permissão.
+  - Permissão que sumiu do código vira órfã: some da tela de perfis, mas não é tirada dos perfis.
+  - `system.*` (a plataforma) nunca entra no catálogo nem passa pelo "pode tudo" do Administrador.
 - **Perfis** (Administração → Perfis): permissões em grupos, "exige MFA". O Administrador não se edita nem se apaga;
   perfil em uso não se apaga.
 - **Super administrador** (`make superadmin`):
   - passa em tudo;
-  - só ele vê o painel do sistema (`system.panel`: Saúde, Backups, Auditoria, Horizon e Pulse);
+  - só ele vê a área da plataforma (`system.panel`: Saúde, Backups, Auditoria, Horizon e Pulse);
   - só ele cria outro;
-  - MFA obrigatório (bloco 7).
-  - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
+  - MFA obrigatório.
+  - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê a plataforma.
 
 ## Área da plataforma (módulo System, ADR-024/027)
 - **Uma área com menu próprio**, como no seadv2:
@@ -128,9 +144,26 @@ docs/         Esta documentação.
     informações da instalação; os atalhos para o Horizon e o Pulse.
   - **Backups**: lista, baixar e fazer agora.
   - **Auditoria**.
-- **Backup diário** (`spatie/laravel-backup`): banco + arquivos enviados, no disco `BACKUP_DISK`, com retenção e senha
-  opcional. Só falha manda e-mail.
-- Rotas em `/api/v1/system/*`, todas com `can:system.panel`.
+- **Backup** (`spatie/laravel-backup`): banco + arquivos enviados (`storage/app/private` e `public`).
+  - **Quando:** todo dia pelo agendador. 02:00 limpa, 02:10 gera, 06:00 confere. `BACKUP_ENABLED=false` desliga.
+  - **Para onde:** o disco `BACKUP_DISK`.
+    - No dev, `backups` (`storage/app/private/backups`).
+    - Em produção, um disco fora do servidor (S3, com o pacote `league/flysystem-aws-s3-v3`).
+  - **Quanto guarda:** todos por 7 dias, um por dia por 16 dias, um por semana por 8 semanas, um por mês por 4 meses,
+    um por ano por 2 anos. Limite de `BACKUP_MAX_STORAGE_MB`.
+  - **Senha:** `BACKUP_ARCHIVE_PASSWORD` cifra o zip.
+  - **Aviso:** só falha manda e-mail, para `BACKUP_NOTIFICATION_EMAIL`.
+  - **Conexão com o banco:** o dump usa o cliente MariaDB da imagem. Com uma CA de verdade em produção,
+    `DB_DUMP_VERIFY_SSL=true`.
+- **Os sinais da fila e do agendador** também vão para o Redis (`heartbeat:worker`, `heartbeat:scheduler`): a Saúde lê
+  dali, mesmo com a API em outro servidor.
+
+| API (todas com `can:system.panel`) | Para quê |
+|---|---|
+| `GET /api/v1/system/status` | verificações, informações da instalação, atalhos |
+| `GET /api/v1/system/backups` | a lista de backups |
+| `POST /api/v1/system/backups` | fazer agora (vai para a fila; no máximo 3 a cada 10 minutos) |
+| `GET /api/v1/system/backups/download?disco=&arquivo=` | baixar um backup que está na lista |
 
 ## Estados e cidades (módulo Territory, ADR-023)
 - Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse
@@ -143,7 +176,7 @@ docs/         Esta documentação.
 - Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Plataforma → Auditoria** e o
   **Histórico** na ficha de cada registro auditado.
 - Entram: acessos (entrar, tentativa recusada, sair, senha, MFA, sessões), mudanças nos models com `use Audited`
-  (hoje usuário e perfil) e exportações. Senha, segredos e tokens nunca.
+  (usuário, perfil, cliente do portal, contato) e exportações. Senha, segredos e tokens nunca.
 - Gravação: `App\Domain\Shared\Audit` (`AuditLogger`, trait `Audited`). Leitura: módulo `Audit`. Rótulos em
   `config/audit.php`.
 - Só inclusão; o `model:prune` diário apaga o que passar de `AUDIT_RETENTION_DAYS` (365).
@@ -194,10 +227,16 @@ A maioria das telas é **uma classe PHP**: `app/Http/Panel/Resources/<Modulo>/<T
 `config/screens.php`. Ela declara:
 - as colunas, as pílulas de situação, os filtros, a busca, a ordem e a ficha;
 - o formulário: `form()` + `create()` + `update()` ligam os botões Novo e Editar;
-- a exclusão: `deletable()` + `delete()` liga o Excluir.
+- a exclusão: `deletable()` + `delete()` liga o Excluir; `editable()` esconde o Editar de um registro;
+- os filtros: `Filter::select`, `Filter::select2` (fonte do select2), `Filter::dateRange` (`{chave}_de`/`{chave}_ate`)
+  e `Filter::hidden` (só pela URL, ex.: um link vindo de outra tela);
+- quem vê o quê: `query($user)` pode restringir as linhas pela pessoa.
 
 O front tem uma tela só (`ResourceScreen`, do `@demo-base/ui`) que desenha qualquer uma. Tudo o que filtra fica na URL
 (F5 e link compartilhado mantêm a tela), e o **Exportar** (Excel/CSV) traz exatamente o que está filtrado.
+- O arquivo sai na hora, 500 linhas por vez, sem fila.
+- O CSV vem com BOM e `;`, para abrir certo no Excel.
+- Exportar fica na auditoria.
 
 | API | Para quê |
 |---|---|

@@ -33,13 +33,12 @@ fi
 
 SNAKE=${SLUG//-/_}
 
-echo "→ Copiando $SRC para $DEST"
+echo "→ Copiando $SRC para $DEST (só o que está no Git: nada de .env, dependências, backups ou fotos do dev)"
 mkdir -p "$DEST"
-rsync -a \
-  --exclude '.git/' --exclude 'node_modules/' --exclude '.pnpm-store/' --exclude 'vendor/' \
-  --exclude 'dist/' --exclude '.idea/' --exclude '.DS_Store' \
-  --exclude 'apps/api/.env' --exclude 'apps/api/storage/logs/*.log' \
-  --exclude 'apps/api/storage/framework/*-heartbeat' \
+if [ -n "$(git -C "$SRC" status --porcelain)" ]; then
+  echo "  atenção: há mudanças sem commit no demo-base; elas NÃO vão para o projeto novo." >&2
+fi
+git -C "$SRC" ls-files -z | rsync -a --from0 --files-from=- 2> >(grep -v "skipping excluded file" >&2) \
   --exclude 'docs/discovery/' --exclude 'docs/adr/' \
   --exclude 'docs/00-PROPOSTA.md' --exclude 'docs/17-OPEN-DECISIONS.md' \
   --exclude 'docs/NOVO-PROJETO.md' --exclude 'docs/CHATGPT.md' --exclude 'docs/dist/' \
@@ -57,6 +56,13 @@ export NP_SLUG=$SLUG NP_SNAKE=$SNAKE NP_TITLE=$TITLE
 for f in $FILES; do
   # Os nomes vão por variável de ambiente: o título pode ter espaço, acento ou símbolo sem quebrar o perl.
   perl -pi -e 's/demo-base/$ENV{NP_SLUG}/g; s/demo_base/$ENV{NP_SNAKE}/g; s/Demo Base/$ENV{NP_TITLE}/g' "$f"
+done
+
+# Citações às decisões da casca: "ADR-016" vira "demo-base ADR-016", para não confundir com as ADRs do projeto novo
+# (que começam do 001) e deixar claro que a decisão está no repositório do demo-base (ADR-013).
+FILES=$(grep -rIlE --exclude-dir=.git --exclude-dir=adr 'ADR-[0-9]{3}' . || true)
+for f in $FILES; do
+  perl -pi -e 's/(?<![\w-])ADR-(\d{3})/demo-base ADR-$1/g' "$f"
 done
 
 # Porta do MySQL (a única publicada): a primeira livre a partir de 33361, olhando os outros projetos e o que está no ar.
@@ -93,6 +99,8 @@ cat > docs/adr/README.md <<'EOF'
 
 Uma decisão por arquivo: `ADR-001-titulo-curto.md`, com Status, Data, Origem e a decisão em tópicos.
 As decisões da casca já estão em `docs/ARQUITETURA.md` e `docs/PADROES.md`; aqui entram só as deste projeto.
+Uma citação "demo-base ADR-0xx" no código ou nos documentos aponta para a decisão da casca, no repositório demo-base
+(`docs/adr`), e serve só para saber de onde veio.
 EOF
 
 echo "→ Git novo (branch main)"

@@ -29,8 +29,11 @@ O que a casca já resolve e NÃO deve ser reinventado nem perguntado de novo:
 - Stack: Laravel 13 / PHP 8.4 (só API em /api/v1), MySQL 8.4, Redis, Horizon, Pulse; Vue 3 + TypeScript + Tailwind 4 +
   Pinia; Docker + Makefile; no dev, o Nginx Proxy Manager local na porta 80 com endereços <slug>.localhost (sem portas
   por projeto); testes PHPUnit (MySQL real) e Vitest.
-- Login (senha, link por e-mail, esqueci a senha), MFA opcional, sessões por dispositivo, usuários com foto,
-  perfis com permissões agrupadas (vindas das rotas), auditoria, backup, estados e cidades do IBGE.
+- Login (senha, link por e-mail, esqueci a senha), MFA (obrigatório para o super administrador e para perfis que
+  exigem; opcional para os outros), sessões por dispositivo, usuários com foto, perfis com permissões agrupadas (vindas
+  das rotas), auditoria, backup, estados e cidades do IBGE.
+- Área da plataforma (super administrador) com menu próprio: saúde, backups, auditoria, Horizon e Pulse.
+- Exemplo "Contatos" (cadastro completo + painel com gráficos) para copiar; `make remove-example` tira.
 - Dois apps: web (equipe) e portal (cliente da empresa, tabela e login próprios).
 - Telas de lista/cadastro pelo padrão Resource (uma classe PHP por tela); telas especiais em Vue com os componentes Ui*.
 - Componentes padrão: select2 com busca no servidor (10 itens) e dependente, editor de texto, moeda em centavos,

@@ -43,7 +43,7 @@ lista `ONLY_LOGGED_IN` do teste.
 
 ## Criar um super administrador
 `make superadmin NAME="Equipe Técnica" EMAIL=tecnico@empresa.com`. A pessoa recebe o link de primeiro acesso (24 horas),
-escolhe a senha e, a partir do bloco 7, configura o MFA, que é obrigatório. Pela tela, só um super administrador marca
+escolhe a senha e configura o MFA, que é obrigatório. Pela tela, só um super administrador marca
 outro.
 
 ## Alguém perdeu o celular do MFA
@@ -56,7 +56,10 @@ outro.
    antes → depois.
 2. Opcional, no model:
    - `protected array $auditIgnored = ['views'];` para colunas que mudam sozinhas;
-   - `protected array $auditRelations = ['city_id' => City::class];` para gravar o nome, não o número;
+   - `protected array $auditRelations = ['role_id' => Role::class];` para gravar o nome, não o número (só com model
+     do mesmo módulo);
+   - `auditValue(string $key, mixed $value): mixed` para traduzir um valor com a ajuda de outro módulo, pela porta
+     dele. Exemplo: `Contact::auditValue()` usa `Territory\Ports\PlaceNames` e o histórico mostra "Porto Alegre · RS";
    - `auditLabel(): string` para o nome do registro (padrão: `name`, `title`, `email`...).
 3. Em `config/audit.php`: o tipo em `types` (ex.: `'contact' => 'Contato'`) e os campos em `fields`.
 4. Pronto: a ficha da tela Resource ganha o **Histórico** para o super administrador.
@@ -66,10 +69,11 @@ Algo com sentido próprio (aprovou, enviou, baixou): na Action,
 `config/audit.php` (`actions`). Nunca ponha senha, token ou documento inteiro em `metadata`.
 
 ## Proteger uma tela do app
-- Toda rota do app exige login, exceto as marcadas com `meta: { public: true }` em `apps/web/src/router.ts`.
-- Exigir uma permissão: `meta: { permission: 'contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:
+- Toda rota do app exige login, exceto as de `meta: { public: true }`. As de entrar vêm prontas do `@demo-base/auth`
+  (`authRoutes()`), e as regras de navegação ficam em `installAuthGuards` (`packages/auth/src/routes.ts`).
+- Exigir uma permissão: `meta: { permission: 'example.contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:
   a tela só esconde.
-- Mostrar ou esconder um botão: `useSessionStore().can('contacts.manage')`.
+- Mostrar ou esconder um botão: `useSessionStore().can('example.contacts.manage')` (`useSessionStore` vem do `@demo-base/auth`).
 - Tela só do super administrador: `permission: 'system.panel'` (nem o Administrador passa).
 
 ## Mandar um e-mail
@@ -118,11 +122,11 @@ final class ArchiveContact
 
 ## Criar uma tela de lista/cadastro (Resource)
 Uma classe PHP e uma linha em cada app. Nada de Vue. **O exemplo vivo é o Contatos** (ADR-026): copie e troque.
-1. **O domínio:** `make module n=Clientes`.
+1. **O domínio:** `make module n=Customers`.
    - O model com `use Audited;`.
-   - A migration em `database/migrations/clientes`.
+   - A migration em `database/migrations/customers`.
    - Uma Action com a regra. Exemplo: `app/Domain/Example/Actions/SaveContact.php`.
-2. **A tela:** `app/Http/Panel/Resources/Clientes/ClientesScreen.php`. Copie `app/Http/Panel/Resources/Example/ContactsScreen.php`, que
+2. **A tela:** `app/Http/Panel/Resources/Customers/CustomersScreen.php`. Copie `app/Http/Panel/Resources/Example/ContactsScreen.php`, que
    tem tudo:
    - colunas, pílulas, filtros (select2, lista, período), busca, ordenação;
    - ficha em seções;
@@ -140,13 +144,13 @@ Uma classe PHP e uma linha em cada app. Nada de Vue. **O exemplo vivo é o Conta
            Field::select2('city_id', 'Cidade', 'cities')->dependsOn('state_id', 'states'),
        ];
    }
-   public function create(User $user, array $data): Model { return app(SaveCliente::class)(null, $data); }
+   public function create(User $user, array $data): Model { return app(SaveCustomer::class)(null, $data); }
    ```
 3. **Registrar** em `config/screens.php` (`'resources' => [...]`).
 4. **No app:**
    - uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão); a rota sai sozinha;
    - o item do menu em `apps/web/src/nav.ts`.
-5. **Teste** em `tests/Feature/Clientes/ClientesTest.php`: lista, Novo, Editar, as regras e a permissão. Exemplo:
+5. **Teste** em `tests/Feature/Customers/CustomersTest.php`: lista, Novo, Editar, as regras e a permissão. Exemplo:
    `tests/Feature/Example/ContactsTest.php`.
 
 Pronto: lista com pílulas, busca, filtros, ordenação, ficha com Histórico, Novo/Editar/Excluir e exportar Excel/CSV.
@@ -274,7 +278,8 @@ async function save(): Promise<void> {
 ## Escolher de uma lista
 - **Lista curta e fixa** (tipo, situação, perfil): `UiSelect` com `:options`; `multiple` para vários.
 - **Lista grande ou do banco** (cidades, clientes): `UiSelect2`, que busca no servidor 10 por vez. Ele recebe `search` e
-  `resolve`. No bloco 3 as duas viram uma chamada ao endpoint padrão `/api/v1/options/{fonte}`.
+  `resolve`; `optionsSource('cities')` já entrega as duas, falando com `/api/v1/options/{fonte}` (receita "Criar uma
+  fonte de opções").
 - **Um depende do outro** (estado → cidade): passe `:params="{ states: form.data.states }"` no segundo e
   `waiting-text` enquanto o primeiro está vazio. Ao tirar um estado, as cidades dele saem sozinhas.
 
@@ -294,7 +299,7 @@ Editar `packages/brand/tokens.css`. Mais nada.
 1. A tela (`.vue` ou Resource) num endereço que começa com `/plataforma/` e com a permissão `system.panel`.
 2. O item no `PLATFORM.nav` do `apps/web/src/nav.ts`. O menu da plataforma aparece sozinho em todo `/plataforma/...`.
 3. A API: rota com `can:system.panel`, ou Resource com `permission(): 'system.panel'`. Nem o Administrador passa.
-4. O botão de voltar: `PLATFORM.back` no mesmo arquivo (ex.: `{ label: 'Voltar ao escritório', to: '/inicio' }`).
+4. O botão de voltar: `PLATFORM.back` no mesmo arquivo (ex.: `{ label: 'Voltar ao escritório', to: '/' }`).
 
 ## Fazer e restaurar um backup
 - Fazer agora: Plataforma → Backups → **Fazer backup agora**, ou `make backup`. O diário roda sozinho de madrugada.
@@ -316,6 +321,36 @@ O Vite do dev guardou a versão antiga de `@demo-base/ui`. `docker compose resta
 ## Rodar um comando no Laravel
 `make artisan c="route:list"` · `make composer c="require pacote"` · `make pnpm c="--filter @demo-base/web add pacote"`
 
----
-As receitas dos próximos blocos entram aqui à medida que forem construídos: tela Resource, tela Vue, permissão, campo,
-fonte de opções do select2 na API, auditoria, exportar, backup e restauração.
+## Criar uma tela Vue (o que não cabe no Resource)
+Painel, assistente, tela com gráfico: uma `.vue` escrita à mão com os componentes do `@demo-base/ui`.
+1. `apps/web/src/views/<assunto>/<Nome>View.vue`. Dados pela API com `api(...)` (receita "Chamar a API num front").
+   Exemplo: `views/example/ContactsDashboardView.vue`.
+2. A rota em `apps/web/src/router.ts`, dentro da moldura (`children`), com `meta: { permission: '...' }`.
+3. O item no `apps/web/src/nav.ts` (ou no `PLATFORM.nav`, se for da plataforma).
+4. Um teste em `apps/web/src/*.test.ts` com a API de mentira (`vi.mock('@demo-base/api-client')`).
+
+## Criar um tipo de campo novo no Resource
+1. `app/Http/Panel/Field.php`: um método estático (ex.: `Field::color()`) com o `type` e as regras de validação.
+2. `packages/ui/src/resource/FieldInput.vue`: como desenhar esse `type` (com um componente `Ui*` que já existe, ou um
+   novo, pela receita "Criar um componente").
+3. Teste nos dois lados (`tests/Feature/Panel/ResourceTest.php` e `packages/ui/src/resource/resource.test.ts`).
+
+## Filtrar, ordenar e limitar o que cada um vê numa tela Resource
+- **Filtros na barra:**
+  - `Filter::select('etiqueta', 'Etiqueta', [...], fn ($q, $v) => ...)`;
+  - `Filter::select2('estado', 'Estado', 'states', fn ($q, $id) => ...)`;
+  - `Filter::dateRange('cadastro', 'Cadastrado em', 'created_at')`.
+- **Filtro só pela URL** (link vindo de outra tela): `Filter::hidden('contato', fn ($q, $v) => ...)`.
+- **Ordenar clicando no título:** `sortable(): ['name' => 'name']`. A ordem padrão vem de `order()`.
+- **Cada um vê só o que é dele:** no `query(User $user)`, ex.: `Order::query()->where('seller_id', $user->id)`. A ficha, as
+  ações e o exportar passam pelo mesmo `query()`.
+- **Exportar:** já vem ligado (`exportable()` devolve `false` para desligar). Sai o que está filtrado, com as colunas
+  da lista.
+
+## Criar um tipo novo de pessoa que entra no sistema (além da equipe e do cliente do portal)
+1. Model em `app/Domain/Identity/Models` que implementa `App\Domain\Identity\Account` (copie `PortalUser`), com a
+   tabela dele.
+2. Um guard em `config/auth.php` e uma linha em `Accounts::TYPES` (`app/Domain/Identity/Accounts.php`).
+3. As rotas copiando o bloco `portal` de `routes/modules/identity.php`, com outro prefixo e o nome começando com o mesmo
+   prefixo. O `AccountType` precisa saber dele.
+4. Um app (copie `apps/portal`) chamando `setApiBase('/api/v1/<prefixo>')`.
