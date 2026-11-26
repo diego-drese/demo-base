@@ -6,19 +6,16 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        // Rotas que não são de nenhum domínio (as telas genéricas: Resource, opções, exportar), em /api/v1.
+        // As rotas de cada domínio ficam em routes/modules/<modulo>.php e o ModulesServiceProvider monta (ADR-016).
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        // Cada módulo tem o seu arquivo em routes/modules/<modulo>.php, montado em /api/v1 (PADROES.md: "Criar um módulo").
-        then: function (): void {
-            foreach (glob(base_path('routes/modules/*.php')) ?: [] as $file) {
-                Route::middleware('api')->prefix('api/v1')->group($file);
-            }
-        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Os fronts falam com a API na mesma origem (o Caddy/Vite de cada um encaminha /api): sessão por cookie + XSRF (ADR-004/008).

@@ -20,12 +20,95 @@ funcionar como está escrita, corrija a receita no mesmo PR.
 2. Uma linha em `infra/proxy-hosts.json` (endereço → nome:porta).
 3. `make proxy`.
 
-## Criar um módulo na API
-Exemplo: módulo `Billing`.
-1. `apps/api/routes/modules/billing.php`: as rotas. Já ficam em `/api/v1/...`, sem registrar em lugar nenhum.
-2. `apps/api/app/Domain/Billing/`: modelos, ações e regras do módulo.
-3. `apps/api/app/Http/Controllers/Api/V1/Billing/`: controllers finos (validam, chamam o domínio, devolvem JSON).
-4. `apps/api/tests/Feature/Billing/`: os testes.
+## Criar um módulo (domínio) na API
+Todo assunto do negócio é um módulo: `Contacts`, `Billing`, `Inventory`... (nome em inglês, no plural do que ele cuida).
+1. `make module n=Contacts`. Ele cria:
+   - `app/Domain/Contacts/` com `ContactsModule.php` e as pastas `Actions`, `Models`, `Enums`, `Data`, `Events`, `Ports`, `Listeners`, `Exceptions`;
+   - `database/migrations/contacts/`;
+   - `routes/modules/contacts.php` (já em `/api/v1`, sem registrar em lugar nenhum);
+   - `tests/Feature/Contacts/`;
+   - a linha em `config/modules.php`.
+2. Escreva na primeira linha do `ContactsModule.php` do que o módulo é dono.
+3. Tabelas: `make artisan c="make:migration create_contacts_table --path=database/migrations/contacts"`.
+4. Models em `app/Domain/Contacts/Models`.
+
+## Criar uma regra de negócio
+A regra mora numa **Action do domínio**: uma classe, um caso de uso. Quem chama (tela, controller, comando, job) não decide nada.
+```php
+// app/Domain/Contacts/Actions/ArchiveContact.php
+final class ArchiveContact
+{
+    public function __invoke(User $by, Contact $contact): void
+    {
+        if ($contact->hasOpenInvoices()) {
+            throw new DomainException('Este contato tem faturas em aberto. Quite ou cancele antes de arquivar.');
+        }
+        $contact->update(['archived_at' => now(), 'archived_by' => $by->id]);
+        event(new ContactArchived($contact->id));
+    }
+}
+```
+- A recusa é `DomainException`, com a mensagem pronta para a pessoa ler. A tela mostra como está.
+- Teste em `tests/Feature/Contacts/ArchiveContactTest.php`: o caminho feliz **e** cada recusa.
+- Precisa de algo de outro módulo? Use só o que ele oferece em `Ports` (interface) ou ouça os `Events` dele. Nunca os
+  Models ou Actions do outro: o `ModuleBoundaryTest` falha.
+
+## Criar uma tela de lista/cadastro (Resource)
+Uma classe PHP e uma linha em cada app. Nada de Vue.
+1. `app/Http/Panel/Resources/Contacts/ContactsScreen.php`:
+```php
+/** @extends Resource<Contact> */
+final class ContactsScreen extends Resource
+{
+    public static function key(): string { return 'contatos'; }              // /api/v1/resources/contatos
+    public static function path(): string { return '/cadastros/contatos'; }  // endereço no app
+    public static function label(): string { return 'Contatos'; }
+    public function permission(): string { return 'contacts.view'; }
+    public function managePermission(): ?string { return 'contacts.manage'; }
+
+    public function query(User $user): Builder { return Contact::query()->with('city'); }
+    public function columns(): array { return ['name' => ['Nome', 'strong'], 'city' => 'Cidade', 'limit_cents' => ['Limite', 'money']]; }
+    public function row(Model $c): array { return ['name' => $c->name, 'city' => $c->city?->name, 'limit_cents' => $c->limit_cents]; }
+    public function title(Model $c): string { return $c->name; }
+    public function search(Builder $q, string $term): Builder { return $q->where('name', 'like', "%{$term}%"); }
+    public function sortable(): array { return ['name' => 'name']; }
+    public function situations(): array { return ['ativos' => ['Ativos', fn ($q) => $q->whereNull('archived_at')], 'arquivados' => ['Arquivados', fn ($q) => $q->whereNotNull('archived_at')]]; }
+    public function filters(): array { return [Filter::dateRange('cadastro', 'Cadastrado em', 'created_at')]; }
+
+    public function form(User $user, ?Model $c): array
+    {
+        return [
+            Field::text('name', 'Nome')->required(),
+            Field::masked('document', 'CPF ou CNPJ', 'cpf_cnpj'),
+            Field::money('limit_cents', 'Limite de crédito'),
+            Field::select2('state', 'Estado', 'states'),
+            Field::select2('city_id', 'Cidade', 'cities')->dependsOn('state', 'states'),
+        ];
+    }
+    public function create(User $user, array $data): Model { return app(CreateContact::class)($user, $data); }
+    public function update(User $user, Model $c, array $data): void { app(UpdateContact::class)($user, $c, $data); }
+}
+```
+2. Registrar em `config/screens.php` (`'resources' => [ContactsScreen::class]`).
+3. No app: uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão). A rota sai sozinha. O item do
+   menu (`nav.ts`) chega com o login, no bloco 4.
+4. Teste em `tests/Feature/Contacts/ContactsScreenTest.php`: lista, Novo, Editar e a permissão.
+
+Pronto: lista com pílulas, busca, filtros, ordenação, ficha, Novo/Editar, exportar Excel/CSV. Os tipos de campo e de
+coluna estão em `app/Http/Panel/Field.php` e `Resource::columns()`. Uma ação além do cadastro (ex.: Arquivar) é uma
+classe que estende `Action` e chama a Action do domínio, devolvida em `actions()`.
+
+## Criar uma fonte de opções (select2)
+Para escolher de uma lista grande (cidades, clientes, produtos):
+1. `app/Http/Options/CitiesOptions.php` estendendo `OptionSource`. Defina:
+   - `key()`;
+   - `query()`, onde `params()` filtra, se depender de outro campo;
+   - `search()`, `order()`;
+   - `option()`: `value`, `label`, `hint`.
+2. Registrar em `config/screens.php` (`'options' => [...]`).
+3. Usar: num Resource com `Field::select2('city_id', 'Cidade', 'cities')`, ou numa tela Vue com
+   `optionsSource('cities')` + `UiSelect2`.
+A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o valor escolhido existe e vale para o campo de que depende.
 
 ## Chamar a API num front
 ```ts

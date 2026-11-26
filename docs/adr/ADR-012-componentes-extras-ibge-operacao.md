@@ -1,6 +1,6 @@
 # ADR-012 — Componentes extras, estados e cidades, Horizon, Pulse, backup, exemplo e manual
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 05 (perguntas 2 a 4). Resolve OD-14 a OD-16.
+**Status:** ACEITA; exportar sai em fluxo, sem fila (ADR-015) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 05 (perguntas 2 a 4). Resolve OD-14 a OD-16.
 "Com isso teremos uma casca para iniciar": **o escopo da v1 está fechado.**
 
 ## Select2 (busca remota, múltipla e dependente)

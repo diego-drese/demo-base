@@ -21,9 +21,12 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Catálogo em `/dev/componentes` e o teste que cobra exemplo + documentação de todo componente.
 - Ficaram para os blocos com API: foto com recorte (7), histórico da auditoria (8), exportar (3).
 
-## 3. Resource (padrão de lista/cadastro, ADR-011)
-- `Resource`, `Field`, `Filter`, `Action`, `Wizard` na API; `ResourceScreen` no front.
-- Fontes de opções (`/options/{source}`) e exportar CSV/XLSX.
+## 3. Resource e domínios — FEITO (2026-11-26)
+- `Resource`, `Field`, `Filter`, `Action`, `Outcome` na API.
+- Cadastro pronto (Novo/Editar/Excluir), filtros visíveis, ordenação, fontes de opções e exportar CSV/XLSX (ADR-015).
+- No front, `ResourceScreen`/`RecordDetail`/`ActionForm`/`FieldInput` em `@demo-base/ui`.
+- **API por domínios** (ADR-016): `app/Domain/<Modulo>`, `make module`, `ModuleBoundaryTest`, primeiro módulo `System`.
+- O `Wizard` ficou de fora (o rodaro tem pronto).
 
 ## 4. Entrar e sair — oka6: Auth
 - Login, logout, esqueci/redefinir senha.

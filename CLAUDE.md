@@ -14,7 +14,11 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 
 ## Convenções
 - Código e identificadores em inglês; telas, mensagens, documentação e commits em português.
-- `declare(strict_types=1)` em `app/`. Controllers finos; regra em `app/Domain/<Modulo>`. Rotas em `routes/modules/<modulo>.php`.
+- **A API é construída por domínios** (ADR-016): toda regra de negócio fica numa Action de `app/Domain/<Modulo>/Actions`.
+  Controller, tela (Resource), comando e job só chamam. Um módulo só usa de outro os `Ports` e `Events`.
+  O `ModuleBoundaryTest` barra o resto. Módulo novo: `make module n=Nome`.
+- Tela de lista/cadastro é um Resource (`app/Http/Panel/Resources/<Modulo>`), não uma tela Vue (ADR-015).
+- `declare(strict_types=1)` em `app/`. Recusa do domínio é `DomainException` com a mensagem para a pessoa.
 - Front fala com a API só pelo `@demo-base/api-client`. Componentes só de `@demo-base/ui`. Só cores semânticas.
 - Toda regra nova tem teste. Reaproveite o que já existe antes de criar (componente, composable, receita).
 - Não invente regra de negócio: na dúvida, registre em `docs/17-OPEN-DECISIONS.md` e pergunte.
@@ -29,7 +33,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 <!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
-- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-014).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-016).
 - Fontes de código para reaproveitar (ler antes de escrever):
   - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
   - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;

@@ -38,6 +38,14 @@ export { default as UiBrandLogo } from './components/UiBrandLogo.vue';
 export { default as UiStatCard } from './components/UiStatCard.vue';
 export { default as UiChart } from './components/UiChart.vue';
 
+// Telas de lista/cadastro (padrão Resource, ADR-011/015): a tela genérica e as peças dela
+export { default as ResourceScreen } from './resource/ResourceScreen.vue';
+export { default as RecordDetail } from './resource/RecordDetail.vue';
+export { default as ActionForm } from './resource/ActionForm.vue';
+export { default as FieldInput } from './resource/FieldInput.vue';
+export { optionsSource } from './resource/optionsSource';
+export type { ActionInfo, Detail, FieldInfo, FilterInfo, ListMeta, Outcome, ResourceColumn, ResourceRow } from './resource/types';
+
 // Composables
 export { useForm } from './composables/useForm';
 export { useResource } from './composables/useResource';

@@ -145,3 +145,33 @@ equipe, `packages/api-client`) não depende dela e pode começar.
     painel lateral com Esc, gráficos com as cores do tema, sem erro no console.
 
 **Próximo passo:** bloco 3 (Resource: o padrão de lista/cadastro na API, fontes de opções e exportar).
+
+## 2026-11-26 — Bloco 3 (Resource) e domínios
+
+- O PR #2 entrou na `homolog` por squash merge. O bloco 3 está na branch `bloco-3`.
+- **Resource** (ADR-015): o do rodaro, com acréscimos:
+  - Novo/Editar/Excluir prontos (`form()`, `deletable()`);
+  - filtros visíveis (select, select2, período), colunas ordenáveis;
+  - campos `select2` dependente (o servidor confere a fonte e a dependência), máscara, moeda em centavos e CEP;
+  - fontes de opções (`/api/v1/options/{fonte}`, no máximo 50);
+  - exportar CSV/XLSX em fluxo, com os mesmos filtros da lista.
+  - Ficaram de fora o escopo por unidade do rodaro e o Wizard.
+- **Diego, no meio do bloco:** "na API, vamos usar domínios, separar todas as regras… além de uma casca é o modo de
+  construir". Virou o ADR-016:
+  - `app/Domain/<Modulo>` com Actions/Models/Events/Ports;
+  - `Module` + `ModulesServiceProvider` + `config/modules.php`;
+  - `make module n=Nome`;
+  - `ModuleBoundaryTest`, que barra um módulo usar internos de outro e o domínio usar HTTP/Infrastructure;
+  - primeiro módulo: `System`.
+  - Vem do seadv2, sem schema por módulo, sem outbox e sem `office_id`.
+- Front: `ResourceScreen`, `RecordDetail`, `ActionForm`, `FieldInput` e `optionsSource` em `@demo-base/ui`;
+  `apps/web/src/screens.ts` gera as rotas.
+- Conferido: 21 testes da API, o que inclui as telas de teste "Pessoas" (lista, filtros, ordem, ficha, Novo com validação,
+  select2 dependente, Editar, Excluir em lote com bloqueio, recusa do domínio, exportar) e os de arquitetura; 5 testes da
+  tela genérica no front.
+- Receitas novas no `PADROES.md`: criar um módulo, criar uma regra de negócio, criar uma tela de cadastro, criar uma fonte
+  de opções.
+- Ainda não dá para ver uma tela Resource no navegador: elas pedem login, que chega no bloco 4. A primeira tela de
+  verdade é Usuários, no bloco 5.
+
+**Próximo passo:** bloco 4 (entrar e sair), que leva o `User` para `Domain/Identity`.
