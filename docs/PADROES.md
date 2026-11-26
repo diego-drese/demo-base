@@ -261,6 +261,23 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 ## Trocar as cores do projeto
 Editar `packages/brand/tokens.css`. Mais nada.
 
+## Fazer e restaurar um backup
+- Fazer agora: Sistema → Backups → **Fazer backup agora**, ou `make backup`. O diário roda sozinho de madrugada.
+- Baixar: Sistema → Backups → **Baixar**. O zip tem `db-dumps/` (o banco, em gzip) e `private/` + `public/` (fotos e
+  arquivos enviados).
+- **Restaurar no dev:** `make restore-db F=~/Downloads/2026-11-26-02-10-00.zip`. Pede para digitar "sim" e troca o
+  banco de dev pelo do backup.
+- **Restaurar em produção:**
+  1. Primeiro num ambiente separado: suba, restaure, entre e confira.
+  2. Depois, no servidor, com o sistema em manutenção (`php artisan down`):
+     `unzip -p backup.zip 'db-dumps/*.sql.gz' | gunzip | mysql -h HOST -u USUARIO -p BANCO`.
+  3. Os arquivos: copie `private/` e `public/` do zip para `storage/app/`.
+  4. `php artisan up`.
+- Zip com senha (`BACKUP_ARCHIVE_PASSWORD`): `unzip` pede a senha.
+
+## O app ficou em branco depois de trocar de branch
+O Vite do dev guardou a versão antiga de `@demo-base/ui`. `docker compose restart web` e recarregue a página.
+
 ## Rodar um comando no Laravel
 `make artisan c="route:list"` · `make composer c="require pacote"` · `make pnpm c="--filter @demo-base/web add pacote"`
 

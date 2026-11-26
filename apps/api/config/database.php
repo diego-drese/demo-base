@@ -62,6 +62,12 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Backup (config/backup.php): o cliente da imagem é o mariadb-dump. O MySQL do compose usa certificado
+            // próprio; a conexão segue cifrada, só não confere quem assinou. Em produção, com CA: DB_DUMP_VERIFY_SSL=true.
+            'dump' => [
+                'add_extra_option' => env('DB_DUMP_VERIFY_SSL', false) ? '--ssl-verify-server-cert' : '--skip-ssl-verify-server-cert',
+                'use_single_transaction' => true,
+            ],
         ],
 
         'mariadb' => [

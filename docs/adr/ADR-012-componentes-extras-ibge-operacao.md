@@ -42,6 +42,8 @@
   Base: `CsvExport` do seadv2. Acima de 10 mil linhas, gera em fila e avisa quando pronto. Exportar exige a permissão da tela.
 
 ## Operação: Horizon, Pulse e backup
+> Revisto pelos ADR-019 e ADR-024: tudo isso fica no menu **Sistema**, só para o super administrador (`system.panel`).
+
 - **Horizon** (filas no Redis) e **Pulse** (desempenho) instalados e configurados.
   - Abrem em `/horizon` e `/pulse`. O Caddy do `apps/web` encaminha essas rotas, como faz com `/api`, e por isso usam a
     mesma sessão.
