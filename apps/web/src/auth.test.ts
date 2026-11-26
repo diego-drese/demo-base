@@ -23,6 +23,10 @@ const { ApiError } = await import('@demo-base/api-client');
 const { routes, installGuards } = await import('./router');
 const { default: App } = await import('./App.vue');
 
+/** Senhas de teste geradas na hora: nada que pareça senha fica escrito no repositório. */
+const pw = crypto.randomUUID();
+const newPw = crypto.randomUUID();
+
 const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com' }, permissions: [], product: { name: 'Demo Base' } };
 
 async function boot(path: string) {
@@ -60,11 +64,11 @@ describe('login e sessão', () => {
     expect(router.currentRoute.value.fullPath).toBe('/entrar?voltar=/dev/componentes');
 
     await wrapper.get('input[type="email"]').setValue('ana@empresa.com');
-    await wrapper.get('input[type="password"]').setValue('s3nh4-d3-t3st3');
+    await wrapper.get('input[type="password"]').setValue(pw);
     await wrapper.get('[data-test="login-form"]').trigger('submit');
     await flushPromises();
 
-    expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({ email: 'ana@empresa.com', password: 's3nh4-d3-t3st3' });
+    expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({ email: 'ana@empresa.com', password: pw });
     // A página do Catálogo é carregada sob demanda (e é pesada): espera a navegação terminar.
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/dev/componentes'), { timeout: 5000 });
     wrapper.unmount();
@@ -103,12 +107,12 @@ describe('login e sessão', () => {
 
     expect(wrapper.text()).toContain('Bem-vindo, Novo');
     const [password, confirmation] = wrapper.findAll('input[type="password"]');
-    await password!.setValue('n0v4-s3nh4-t3st3');
-    await confirmation!.setValue('n0v4-s3nh4-t3st3');
+    await password!.setValue(newPw);
+    await confirmation!.setValue(newPw);
     await wrapper.get('[data-test="access-form"]').trigger('submit');
     await flushPromises();
 
-    expect(calls.find((call) => call.method === 'POST')).toEqual({ method: 'POST', path: '/auth/access/abc123', body: { password: 'n0v4-s3nh4-t3st3', password_confirmation: 'n0v4-s3nh4-t3st3' } });
+    expect(calls.find((call) => call.method === 'POST')).toEqual({ method: 'POST', path: '/auth/access/abc123', body: { password: newPw, password_confirmation: newPw } });
     expect(router.currentRoute.value.path).toBe('/');
     expect(wrapper.get('[data-test="home-email"]').text()).toContain('novo@empresa.com');
     wrapper.unmount();
