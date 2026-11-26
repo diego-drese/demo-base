@@ -2,7 +2,7 @@
  * O contrato da API genérica de telas (apps/api/app/Http/Controllers/Api/V1/Panel/ResourceController.php, ADR-015).
  * Base: api/resources.ts do rodaro.
  */
-import type { SelectOption, TableCell, TableColumn, Tone } from '../types';
+import type { CheckboxGroup, SelectOption, TableCell, TableColumn, Tone } from '../types';
 
 export type ResourceColumn = Required<Pick<TableColumn, 'key' | 'label'>> & { kind: NonNullable<TableColumn['kind']>; align: 'left' | 'right' | 'center'; sortable: boolean };
 
@@ -14,11 +14,13 @@ export interface ResourceRow {
 export interface FieldInfo {
   key: string;
   label: string;
-  type: 'text' | 'email' | 'mask' | 'textarea' | 'richtext' | 'date' | 'datetime' | 'money' | 'number' | 'select' | 'select2' | 'boolean' | 'file' | 'note';
+  type: 'text' | 'email' | 'mask' | 'textarea' | 'richtext' | 'date' | 'datetime' | 'money' | 'number' | 'select' | 'select2' | 'checkbox_groups' | 'boolean' | 'file' | 'note';
   required?: boolean;
   default?: unknown;
   help?: string;
   options?: SelectOption[];
+  /** checkbox_groups: os grupos e as opções de cada um. */
+  groups?: CheckboxGroup[];
   multiple?: boolean;
   mask?: 'cpf' | 'cnpj' | 'cpf_cnpj' | 'phone' | 'cep';
   /** select2: a fonte em /api/v1/options/{source}. */

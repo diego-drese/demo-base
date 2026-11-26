@@ -8,6 +8,8 @@ export interface SessionUser {
   avatar: string | null;
   /** A tela que abre quando a pessoa entra (null = Início). */
   home_path: string | null;
+  /** Super administrador: passa em tudo e vê o painel do sistema (ADR-019). */
+  is_superadmin: boolean;
 }
 
 export interface Me {

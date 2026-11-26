@@ -12,6 +12,7 @@ export { default as UiSelect2 } from './components/UiSelect2.vue';
 export { default as UiRichText } from './components/UiRichText.vue';
 export { default as UiDateRange } from './components/UiDateRange.vue';
 export { default as UiDropzone } from './components/UiDropzone.vue';
+export { default as UiCheckboxGroups } from './components/UiCheckboxGroups.vue';
 
 // Listagem
 export { default as UiDataTable } from './components/UiDataTable.vue';
@@ -60,4 +61,4 @@ export { centsToInput, formatCents, toCents, typeMoney } from './utils/money';
 export { configureLocale, formatDate, formatDateTime, isoDay, parseDate } from './utils/dates';
 export { applyMask, digits, documentProblem, isCnpj, isCpf, type MaskName } from './utils/masks';
 
-export type { ChartSeries, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';
+export type { ChartSeries, CheckboxGroup, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';

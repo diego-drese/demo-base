@@ -28,6 +28,24 @@ Esqueceu a senha? Na tela de entrar: "Esqueci a senha ou quero entrar sem senha"
 2. A pessoa recebe o link de primeiro acesso (vale 24 horas) e escolhe a senha. Perdeu o e-mail? **Reenviar acesso**.
 3. Tirar o acesso: **Desativar** (na ficha ou marcando vários). Nada é apagado; dá para reativar.
 
+## Criar uma permissão
+Quase nunca é preciso fazer nada:
+- **Tela de lista/cadastro:** `permission()` e `managePermission()` do Resource já entram no catálogo.
+- **Ação de uma tela** com permissão própria: o `permission()` da Action entra sozinho.
+- **Rota de um módulo:** declare na própria rota:
+  `Route::get('relatorios', ...)->permission('reports.view', 'Relatórios', 'Ver relatórios');`
+  (isso já aplica o `can:`).
+- **Algo sem rota nem tela** (um item de menu externo): uma linha em `config/permissions.php`.
+
+Depois, `make migrate` (ou `make artisan c="permissions:sync"`) e a permissão aparece em Administração → Perfis.
+Rota com login sem permissão faz o `PermissionsTest` falhar. Se ela deve ser só "estar logado", ponha o nome dela na
+lista `ONLY_LOGGED_IN` do teste.
+
+## Criar um super administrador
+`make superadmin NAME="Equipe Técnica" EMAIL=tecnico@empresa.com`. A pessoa recebe o link de primeiro acesso (24 horas),
+escolhe a senha e, a partir do bloco 7, configura o MFA, que é obrigatório. Pela tela, só um super administrador marca
+outro.
+
 ## Proteger uma tela do app
 - Toda rota do app exige login, exceto as marcadas com `meta: { public: true }` em `apps/web/src/router.ts`.
 - Exigir uma permissão: `meta: { permission: 'contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:

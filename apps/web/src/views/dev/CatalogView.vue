@@ -10,6 +10,7 @@ import {
   UiButton,
   UiCard,
   UiChart,
+  UiCheckboxGroups,
   UiChips,
   UiConfirmButton,
   UiDataTable,
@@ -62,6 +63,12 @@ const form = reactive({
   tags: ['vip'] as string[],
 });
 usePostalCode(() => form.postalCode, (address) => Object.assign(form, { street: address.street, city: address.city, state: address.state }));
+
+const permissionGroups = [
+  { label: 'Cadastros', options: [{ value: 'contacts.view', label: 'Ver contatos' }, { value: 'contacts.manage', label: 'Cadastrar e alterar contatos' }] },
+  { label: 'Administração', options: [{ value: 'users.view', label: 'Ver usuários' }, { value: 'users.manage', label: 'Cadastrar e alterar usuários' }, { value: 'roles.view', label: 'Ver perfis' }] },
+];
+const chosenPermissions = ref<string[]>(['contacts.view']);
 
 const kinds: SelectOption[] = [
   { value: 'person', label: 'Pessoa física', hint: 'CPF' },
@@ -222,6 +229,11 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
         <pre class="mt-3 overflow-x-auto rounded-md bg-elevated p-3 text-xs">&lt;UiSelect2 v-model="form.data.city_ids" :search="cities.search" :resolve="cities.resolve"
   :params="{ states: form.data.states }" multiple
   :waiting-text="form.data.states.length ? undefined : 'Escolha um estado primeiro.'" /&gt;</pre>
+      </UiCard>
+
+      <UiCard title="Vários em grupos" description="UiCheckboxGroups: marcar o grupo todo, contagem e busca. É o das permissões na tela de perfis.">
+        <UiCheckboxGroups v-model="chosenPermissions" :groups="permissionGroups" />
+        <p class="mt-3 text-sm text-secondary">Valor: <code>{{ JSON.stringify(chosenPermissions) }}</code></p>
       </UiCard>
 
       <!-- Editor -->

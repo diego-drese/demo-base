@@ -20,7 +20,7 @@ final class UpdateUser
     public function __construct(private readonly Avatars $avatars) {}
 
     /**
-     * @param  array{name: string, email: string, role_id?: int|null, home_path?: string|null, active?: bool, avatar?: UploadedFile|null, remove_avatar?: bool}  $data
+     * @param  array{name: string, email: string, role_id?: int|null, home_path?: string|null, active?: bool, is_superadmin?: bool, avatar?: UploadedFile|null, remove_avatar?: bool}  $data
      */
     public function __invoke(User $by, User $user, array $data): void
     {
@@ -33,6 +33,14 @@ final class UpdateUser
         $roleId = array_key_exists('role_id', $data) ? $data['role_id'] : $user->role_id;
         $staysAdmin = $active && $roleId !== null && Role::query()->whereKey($roleId)->value('key') === Role::ADMINISTRATOR;
 
+        $superadmin = array_key_exists('is_superadmin', $data) ? (bool) $data['is_superadmin'] : $user->is_superadmin;
+        if ($superadmin !== $user->is_superadmin && ! $by->is_superadmin) {
+            throw new DomainException('Só um super administrador cria ou tira outro super administrador.');
+        }
+        if ($by->is($user) && $user->is_superadmin && ! $superadmin) {
+            throw new DomainException('Você não pode tirar de si mesmo o super administrador.');
+        }
+
         if ($by->is($user) && ! $active) {
             throw new DomainException('Você não pode desativar a si mesmo.');
         }
@@ -43,7 +51,8 @@ final class UpdateUser
             throw new LastAdministrator;
         }
 
-        $user->fill(['name' => trim($data['name']), 'email' => $email, 'role_id' => $roleId, 'home_path' => $data['home_path'] ?? null, 'active' => $active])->save();
+        $user->fill(['name' => trim($data['name']), 'email' => $email, 'role_id' => $roleId, 'home_path' => $data['home_path'] ?? null, 'active' => $active]);
+        $user->forceFill(['is_superadmin' => $superadmin])->save();
 
         if (($data['avatar'] ?? null) instanceof UploadedFile) {
             $this->avatars->store($user, $data['avatar']);

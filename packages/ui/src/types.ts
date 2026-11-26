@@ -17,6 +17,12 @@ export interface Select2Page {
   total: number;
 }
 
+/** Um grupo do `UiCheckboxGroups` (ex.: "Administração" com as permissões dele). */
+export interface CheckboxGroup {
+  label: string;
+  options: { value: string; label: string }[];
+}
+
 /** Período do `UiDateRange`: datas "YYYY-MM-DD" (vazio = sem limite daquele lado). */
 export interface DateRange {
   from: string;

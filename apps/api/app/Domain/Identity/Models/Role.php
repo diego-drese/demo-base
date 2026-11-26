@@ -15,19 +15,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $key
  * @property string $name
  * @property bool $is_system
+ * @property bool $requires_mfa
  * @property list<string> $permissions
  */
 final class Role extends Model
 {
     public const string ADMINISTRATOR = 'administrador';
 
-    protected $fillable = ['key', 'name', 'is_system', 'permissions'];
+    protected $fillable = ['key', 'name', 'is_system', 'requires_mfa', 'permissions'];
 
     protected $attributes = ['permissions' => '[]', 'is_system' => false];
 
     protected function casts(): array
     {
-        return ['is_system' => 'boolean', 'permissions' => 'array'];
+        return ['is_system' => 'boolean', 'requires_mfa' => 'boolean', 'permissions' => 'array'];
     }
 
     public static function administrator(): self

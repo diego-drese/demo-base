@@ -74,7 +74,8 @@ final class ResourceController
         ])['ids'] ?? [];
         $records = $handler->standalone ? collect() : $screen->query($user)->whereKey($ids)->get();
         abort_if(! $handler->standalone && $records->count() !== count(array_unique($ids)), 404);
-        abort_unless($this->allowed($screen, $handler, $user, $records->first()), 403, 'Esta ação não está disponível aqui.');
+        // Em lote, a checagem por registro vem logo abaixo, com a mensagem de quais não podem.
+        abort_unless($this->allowed($screen, $handler, $user, $handler->bulk ? null : $records->first()), 403, 'Esta ação não está disponível aqui.');
 
         $blocked = $records->reject(fn (Model $record) => $handler->visible($user, $record));
         if ($blocked->isNotEmpty()) {

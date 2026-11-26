@@ -152,6 +152,25 @@ final class Field
         return (new self($key, $label, 'select2'))->with(['source' => $source]);
     }
 
+    /**
+     * Vários itens marcados em grupos, com "marcar o grupo todo" (UiCheckboxGroups). Ex.: as permissões de um perfil.
+     *
+     * @param  array<string, array<string, string>>  $groups  grupo => [valor => rótulo]
+     */
+    public static function checkboxGroups(string $key, string $label, array $groups): self
+    {
+        $field = new self($key, $label, 'checkbox_groups');
+        $values = [];
+        $field->extra['groups'] = [];
+        foreach ($groups as $group => $options) {
+            $field->extra['groups'][] = ['label' => $group, 'options' => array_map(static fn ($value, $text) => ['value' => $value, 'label' => $text], array_keys($options), $options)];
+            $values = [...$values, ...array_keys($options)];
+        }
+        $field->extra['multiple'] = true;
+
+        return $field->rules(['in:'.implode(',', $values)]);
+    }
+
     public static function boolean(string $key, string $label): self
     {
         return (new self($key, $label, 'boolean'))->rules(['boolean'])->default(false);

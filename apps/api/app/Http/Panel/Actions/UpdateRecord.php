@@ -49,6 +49,11 @@ final class UpdateRecord extends Action
         return $this->resource->form($user, $record);
     }
 
+    public function visible(User $user, ?Model $record): bool
+    {
+        return $record === null || $this->resource->editable($user, $record);
+    }
+
     public function values(User $user, ?Model $record): array
     {
         return $record === null ? [] : $this->resource->formValues($user, $record);

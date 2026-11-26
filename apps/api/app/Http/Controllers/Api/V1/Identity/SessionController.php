@@ -66,10 +66,11 @@ final class SessionController
                 'email' => $user->email,
                 'avatar' => AvatarController::url($user, 64),
                 'home_path' => $user->home_path,
+                'is_superadmin' => $user->is_superadmin,
             ],
             'role' => $user->role === null ? null : ['key' => $user->role->key, 'name' => $user->role->name],
-            // O Administrador pode tudo ("*"); os outros, o que o perfil concede. O front só esconde; a API barra.
-            'permissions' => $user->isAdministrator() ? ['*'] : array_values($user->role->permissions ?? []),
+            // Super administrador e Administrador podem tudo ("*"); os outros, o que o perfil concede. O front só esconde.
+            'permissions' => $user->canEverything() ? ['*'] : array_values($user->role->permissions ?? []),
             'product' => ['name' => config('app.name')],
         ]]);
     }

@@ -21,6 +21,7 @@ use Illuminate\Notifications\Notifiable;
  * @property ?string $password
  * @property bool $active
  * @property ?int $role_id
+ * @property bool $is_superadmin
  * @property ?string $home_path
  * @property ?CarbonImmutable $avatar_updated_at
  * @property ?CarbonImmutable $last_login_at
@@ -35,13 +36,15 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $attributes = ['active' => true];
+    // is_superadmin fica fora do $fillable de propósito: só CreateSuperadmin e UpdateUser mexem, com a regra do ADR-019.
+    protected $attributes = ['active' => true, 'is_superadmin' => false];
 
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
             'active' => 'boolean',
+            'is_superadmin' => 'boolean',
             'last_login_at' => 'immutable_datetime',
             'avatar_updated_at' => 'immutable_datetime',
         ];
@@ -58,10 +61,16 @@ class User extends Authenticatable
         return $this->role?->isAdministrator() === true;
     }
 
-    /** O que o perfil concede. Sem perfil, nada. */
+    /** Super administrador passa em tudo (ADR-019); os outros, o que o perfil concede. Sem perfil, nada. */
     public function grants(string $permission): bool
     {
-        return $this->role?->grants($permission) === true;
+        return $this->is_superadmin || $this->role?->grants($permission) === true;
+    }
+
+    /** Pode tudo: super administrador ou perfil Administrador. */
+    public function canEverything(): bool
+    {
+        return $this->is_superadmin || $this->isAdministrator();
     }
 
     public function hasPassword(): bool

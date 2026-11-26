@@ -27,7 +27,7 @@ const { default: App } = await import('./App.vue');
 const pw = crypto.randomUUID();
 const newPw = crypto.randomUUID();
 
-const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com', avatar: null, home_path: null }, role: null, permissions: [] as string[], product: { name: 'Demo Base' } };
+const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com', avatar: null, home_path: null, is_superadmin: false }, role: null, permissions: [] as string[], product: { name: 'Demo Base' } };
 
 async function boot(path: string) {
   const pinia = createPinia();
@@ -52,7 +52,7 @@ describe('login e sessão', () => {
       if (path.startsWith('/auth/access/')) {
         if (method === 'GET') return { data: { name: 'Novo', email: 'novo@empresa.com', first_access: true, password_hint: 'Pelo menos 8 caracteres.' } };
 
-        return { data: { ...me, user: { id: 2, name: 'Novo', email: 'novo@empresa.com', avatar: null, home_path: null } } };
+        return { data: { ...me, user: { id: 2, name: 'Novo', email: 'novo@empresa.com', avatar: null, home_path: null, is_superadmin: false } } };
       }
 
       return {};

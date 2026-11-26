@@ -6,6 +6,12 @@ import type { NavGroup } from '@demo-base/ui';
 
 export const NAV: NavGroup[] = [
   { label: 'Geral', items: [{ label: 'Início', to: '/' }] },
-  { label: 'Administração', items: [{ label: 'Usuários', to: '/administracao/usuarios', permission: 'users.view' }] },
+  {
+    label: 'Administração',
+    items: [
+      { label: 'Usuários', to: '/administracao/usuarios', permission: 'users.view' },
+      { label: 'Perfis', to: '/administracao/perfis', permission: 'roles.view' },
+    ],
+  },
   ...(import.meta.env.DEV ? [{ label: 'Desenvolvimento', items: [{ label: 'Catálogo de componentes', to: '/dev/componentes' }] }] : []),
 ];

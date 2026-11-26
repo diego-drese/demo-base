@@ -7,7 +7,7 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create module new-project docs-bundle
+.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin module new-project docs-bundle
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -87,6 +87,9 @@ module: ## Cria um módulo de domínio: make module n=Contacts (app/Domain/Conta
 
 admin-create: ## Cria um Administrador: make admin-create EMAIL=fulano@empresa.com.br
 	$(API) php artisan users:create-admin $(EMAIL)
+
+superadmin: ## Cria um super administrador (MFA obrigatório): make superadmin NAME="Fulano" EMAIL=fulano@empresa.com.br
+	$(API) php artisan users:create-superadmin $(EMAIL) --name="$(NAME)"
 
 new-project: ## Cria um projeto novo: make new-project SLUG=loja-joao NAME="Loja do João" DEST=~/projects/loja-joao
 	infra/scripts/new-project.sh "$(SLUG)" "$(NAME)" "$(DEST)"

@@ -233,3 +233,33 @@ equipe, `packages/api-client`) não depende dela e pode começar.
 - Diego, no fim do bloco 5: super administrador (flag que passa em tudo, criado por comando, MFA obrigatório desde o
   primeiro acesso, só ele vê o painel do sistema e cria outro super admin). Virou o ADR-019, distribuído nos blocos 6, 7,
   8 e 10. Em aberto: o painel fica dentro do `apps/web` ou num app separado (OD-17).
+
+## 2026-11-26 — Bloco 6 (perfis, permissões e super administrador)
+
+- Diego escolheu a opção a da OD-17: o painel do super admin é uma área "Sistema" no `apps/web`. PR #5 com squash merge.
+- **Catálogo de permissões** (ADR-020):
+  - `permissions:sync` lê as rotas (`->permission(...)`), as telas e o `config/permissions.php`;
+  - roda sozinho no fim de toda migration;
+  - permissão sumida fica órfã;
+  - `PermissionsTest` barra rota com login sem permissão.
+- **Perfis:**
+  - tela Resource, permissões em grupos (`UiCheckboxGroups`, componente novo com Catálogo e doc), "exige MFA";
+  - regras no domínio: nome único, só permissões do catálogo, Administrador intocável, perfil em uso não se apaga;
+  - o Resource ganhou `editable()`.
+- **Super administrador:**
+  - `is_superadmin`, `make superadmin`;
+  - passa em tudo; habilidade `system.panel` (Horizon, Pulse) só para ele, nem o Administrador;
+  - campo na tela de Usuários só para super admin; só ele cria ou tira outro, e ninguém tira de si.
+- Corrigido no caminho:
+  - o "pode tudo" do Administrador valia também para `viewHorizon`; agora só vale para nomes de permissão;
+  - excluir em lote um registro bloqueado dava 403 genérico; agora dá a mensagem de quais não podem.
+- Conferido:
+  - 56 testes da API, 122 do front;
+  - no Chrome:
+    - Perfis no menu, o Administrador como "Perfil de sistema";
+    - perfil novo com o grupo "meio marcado" e a ficha com o que ele concede;
+    - sem erro no console;
+  - `make migrate` sincronizou o catálogo sozinho.
+
+**Próximo passo:** bloco 7 (Meu perfil: foto com recorte, senha, MFA, que é obrigatório para super admin e para perfil
+que exige, e sessões por dispositivo).
