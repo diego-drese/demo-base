@@ -463,3 +463,45 @@ projeto novo.
   - O dev voltou ao tema Azul e ao Automático.
 
 **Próximo passo:** PR #16 (README) e este bloco, para a `main` quando o Diego quiser.
+
+## 2026-11-26 — Fechamento do dia: v1 na `main` e a aparência
+
+**O que foi feito hoje** (o detalhe de cada bloco está nas entradas acima):
+- **Blocos 7 a 13**, cada um num PR para a `homolog`, com squash merge depois do ok do Diego:
+  - #7 Meu perfil, MFA e sessões por aparelho;
+  - #8 auditoria;
+  - #9 estados e cidades do IBGE;
+  - #10 painel do sistema e backup;
+  - #11 portal do cliente e o pacote `@demo-base/auth`;
+  - #12 exemplo Contatos, `make remove-example` e a área da plataforma com menu próprio (ADR-027, pedido do Diego);
+  - #13 consolidação da documentação e o `make new-project` testado de ponta a ponta.
+- **v1 na `main`:** PR #14 (`homolog` → `main`), com merge comum.
+- **README** com a instrução para o agente usar a casca a partir de outro projeto (#15). Some do README dos projetos
+  novos.
+- **Rodada 06 → bloco 14, aparência** (#17, ADR-028): 10 temas com claro e escuro, logo, ícone e o tema de cada pessoa.
+- **#16 (`homolog` → `main`)**, com merge comum: a `main` tem tudo, e o CI ficou verde nela.
+- **`make docs-bundle`** gerado da `main` (commit `93e614c`, 57 kB), para trocar no projeto do ChatGPT.
+
+**Defeitos achados e corrigidos no caminho:**
+- login novo não pedia o MFA quando o navegador já tinha passado por ele;
+- horas das sessões 3 h adiantadas: o MySQL usava UTC;
+- desativar em lote não entrava na auditoria;
+- `UiSelect2` mostrava o número em vez do nome;
+- `make new-project` copiava backups e fotos do dev;
+- o Pint movia o marcador `[exemplo]`;
+- testes instáveis por tempo.
+
+**Estado:**
+- `main` = `homolog`, CI verde.
+- 106 testes da API e 151 do front.
+- ADR-001 a ADR-028. Nenhuma decisão em aberto (`17-OPEN-DECISIONS.md`).
+- **Contas do dev:**
+  - `tecnico@demo-base.test`: super admin com MFA;
+  - `admin@demo-base.test`: Administrador; o link de primeiro acesso não foi usado (gerar outro com
+    `make admin-create`);
+  - `carla@cliente.test`: cliente do portal.
+  - As senhas não ficam no repositório.
+
+**Próximo passo:** usar a casca no primeiro projeto de verdade. O texto para colar no agente está no README, e o
+roteiro em `docs/NOVO-PROJETO.md`. Melhorias da casca entram aqui, num PR para a `homolog`, e o `make docs-bundle` é
+gerado de novo.
