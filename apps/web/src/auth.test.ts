@@ -13,6 +13,8 @@ vi.mock('@demo-base/api-client', async (original) => {
     ...real,
     api: vi.fn(async (method: string, path: string, body?: unknown) => {
       calls.push({ method, path, body });
+      // O Catálogo (/dev/componentes) busca estados e cidades nas fontes do select2.
+      if (path.startsWith('/options/')) return { items: [], total: 0 };
 
       return handler(method, path, body);
     }),

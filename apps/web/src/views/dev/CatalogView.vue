@@ -2,10 +2,10 @@
 import { computed, reactive, ref } from 'vue';
 import {
   type AuditEntry,
-  type Select2Page,
   type SelectOption,
   type TableColumn,
   type TableRow,
+  optionsSource,
   UiAlert,
   UiAuditHistory,
   UiBadge,
@@ -54,9 +54,9 @@ const form = reactive({
   document: '',
   phone: '',
   postalCode: '',
+  stateId: null as string | number | null,
+  cityId: null as string | number | null,
   street: '',
-  city: '',
-  state: '',
   birth: '',
   password: '',
   notes: '',
@@ -65,7 +65,7 @@ const form = reactive({
   kind: 'person' as string,
   tags: ['vip'] as string[],
 });
-usePostalCode(() => form.postalCode, (address) => Object.assign(form, { street: address.street, city: address.city, state: address.state }));
+usePostalCode(() => form.postalCode, (address) => Object.assign(form, { street: address.street, stateId: address.stateId, cityId: address.cityId }));
 
 const permissionGroups = [
   { label: 'Cadastros', options: [{ value: 'contacts.view', label: 'Ver contatos' }, { value: 'contacts.manage', label: 'Cadastrar e alterar contatos' }] },
@@ -99,51 +99,19 @@ const tags: SelectOption[] = [
   { value: 'parceiro', label: 'Parceiro' },
 ];
 
-// ---------- Select2 dependente (fonte de mentira; com a API, vira /api/v1/options/{fonte})
-const fakeStates: SelectOption[] = [
-  { value: 'RS', label: 'Rio Grande do Sul' },
-  { value: 'SC', label: 'Santa Catarina' },
-  { value: 'PR', label: 'Paraná' },
-  { value: 'SP', label: 'São Paulo' },
-];
-const fakeCities = [
-  ...['Porto Alegre', 'Caxias do Sul', 'Pelotas', 'Canoas', 'Santa Maria', 'Gravataí', 'Viamão', 'Novo Hamburgo', 'São Leopoldo', 'Rio Grande', 'Alvorada', 'Passo Fundo'].map((name) => ({ name, uf: 'RS' })),
-  ...['Florianópolis', 'Joinville', 'Blumenau', 'São José', 'Chapecó', 'Itajaí', 'Criciúma', 'Jaraguá do Sul', 'Palhoça', 'Lages', 'Balneário Camboriú'].map((name) => ({ name, uf: 'SC' })),
-  ...['Curitiba', 'Londrina', 'Maringá', 'Ponta Grossa', 'Cascavel', 'São José dos Pinhais', 'Foz do Iguaçu'].map((name) => ({ name, uf: 'PR' })),
-  ...['São Paulo', 'Guarulhos', 'Campinas', 'São Bernardo do Campo', 'Santo André', 'Osasco', 'Sorocaba', 'Ribeirão Preto'].map((name) => ({ name, uf: 'SP' })),
-].map((city, index) => ({ ...city, id: index + 1 }));
-const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-const select2 = reactive({ states: ['RS', 'SC'] as (string | number)[], cities: [] as (string | number)[] });
+// ---------- Select2 dependente: as fontes de verdade da API (estados e cidades do IBGE, ADR-023)
+const statesSource = optionsSource('states');
+const citiesSource = optionsSource('cities');
+const select2 = reactive({ states: [43, 42] as (string | number)[], cities: [] as (string | number)[] });
 const cityParams = computed(() => ({ states: select2.states }));
-
-async function searchStates(query: string, _params: Record<string, unknown>, limit: number): Promise<Select2Page> {
-  const found = fakeStates.filter((state) => plain(`${state.label} ${state.value}`).includes(plain(query)));
-
-  return { items: found.slice(0, limit), total: found.length };
-}
-async function resolveStates(values: (string | number)[]): Promise<SelectOption[]> {
-  return fakeStates.filter((state) => values.includes(state.value));
-}
-async function searchCities(query: string, params: Record<string, unknown>, limit: number): Promise<Select2Page> {
-  await new Promise((resolve) => setTimeout(resolve, 300)); // simula a rede
-  const states = (params.states as string[]) ?? [];
-  const found = fakeCities.filter((city) => states.includes(city.uf) && plain(city.name).includes(plain(query)));
-
-  return { items: found.slice(0, limit).map((city) => ({ value: city.id, label: city.name, hint: city.uf })), total: found.length };
-}
-async function resolveCities(values: (string | number)[], params: Record<string, unknown>): Promise<SelectOption[]> {
-  const states = (params.states as string[]) ?? [];
-
-  return fakeCities.filter((city) => values.includes(city.id) && states.includes(city.uf)).map((city) => ({ value: city.id, label: city.name, hint: city.uf }));
-}
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // ---------- Listagem
 const situation = ref<'todos' | 'ativos' | 'inativos'>('todos');
 const all = Array.from({ length: 63 }, (_, i) => ({
   id: i + 1,
   name: ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Diego Reis', 'Elisa Prado', 'Fábio Nunes', 'Gabi Rocha'][i % 7]! + ` ${i + 1}`,
-  city: fakeCities[i % fakeCities.length]!.name,
+  city: ['Porto Alegre', 'Florianópolis', 'Curitiba', 'São Paulo', 'Caxias do Sul', 'Joinville', 'Londrina'][i % 7]!,
   limit: (i % 5) * 125000,
   since: `2026-${String((i % 11) + 1).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
   active: i % 4 !== 0,
@@ -201,8 +169,12 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
           <UiField v-model="form.birth" label="Data de nascimento" type="date" />
           <UiField v-model="form.postalCode" label="CEP" mask="cep" hint="Digite um CEP real (ex.: 90010-000): o endereço vem do ViaCEP." />
           <UiField v-model="form.street" label="Rua" />
-          <UiField v-model="form.city" label="Cidade" />
-          <UiField v-model="form.state" label="UF" />
+          <UiFormGroup v-slot="{ id }" label="Estado">
+            <UiSelect2 :id="id" v-model="form.stateId" :search="statesSource.search" :resolve="statesSource.resolve" />
+          </UiFormGroup>
+          <UiFormGroup v-slot="{ id }" label="Cidade" hint="Vem do CEP; ou escolha depois do estado.">
+            <UiSelect2 :id="id" v-model="form.cityId" :search="citiesSource.search" :resolve="citiesSource.resolve" :params="{ states: form.stateId ? [form.stateId] : [] }" :waiting-text="form.stateId ? undefined : 'Escolha o estado primeiro.'" />
+          </UiFormGroup>
           <UiPasswordInput v-model="form.password" label="Senha" autocomplete="new-password" />
           <UiFormGroup v-slot="{ id }" label="Limite de crédito" hint="Guardado em centavos.">
             <UiMoneyInput :id="id" v-model="form.limit" />
@@ -229,14 +201,14 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
             <UiSelect :id="id" v-model="form.tags" :options="tags" multiple />
           </UiFormGroup>
           <UiFormGroup v-slot="{ id }" label="Estados (UiSelect2 múltiplo)">
-            <UiSelect2 :id="id" v-model="select2.states" :search="searchStates" :resolve="resolveStates" multiple />
+            <UiSelect2 :id="id" v-model="select2.states" :search="statesSource.search" :resolve="statesSource.resolve" multiple />
           </UiFormGroup>
           <UiFormGroup v-slot="{ id }" label="Cidades dos estados escolhidos (UiSelect2 dependente)" hint="Limite de 5 aqui para ver o “continue digitando”. Tire um estado: as cidades dele saem.">
             <UiSelect2
               :id="id"
               v-model="select2.cities"
-              :search="searchCities"
-              :resolve="resolveCities"
+              :search="citiesSource.search"
+              :resolve="citiesSource.resolve"
               :params="cityParams"
               :limit="5"
               multiple
@@ -244,7 +216,8 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
             />
           </UiFormGroup>
         </div>
-        <pre class="mt-3 overflow-x-auto rounded-md bg-elevated p-3 text-xs">&lt;UiSelect2 v-model="form.data.city_ids" :search="cities.search" :resolve="cities.resolve"
+        <pre class="mt-3 overflow-x-auto rounded-md bg-elevated p-3 text-xs">const cities = optionsSource('cities');
+&lt;UiSelect2 v-model="form.data.city_ids" :search="cities.search" :resolve="cities.resolve"
   :params="{ states: form.data.states }" multiple
   :waiting-text="form.data.states.length ? undefined : 'Escolha um estado primeiro.'" /&gt;</pre>
       </UiCard>

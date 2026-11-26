@@ -173,6 +173,25 @@ Para escolher de uma lista grande (cidades, clientes, produtos):
    `optionsSource('cities')` + `UiSelect2`.
 A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o valor escolhido existe e vale para o campo de que depende.
 
+## Pôr estado e cidade num cadastro
+1. Na tabela: `$table->unsignedTinyInteger('state_id')->nullable();` e `$table->unsignedInteger('city_id')->nullable();`
+   (com `foreign` para `states`/`cities`, se quiser). O número é o código do IBGE.
+2. No Resource:
+   `Field::select2('state_id', 'Estado', 'states')` e `Field::select2('city_id', 'Cidade', 'cities')->dependsOn('state_id', 'states')`
+   (o segundo parâmetro é o nome do parâmetro na fonte). Com CEP no formulário: `Field::text('cep', 'CEP')->postalCode()`
+   e, nos dois campos, `->address('stateId')` / `->address('cityId')`.
+3. Numa tela Vue, com CEP:
+   ```ts
+   const states = optionsSource('states');
+   const cities = optionsSource('cities');
+   usePostalCode(() => form.data.cep, (a) => Object.assign(form.data, { rua: a.street, state_id: a.stateId, city_id: a.cityId }));
+   ```
+   ```vue
+   <UiSelect2 v-model="form.data.state_id" :search="states.search" :resolve="states.resolve" />
+   <UiSelect2 v-model="form.data.city_id" :search="cities.search" :resolve="cities.resolve" :params="{ states: form.data.state_id ? [form.data.state_id] : [] }" />
+   ```
+4. Exemplo vivo: o Catálogo (`/dev/componentes`), no Formulário.
+
 ## Chamar a API num front
 ```ts
 import { api, ApiError } from '@demo-base/api-client';

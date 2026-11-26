@@ -8,8 +8,11 @@ export interface Address {
   city: string;
   /** Sigla da UF (RS, SC...). */
   state: string;
-  /** Código IBGE do município: liga com a tabela `cities` (bloco 9). */
+  /** Código IBGE do município. */
   ibge: string;
+  /** Já no formato das fontes `cities` e `states` (o número é o código do IBGE): é só pôr no select2. */
+  cityId: number | null;
+  stateId: number | null;
 }
 
 interface ViaCep {
@@ -41,6 +44,8 @@ export async function lookupPostalCode(postalCode: string): Promise<Address | nu
       city: found.localidade ?? '',
       state: found.uf ?? '',
       ibge: found.ibge ?? '',
+      cityId: /^\d{7}$/.test(found.ibge ?? '') ? Number(found.ibge) : null,
+      stateId: /^\d{7}$/.test(found.ibge ?? '') ? Number(found.ibge!.slice(0, 2)) : null,
     };
   } catch {
     return null;
@@ -50,7 +55,7 @@ export async function lookupPostalCode(postalCode: string): Promise<Address | nu
 /**
  * Preenche o endereço quando o CEP fica completo (8 dígitos). Cada CEP é consultado uma vez.
  *
- *   usePostalCode(() => form.data.cep, (address) => Object.assign(form.data, { rua: address.street, ... }));
+ *   usePostalCode(() => form.data.cep, (address) => Object.assign(form.data, { rua: address.street, state_id: address.stateId, city_id: address.cityId }));
  */
 export function usePostalCode(postalCode: () => string | null | undefined, fill: (address: Address) => void): void {
   let last = '';

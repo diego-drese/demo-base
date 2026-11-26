@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Estados e cidades (ADR-023): API de localidades do IBGE, pública. `php artisan ibge:sync`.
+    'ibge' => [
+        'municipalities_url' => env('IBGE_MUNICIPALITIES_URL', 'https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado'),
+    ],
+
 ];

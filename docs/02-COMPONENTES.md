@@ -80,7 +80,7 @@ Normalmente não se usa nenhum deles direto: uma linha em `apps/web/src/screens.
 | `useLocalPage` | Paginar uma lista que já está na tela | seadv2 |
 | `useUrlQuery` | Filtros na URL (F5 e link compartilhado mantêm a tela) | prospek |
 | `useToasts` | Avisos rápidos: `success`, `error`, `info`, `warning` | allux |
-| `usePostalCode` / `lookupPostalCode` | CEP → endereço (ViaCEP, do navegador), com o código IBGE da cidade | rodaro |
+| `usePostalCode` / `lookupPostalCode` | CEP → endereço (ViaCEP, do navegador), com `stateId`/`cityId` prontos para as fontes `states`/`cities` | rodaro |
 
 ## Utilitários
 `formatCents`, `centsToInput`, `toCents`, `typeMoney` (dinheiro) · `formatDate`, `formatDateTime`, `parseDate`, `isoDay`,

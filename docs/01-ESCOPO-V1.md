@@ -54,7 +54,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Trait `Audited`, eventos de acesso.
 - Tela Auditoria (Resource), Histórico na ficha.
 
-## 9. Estados e cidades
+## 9. Estados e cidades — FEITO (2026-11-26, ADR-023)
 - Tabelas, carga do arquivo, `ibge:sync`.
 - Fontes `states` e `cities` (dependente), CEP.
 
