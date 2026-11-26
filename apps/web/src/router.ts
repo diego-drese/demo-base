@@ -23,6 +23,9 @@ export const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'home', component: HomeView },
       { path: 'perfil', name: 'profile', component: () => import('./views/profile/ProfileView.vue') },
+      // Painel do sistema: só super administrador (ADR-019/024). A Auditoria é uma tela Resource (screens.ts).
+      { path: 'sistema/saude', name: 'system.health', component: () => import('./views/system/HealthView.vue'), meta: { permission: 'system.panel' } },
+      { path: 'sistema/backups', name: 'system.backups', component: () => import('./views/system/BackupsView.vue'), meta: { permission: 'system.panel' } },
       ...screenRoutes(),
       // Só no ambiente de desenvolvimento (some do build de produção).
       ...(import.meta.env.DEV ? [{ path: 'dev/componentes', name: 'dev.catalog', component: () => import('./views/dev/CatalogView.vue') }] : []),

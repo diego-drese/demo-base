@@ -39,6 +39,8 @@ return [
         'auth.sessions_ended' => 'Sessões encerradas',
         'auth.not_me' => '"Não fui eu" num aparelho novo',
         'resource.exported' => 'Exportou uma lista',
+        'system.backup_requested' => 'Pediu um backup',
+        'system.backup_downloaded' => 'Baixou um backup',
     ],
 
     // Nomes dos campos no antes → depois.
@@ -64,6 +66,8 @@ return [
         'filters' => 'Filtros',
         'ip' => 'IP',
         'remaining' => 'Códigos restantes',
+        'disk' => 'Disco',
+        'file' => 'Arquivo',
     ],
 
     // Valores com nome (motivo de sessão encerrada, forma de entrar).

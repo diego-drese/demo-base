@@ -23,6 +23,10 @@ describe('permissões no front', () => {
 
     expect(session.can('system.panel')).toBe(true);
     const sistema = NAV.find((group) => group.label === 'Sistema');
-    expect(sistema?.items.map((item) => [item.label, item.permission])).toEqual([['Auditoria', 'system.panel']]);
+    expect(sistema?.items.map((item) => [item.label, item.permission])).toEqual([
+      ['Saúde', 'system.panel'],
+      ['Backups', 'system.panel'],
+      ['Auditoria', 'system.panel'],
+    ]);
   });
 });

@@ -8,6 +8,7 @@ use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
 
             if (time() - $last >= 30) {
                 @touch(storage_path('framework/worker-heartbeat'));
+                // Também no Redis: o painel do sistema lê daqui, mesmo com a API em outro servidor.
+                rescue(fn () => Cache::put('heartbeat:worker', time(), 600), report: false);
                 $last = time();
             }
         });

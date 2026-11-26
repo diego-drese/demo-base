@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Backups (config/backup.php). Fora do public: só a tela Sistema → Backups baixa, pela API.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/backups'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

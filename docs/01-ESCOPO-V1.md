@@ -58,7 +58,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Tabelas, carga do arquivo, `ibge:sync`.
 - Fontes `states` e `cities` (dependente), CEP.
 
-## 10. Operação — painel do super administrador (ADR-019)
+## 10. Operação — painel do super administrador (ADR-019) — FEITO (2026-11-26, ADR-024)
 - Saúde do sistema, Horizon, Pulse, backups e informações da instalação. Só super administrador (OD-17: onde fica).
 - Horizon e Pulse por permissão.
 - Backup diário + tela Backups.

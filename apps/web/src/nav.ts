@@ -13,7 +13,14 @@ export const NAV: NavGroup[] = [
       { label: 'Perfis', to: '/administracao/perfis', permission: 'roles.view' },
     ],
   },
-  // Painel do sistema: só super administrador (ADR-019). Saúde, Horizon, Pulse e backups chegam no bloco 10.
-  { label: 'Sistema', items: [{ label: 'Auditoria', to: '/sistema/auditoria', permission: 'system.panel' }] },
+  // Painel do sistema: só super administrador (ADR-019/024). Horizon e Pulse abrem pela tela Saúde.
+  {
+    label: 'Sistema',
+    items: [
+      { label: 'Saúde', to: '/sistema/saude', permission: 'system.panel' },
+      { label: 'Backups', to: '/sistema/backups', permission: 'system.panel' },
+      { label: 'Auditoria', to: '/sistema/auditoria', permission: 'system.panel' },
+    ],
+  },
   ...(import.meta.env.DEV ? [{ label: 'Desenvolvimento', items: [{ label: 'Catálogo de componentes', to: '/dev/componentes' }] }] : []),
 ];

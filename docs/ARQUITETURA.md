@@ -91,10 +91,20 @@ docs/         Esta documentação.
   perfil em uso não se apaga.
 - **Super administrador** (`make superadmin`):
   - passa em tudo;
-  - só ele vê o painel do sistema (`system.panel`: Auditoria, Horizon, Pulse e, no bloco 10, saúde e backups);
+  - só ele vê o painel do sistema (`system.panel`: Saúde, Backups, Auditoria, Horizon e Pulse);
   - só ele cria outro;
   - MFA obrigatório (bloco 7).
   - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
+
+## Painel do sistema (módulo System, ADR-024)
+- Menu **Sistema**, só para super administrador:
+  - **Saúde**: banco, Redis, fila, tarefas com erro, agendador, disco e backup, com OK / Atenção / Problema; as
+    informações da instalação; os atalhos para o Horizon e o Pulse.
+  - **Backups**: lista, baixar e fazer agora.
+  - **Auditoria**.
+- **Backup diário** (`spatie/laravel-backup`): banco + arquivos enviados, no disco `BACKUP_DISK`, com retenção e senha
+  opcional. Só falha manda e-mail.
+- Rotas em `/api/v1/system/*`, todas com `can:system.panel`.
 
 ## Estados e cidades (módulo Territory, ADR-023)
 - Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse

@@ -335,3 +335,27 @@ que exige, e sessões por dispositivo).
     trouxe São José (SC) e os de RS, com "mostrando 5 de 11".
 
 **Próximo passo:** bloco 10 (painel do sistema para o super admin: saúde, Horizon, Pulse, backups, informações).
+
+## 2026-11-26 — Bloco 10 (Painel do sistema)
+
+- O PR #9 entrou na `homolog` por squash merge. O bloco 10 está na branch `bloco-10`.
+- **Painel do sistema** (ADR-024), menu Sistema, só para super administrador:
+  - **Saúde:**
+    - 7 verificações com OK / Atenção / Problema: banco, Redis, fila, tarefas com erro, agendador, disco, backup;
+    - as informações da instalação;
+    - atalhos para o Horizon e o Pulse.
+  - **Backups:** lista, baixar (só da lista, auditado) e fazer agora (fila, auditado).
+- **Backup** (`spatie/laravel-backup`, base: rodaro):
+  - diário (limpar 02:00, gerar 02:10, conferir 06:00);
+  - banco + arquivos enviados, no disco `BACKUP_DISK`, com retenção e senha opcional; só falha manda e-mail.
+  - O `mariadb-dump` da imagem recusava o certificado do MySQL: a conexão segue cifrada sem conferir quem assinou
+    (`DB_DUMP_VERIFY_SSL`).
+- Os sinais do worker e do agendador também vão para o Redis, para a API ler.
+- `make backup` e `make restore-db F=...` (só no dev, pede confirmação). Receitas em `docs/PADROES.md`: restaurar e
+  "app em branco depois de trocar de branch" (o Vite guarda o `@demo-base/ui` antigo).
+- Conferido:
+  - 82 testes da API e 137 do front;
+  - no Chrome: Saúde com tudo OK, "Fazer backup agora" gerou o zip pela fila em segundos, baixar devolveu o zip
+    (94 kB), Horizon e Pulse abriram (200).
+
+**Próximo passo:** bloco 11 (portal do cliente: `portal_users`, login, perfil, tela "Clientes do portal", Google desligado).
