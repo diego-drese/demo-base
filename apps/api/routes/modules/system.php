@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 
-// Módulo "system": informações públicas da instalação. Montado em /api/v1 pelo bootstrap/app.php.
+// Rotas do módulo System, montadas em /api/v1 pelo ModulesServiceProvider: informações públicas da instalação.
 Route::get('system', fn () => response()->json([
     'name' => config('app.name'),
     'locale' => config('app.locale'),

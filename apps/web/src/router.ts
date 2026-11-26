@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
+import { screenRoutes } from './screens';
 import HomeView from './views/HomeView.vue';
 import NotFoundView from './views/NotFoundView.vue';
 
@@ -7,6 +8,6 @@ const devRoutes: RouteRecordRaw[] = import.meta.env.DEV ? [{ path: '/dev/compone
 
 export const router = createRouter({
   history: createWebHistory(),
-  routes: [{ path: '/', name: 'home', component: HomeView }, ...devRoutes, { path: '/:path(.*)*', name: 'not-found', component: NotFoundView }],
-  scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }),
+  routes: [{ path: '/', name: 'home', component: HomeView }, ...screenRoutes(), ...devRoutes, { path: '/:path(.*)*', name: 'not-found', component: NotFoundView }],
+  scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: 'smooth' } : to.path === '/' || !to.query.abrir ? { top: 0 } : false),
 });

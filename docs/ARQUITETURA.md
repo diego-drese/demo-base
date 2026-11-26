@@ -40,10 +40,62 @@ docs/         Esta documentação.
 - Cada front tem o seu cookie (o seu domínio). Por isso a sessão da equipe e a do portal não se misturam.
 - O cookie XSRF vem de `/api/sanctum/csrf-cookie` (prefixo trocado em `config/sanctum.php` para ficar dentro de `/api`).
 
-## API
-- Rotas por módulo: cada arquivo `apps/api/routes/modules/<modulo>.php` é montado em `/api/v1` (`bootstrap/app.php`).
-- Código de negócio em `app/Domain/<Modulo>`; controllers finos em `app/Http/Controllers/Api/V1/<Modulo>`.
+## API: construída por domínios
+Toda regra de negócio mora num **módulo de domínio** (`app/Domain/<Modulo>`). HTTP, telas, comandos e jobs só recebem,
+validam o formato e **chamam o domínio**. É o padrão do rodaro e do seadv2.
+
+```
+apps/api/app/
+  Domain/<Modulo>/
+    <Modulo>Module.php  a classe do módulo, listada em config/modules.php
+    Actions/            uma classe por caso de uso (CreateContact). AQUI fica a regra.
+    Models/  Enums/  Data/  Exceptions/
+    Events/             o que aconteceu (público)
+    Ports/              interfaces que o módulo oferece aos outros (público)
+    Listeners/          reações a eventos de qualquer módulo
+  Http/Controllers/Api/V1/<Modulo>/   controllers finos
+  Http/Panel/Resources/<Modulo>/      telas de lista/cadastro (descrevem e chamam as Actions)
+  Http/Options/                       fontes do select2
+  Infrastructure/<Provedor>/          adaptadores de serviços externos
+database/migrations/<modulo>/         as tabelas do módulo
+routes/modules/<modulo>.php           as rotas do módulo, em /api/v1
+tests/{Feature,Unit}/<Modulo>/        os testes do módulo
+```
+
+As regras:
+1. **Regra de negócio só nas Actions do domínio.** Controller, tela, comando e job só chamam.
+2. **Um módulo só usa de outro os `Ports` e os `Events`**, nunca os Models ou as Actions do outro.
+3. **O domínio não conhece HTTP nem provedores** (`App\Http`, `App\Infrastructure`). Ele fala com o provedor por uma
+   interface em `Ports`, e o `<Modulo>Module::bindings()` liga ao adaptador.
+4. **Recusa é `DomainException`** com a mensagem para a pessoa; a tela mostra como está (422).
+5. **Cada módulo é dono das suas tabelas.**
+
+O teste `tests/Unit/Architecture/ModuleBoundaryTest.php` barra as regras 2 e 3. Módulo novo: `make module n=Nome`.
+
+Outras convenções da API:
 - `declare(strict_types=1)` em todo arquivo de `app/`.
+- Rotas que não são de domínio (as telas genéricas) ficam em `routes/api.php`, também em `/api/v1`.
+
+## Telas de lista e cadastro (padrão Resource)
+A maioria das telas é **uma classe PHP**: `app/Http/Panel/Resources/<Modulo>/<Tela>.php`, registrada em
+`config/screens.php`. Ela declara:
+- as colunas, as pílulas de situação, os filtros, a busca, a ordem e a ficha;
+- o formulário: `form()` + `create()` + `update()` ligam os botões Novo e Editar;
+- a exclusão: `deletable()` + `delete()` liga o Excluir.
+
+O front tem uma tela só (`ResourceScreen`, do `@demo-base/ui`) que desenha qualquer uma. Tudo o que filtra fica na URL
+(F5 e link compartilhado mantêm a tela), e o **Exportar** (Excel/CSV) traz exatamente o que está filtrado.
+
+| API | Para quê |
+|---|---|
+| `GET /api/v1/resources/{tela}` | lista: linhas, colunas, pílulas com contagem, filtros, ações |
+| `GET /api/v1/resources/{tela}/{id}` | ficha: seções e ações do registro |
+| `POST /api/v1/resources/{tela}/actions/{acao}` | roda uma ação (Novo, Editar, Excluir ou da tela) |
+| `GET /api/v1/resources/{tela}/export?formato=xlsx\|csv` | exportar, com os mesmos filtros da lista |
+| `GET /api/v1/options/{fonte}?q=&limit=10` e `?ids[]=` | opções do select2 (no máximo 50 por vez) |
+
+Telas que não cabem no molde (painel, perfil, gráficos) são `.vue` escritas à mão com os componentes padrão.
+Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
 - Erros sempre em JSON em `/api/*`. Validação devolve 422 com `errors` por campo, que o `http.ts` transforma em `ApiError`.
 - `/up` só responde 200 com MySQL e Redis acessíveis.
 - Horizon (`/horizon`) e Pulse (`/pulse`) ficam fechados fora do ambiente local. Abrem com as permissões

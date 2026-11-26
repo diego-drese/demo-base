@@ -57,6 +57,17 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 | `UiStatCard` | Número que pede atenção, com link para a lista já filtrada | rodaro |
 | `UiChart` | Gráfico (Chart.js): barras (também deitadas e empilhadas), linhas, pizza, rosca, com as cores do tema; `money` para centavos | novo |
 
+## Telas de lista/cadastro (padrão Resource)
+| Componente | Para quê |
+|---|---|
+| `ResourceScreen` | A tela inteira de qualquer Resource da API: pílulas, busca, filtros, tabela, lote, Novo, exportar, ficha |
+| `RecordDetail` | A ficha de um registro (seções, tabelas e ações), aberta à direita. Slot `extra` para acrescentar (ex.: histórico) |
+| `ActionForm` | O formulário de uma ação, desenhado pelos campos que o servidor descreve |
+| `FieldInput` | Um campo do servidor → o componente padrão certo (texto, máscara, moeda, select, select2, editor...) |
+| `optionsSource(fonte)` | Liga um `UiSelect2` a `/api/v1/options/{fonte}` |
+
+Normalmente não se usa nenhum deles direto: uma linha em `apps/web/src/screens.ts` já monta a tela (`docs/PADROES.md`).
+
 ## Composables
 | Nome | Para quê | Fonte |
 |---|---|---|

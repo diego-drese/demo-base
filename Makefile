@@ -7,7 +7,7 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create new-project docs-bundle
+.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create module new-project docs-bundle
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -81,6 +81,9 @@ composer: ## Ex.: make composer c="require pacote"
 
 pnpm: ## Ex.: make pnpm c="--filter @demo-base/web add pacote"
 	$(NODE) pnpm $(c)
+
+module: ## Cria um módulo de domínio: make module n=Contacts (app/Domain/Contacts, migrations, rotas, testes)
+	$(API) php artisan make:module $(n)
 
 admin-create: ## Cria um Administrador: make admin-create EMAIL=fulano@empresa.com.br
 	$(API) php artisan users:create-admin $(EMAIL)

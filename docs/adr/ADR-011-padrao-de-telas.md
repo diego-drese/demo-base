@@ -1,6 +1,6 @@
 # ADR-011 — Padrão de telas: Resource para listas e cadastros, Vue à mão para o resto
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 05 (pergunta 1 → c). Resolve a OD-13.
+**Status:** ACEITA, detalhada pelo ADR-015 (sem Wizard; com cadastro pronto) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 05 (pergunta 1 → c). Resolve a OD-13.
 
 - **Listas e cadastros** usam o Resource do rodaro (`~/projects/rodaro/app/Http/Panel/Resource.php`, `Field.php`,
   `Action.php`, `Wizard.php` + `panel-app/src/components/resource/*`), trazido para `apps/api/app/Http/Panel` e
