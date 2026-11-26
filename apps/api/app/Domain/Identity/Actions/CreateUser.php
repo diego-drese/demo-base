@@ -35,6 +35,7 @@ final class CreateUser
             'email' => $email,
             'role_id' => $data['role_id'] ?? null,
             'home_path' => $data['home_path'] ?? null,
+            'requires_mfa' => (bool) ($data['requires_mfa'] ?? false),
             'active' => true,
         ]);
         if ($superadmin) {

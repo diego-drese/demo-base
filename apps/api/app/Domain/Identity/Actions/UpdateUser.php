@@ -52,7 +52,8 @@ final class UpdateUser
             throw new LastAdministrator;
         }
 
-        $user->fill(['name' => trim($data['name']), 'email' => $email, 'role_id' => $roleId, 'home_path' => $data['home_path'] ?? null, 'active' => $active]);
+        $user->fill(['name' => trim($data['name']), 'email' => $email, 'role_id' => $roleId, 'home_path' => $data['home_path'] ?? null, 'active' => $active,
+            'requires_mfa' => (bool) ($data['requires_mfa'] ?? $user->requires_mfa)]);
         $wasActive = $user->getOriginal('active');
         $user->forceFill(['is_superadmin' => $superadmin])->save();
         if ($wasActive && ! $active) {

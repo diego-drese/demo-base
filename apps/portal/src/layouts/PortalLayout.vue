@@ -15,7 +15,7 @@ async function logout(): Promise<void> {
 </script>
 
 <template>
-  <UiAppShell :product-name="session.productName" :logo="session.logo" :nav="NAV" :user-name="session.user?.name" :user-photo="session.user?.avatar" @logout="logout">
+  <UiAppShell :product-name="session.productName" :logo="session.logo" :nav="NAV" :user-name="session.user?.name" :user-photo="session.user?.avatar" :theme="session.theme" @theme="(choice) => void session.setTheme(choice).catch(() => undefined)" @logout="logout">
     <RouterView />
   </UiAppShell>
 </template>

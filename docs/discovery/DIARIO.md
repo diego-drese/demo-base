@@ -510,3 +510,12 @@ gerado de novo.
   (`Collection` de `stdClass`) e datas no cache, e na segunda carga dava "incomplete object".
 - Liberadas só essas classes em `config/cache.php`; o resto continua bloqueado. Há um teste (`CacheSerializationTest`).
 - Conferido no Chrome: o Pulse abre e se atualiza sem erro novo.
+### 2026-11-26 — Ajustes pedidos: tema no rodapé, rodapé alinhado e MFA por pessoa
+- **Botão do tema no rodapé**, como no rodaro: ao lado do "Sair", mostra o tema e alterna Automático → Claro → Escuro
+  (equipe e portal). O perfil aparece sob o nome.
+- **Rodapé alinhado:** o atalho "Plataforma" ficava fora da coluna da foto; agora ícone, foto, "Sair" e tema seguem a
+  mesma coluna.
+- **MFA por pessoa:** "Exige verificação em duas etapas" no cadastro da tela Usuários (`users.requires_mfa`). Para o
+  super administrador a opção não aparece (é sempre obrigatória), e some ao marcar "Super administrador".
+- Conferido no Chrome: o botão trocou Claro → Escuro na hora e gravou na pessoa; a opção de MFA some ao marcar super
+  admin. 107 testes da API e 152 do front.

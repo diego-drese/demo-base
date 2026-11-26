@@ -7,7 +7,9 @@ simplificado. Detalha os ADR-017 e ADR-019.
 - Código do aplicativo autenticador (TOTP: Google Authenticator, Microsoft Authenticator, 1Password...).
   - O segredo fica cifrado com a `APP_KEY`.
   - São 8 códigos de recuperação de uso único, guardados só como hash e mostrados uma vez.
-- **Obrigatória** para o super administrador e para quem tem um perfil com "exige MFA". **Opcional** para os outros, em
+- **Obrigatória** para o super administrador, para quem tem um perfil com "exige MFA" e (desde 2026-11-26, pedido do
+  Diego) para a pessoa marcada com "Exige verificação em duas etapas" na tela Usuários. Para o super administrador a
+  opção nem aparece: é sempre obrigatória. **Opcional** para os outros, em
   "Meu perfil". Quem é obrigado não consegue desligar.
 - **Sem passar pelo código, nada funciona.** O middleware `EnsureMfaCompleted` responde 403:
   - `mfa_setup_required`, para quem é obrigado e ainda não configurou;

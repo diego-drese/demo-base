@@ -140,7 +140,7 @@ final class UsersScreen extends Resource
                 self::item('E-mail', $record->email, copy: true),
                 self::item('Perfil', $record->role?->name),
                 self::item('Super administrador', $record->is_superadmin ? 'Sim' : 'Não'),
-                self::item('Verificação em duas etapas', $record->two_factor_confirmed_at !== null ? 'Ligada' : 'Desligada'),
+                self::item('Verificação em duas etapas', ($record->two_factor_confirmed_at !== null ? 'Ligada' : 'Desligada').($record->requiresMfa() ? ' (obrigatória)' : '')),
                 self::item('Página inicial', self::homeOptions()[$record->home_path ?? '/'] ?? $record->home_path),
                 self::item('Situação', $this->status($record)['text']),
                 self::item('Último acesso', self::dateTime($record->last_login_at), 'datetime'),
@@ -156,6 +156,15 @@ final class UsersScreen extends Resource
             Field::email('email', 'E-mail')->required()->help($record === null ? 'O link de primeiro acesso vai para este e-mail.' : null),
             Field::select('role_id', 'Perfil', self::roleOptions())->required()->help('O que a pessoa pode ver e fazer. Os perfis são editados em Administração → Perfis.'),
             Field::select('home_path', 'Página inicial', self::homeOptions())->default('/')->help('A tela que abre quando a pessoa entra.'),
+            // Super administrador: sempre obrigatória (ADR-019). Para os outros, o administrador pode exigir de alguém, além
+            // do que o perfil já exige.
+            $record?->is_superadmin
+                ? Field::note('Verificação em duas etapas: obrigatória para super administrador.')
+                : tap(
+                    Field::boolean('requires_mfa', 'Exige verificação em duas etapas')->help('A pessoa só entra com o código do celular. Sem o MFA configurado, configura no próximo acesso.'),
+                    // Marcou "Super administrador" no formulário: o MFA passa a ser obrigatório, a opção some.
+                    static fn (Field $field) => $user->is_superadmin ? $field->when('is_superadmin', false) : $field,
+                ),
             $record === null ? null : Field::boolean('active', 'Ativo')->help('Desativado não entra mais e sai na próxima ação. Nada é apagado.'),
             Field::file('avatar', 'Foto', 'image/jpeg,image/png,image/webp', 5120)->help('JPG, PNG ou WEBP, até 5 MB. O sistema recorta em quadrado.'),
             $record?->avatar_updated_at === null ? null : Field::boolean('remove_avatar', 'Tirar a foto atual'),
@@ -173,6 +182,7 @@ final class UsersScreen extends Resource
             'home_path' => $record->home_path ?? '/',
             'active' => $record->active,
             'avatar' => null,
+            'requires_mfa' => $record->requires_mfa,
             'remove_avatar' => false,
             ...($user->is_superadmin ? ['is_superadmin' => $record->is_superadmin] : []),
         ];
