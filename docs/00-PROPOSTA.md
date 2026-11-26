@@ -1,5 +1,7 @@
 # demo-base: proposta
 
+> Escopo revisto: ver `01-ESCOPO-V1.md` (ADR-009 e ADR-010). Esta proposta é o ponto de partida histórico.
+
 Projeto base para não reescrever do zero a parte inicial de gestão que se repete em **seadv2, allux, prospek e rodaro**.
 Fonte principal: **seadv2** (é o mais recente e já junta o melhor dos outros três).
 

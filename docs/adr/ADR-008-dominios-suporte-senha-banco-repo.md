@@ -1,6 +1,6 @@
 # ADR-008 — Domínios, acesso de suporte, senha, banco e repositório
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 02 (perguntas 2, 4, 5, 6 e 7). Resolve OD-02, OD-04 a OD-07.
+**Status:** ACEITA; o acesso de suporte caiu com o multi-empresa (ADR-010) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 02 (perguntas 2, 4, 5, 6 e 7). Resolve OD-02, OD-04 a OD-07.
 
 - **Domínios (OD-02):** cada front encaminha `/api` para a API pelo Caddy da própria imagem, com `API_UPSTREAM` em runtime.
   O cookie é do domínio do front. Não há `SESSION_DOMAIN` compartilhado nem CORS com credenciais para o navegador; o CORS

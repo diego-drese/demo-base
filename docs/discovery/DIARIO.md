@@ -33,3 +33,52 @@
 
 **Próximo passo:** Diego responde a rodada 03. Enquanto isso, o esqueleto (Docker, Makefile, `apps/api`, identidade da
 equipe, `packages/api-client`) não depende dela e pode começar.
+
+## 2026-11-26 — Rodada 03: virou casca
+
+- Diego: "só quero literalmente uma casca para começar", com a referência do `oka6/admin` do sulradio (lido, sem alterar).
+- ADR-009: escopo enxuto em `docs/01-ESCOPO-V1.md`, em 8 blocos, na ordem de construção:
+  1. esqueleto;
+  2. entrar e sair;
+  3. usuários;
+  4. perfis e permissões;
+  5. meu perfil;
+  6. portal;
+  7. admin opcional;
+  8. login social do portal.
+- Ficou para quando um projeto precisar: cadastro público da equipe, acesso de suporte, token nativo e auditoria completa.
+- Portal: a empresa é descoberta pelo domínio; Google fica desligado por padrão; o cliente nasce pela tela da equipe.
+- Rodada 04 com 3 pontos: confirmar o corte, catálogo de permissões (rotas como no oka6 ou enum como no seadv2) e empresa única.
+
+**Próximo passo:** rodada 04. O bloco 1 (esqueleto) e o bloco 2 (entrar e sair) não dependem dela.
+
+## 2026-11-26 — Rodada 04
+
+- ADR-010:
+  - **sem multi-empresa** ("isso é regra de negócio, vem depois") e sem `apps/admin`; ficam `apps/web` e `apps/portal`.
+    O Administrador é um perfil de sistema, como o root do oka6.
+  - **A auditoria volta** para a v1: login, mudanças com antes/depois, trait `Audited`, tela e histórico na ficha.
+  - **Permissões vindas das rotas**, como no oka6 (`->permission(...)` + `permissions:sync`).
+- Pedido novo: componentes padrão (múltipla busca, editor, moeda...), para os projetos terem o mesmo padrão e serem
+  mantidos sem IA. Inventário em `docs/02-COMPONENTES.md`: seadv2, prospek e rodaro já compartilham os `Ui*`; escolhida a
+  versão mais completa de cada um.
+- Achado: o rodaro tem um "Nova próprio" (`app/Http/Panel/Resource.php` + `ResourceScreen.vue`, mais de 70 telas). É
+  candidato a padrão de tela.
+- Escopo reescrito em 9 blocos (`docs/01-ESCOPO-V1.md`). Rodada 05: padrão de tela, módulo de exemplo, componentes que
+  faltam e manual de padrões.
+
+**Próximo passo:** rodada 05. Os blocos 1 (esqueleto) e 3 (entrar e sair) não dependem dela.
+
+## 2026-11-26 — Rodada 05: escopo fechado
+
+- ADR-011: listas e cadastros com o Resource do rodaro (sem o que é de negócio dele); telas especiais em Vue à mão.
+- ADR-012:
+  - `UiSelect2`: busca no servidor limitada a 10, múltipla e dependente (estados → cidades);
+  - estados e cidades do IBGE, por arquivo no repositório + `ibge:sync`;
+  - Chart.js (nenhum projeto tinha biblioteca de gráfico), `UiDateRange`, exportar CSV/XLSX;
+  - Horizon e Pulse por permissão, backup diário com tela;
+  - exemplo "Contatos" removível (`make remove-example`);
+  - `docs/PADROES.md` escrito junto com cada bloco.
+- Diego: "com isso teremos uma casca para iniciar". Escopo da v1 em 12 blocos, sem decisões em aberto.
+
+**Próximo passo:** construir o bloco 1 (esqueleto) numa branch de trabalho, com PR para a `homolog`.
