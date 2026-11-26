@@ -7,7 +7,7 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db seed-example remove-example module new-project docs-bundle
+.PHONY: help network proxy-up proxy proxy-remove setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db seed-example remove-example module new-project docs-bundle
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -29,6 +29,9 @@ proxy-up: network $(NPM_ENV) ## Sobe o NPM local (porta 80, painel em http://loc
 
 proxy: proxy-up ## Cadastra no NPM local os endereços deste projeto (infra/proxy-hosts.json)
 	@set -a && . $(NPM_ENV) && set +a && $(DC) run --rm -e NPM_LOCAL_EMAIL -e NPM_LOCAL_PASSWORD node node infra/scripts/npm-proxy.mjs
+
+proxy-remove: proxy-up ## Tira do NPM local os endereços deste projeto (antes de apagar o projeto)
+	@set -a && . $(NPM_ENV) && set +a && $(DC) run --rm -e NPM_LOCAL_EMAIL -e NPM_LOCAL_PASSWORD node node infra/scripts/npm-proxy.mjs --remover
 
 setup: network ## Primeira execução: imagens, dependências, .env, chave e migrations
 	$(DC) build
