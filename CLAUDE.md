@@ -8,7 +8,8 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 
 ## Ambiente
 - **Sempre Docker.** Nunca instale PHP, Composer ou Node no host nem sugira isso. Use `make` (`make help`).
-- `make up` sobe a API em http://localhost:8060; `make web` sobe o app em http://localhost:8061.
+- `make up` sobe tudo atrás do NPM local (porta 80): app em http://demo-base.localhost, portal em
+  http://portal.demo-base.localhost, e-mails em http://mail.demo-base.localhost. Não publique portas novas (ADR-014).
 - Testes: `make test` (API contra MySQL real + Vitest). Estilo: `make lint`. Não use `optimize`/`config:cache` no dev.
 
 ## Convenções
@@ -28,7 +29,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 <!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
-- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-013).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-014).
 - Fontes de código para reaproveitar (ler antes de escrever):
   - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
   - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;

@@ -4,11 +4,10 @@ Casca padrão para sistemas de gestão: API Laravel 13 + app da equipe e portal 
 usuários, perfis e permissões, auditoria e componentes prontos. Projetos novos nascem daqui (`docs/NOVO-PROJETO.md`).
 
 ## Começar
-Só precisa de Docker.
+Só precisa de Docker. A porta 80 fica com o NPM local, compartilhado entre os projetos (`docs/ARQUITETURA.md`).
 ```sh
 make setup   # primeira vez
-make up      # API em http://localhost:8060, Mailpit em http://localhost:8068
-make web     # app da equipe em http://localhost:8061
+make up      # http://demo-base.localhost (equipe), http://portal.demo-base.localhost, http://mail.demo-base.localhost
 make test    # testes da API (MySQL real) e dos fronts
 make help    # todos os comandos
 ```

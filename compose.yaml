@@ -1,5 +1,9 @@
 # Ambiente de desenvolvimento do demo-base. Não usar em produção.
-# Portas: API 8060, web 8061, portal 8062, Mailpit 8068, MySQL 33360, Redis 63360.
+# Sem portas por projeto (ADR-014): o NPM local (infra/npm-local) é o único na porta 80 e manda cada endereço para cá:
+#   http://demo-base.localhost         app da equipe (o Vite encaminha /api, /horizon e /pulse para a API)
+#   http://portal.demo-base.localhost  portal do cliente
+#   http://mail.demo-base.localhost    Mailpit
+# Só o MySQL fica publicado, em 127.0.0.1, para o PhpStorm/cliente de banco.
 name: demo-base
 
 x-php: &php
@@ -19,11 +23,28 @@ x-php: &php
     redis:
       condition: service_healthy
 
+# Vite dos fronts: serviço fixo, na rede interna (para chegar na API) e na `public` (para o NPM chegar nele).
+x-vite: &vite
+  build:
+    context: infra/docker/node
+  working_dir: /workspace
+  user: "${UID:-1000}:${GID:-1000}"
+  environment:
+    HOME: /tmp
+    npm_config_store_dir: /workspace/.pnpm-store
+    DEMO_API_URL: http://api:8000
+    # O navegador chega pelo NPM na porta 80: o recarregamento automático (HMR) usa essa porta.
+    VITE_HMR_CLIENT_PORT: "80"
+  volumes:
+    - ./:/workspace
+  depends_on:
+    api:
+      condition: service_healthy
+  restart: unless-stopped
+
 services:
   api:
     <<: *php
-    ports:
-      - "${API_PORT:-8060}:8000"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
       interval: 10s
@@ -50,6 +71,22 @@ services:
       retries: 3
     restart: unless-stopped
 
+  web:
+    <<: *vite
+    command: ["pnpm", "--filter", "@demo-base/web", "dev"]
+    networks:
+      default: {}
+      public:
+        aliases: [demo-base-web]
+
+  portal:
+    <<: *vite
+    command: ["pnpm", "--filter", "@demo-base/portal", "dev"]
+    networks:
+      default: {}
+      public:
+        aliases: [demo-base-portal]
+
   mysql:
     image: mysql:8.4
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
@@ -59,7 +96,7 @@ services:
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: root
     ports:
-      - "${MYSQL_PORT:-33360}:3306"
+      - "127.0.0.1:${MYSQL_PORT:-33360}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./infra/docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-testing.sql:ro
@@ -70,8 +107,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "${REDIS_PORT:-63360}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -79,11 +114,12 @@ services:
 
   mailpit:
     image: axllent/mailpit:latest
-    ports:
-      - "${MAILPIT_UI_PORT:-8068}:8025"
-      - "${MAILPIT_SMTP_PORT:-1068}:1025"
+    networks:
+      default: {}
+      public:
+        aliases: [demo-base-mail]
 
-  # Ferramentas JS (pnpm, Vite, Vitest). Os servidores Vite sobem por `make web` e `make portal`.
+  # Ferramentas JS (pnpm install, Vitest, build) e o `make proxy` (fala com o NPM pela rede `public`).
   node:
     build:
       context: infra/docker/node
@@ -92,10 +128,17 @@ services:
     environment:
       HOME: /tmp
       npm_config_store_dir: /workspace/.pnpm-store
-      DEMO_API_URL: http://api:8000
     volumes:
       - ./:/workspace
+    networks:
+      default: {}
+      public: {}
     profiles: ["tools"]
+
+networks:
+  public:
+    external: true
+    name: public
 
 volumes:
   mysql-data:

@@ -8,21 +8,17 @@ Pergunte só o que faltar no pedido:
 - **slug**: minúsculas e hífen (`loja-joao`). Vira o nome da pasta, dos pacotes (`@loja-joao/web`) e do banco (`loja_joao`).
 - **nome do produto**: como aparece nas telas e e-mails ("Loja do João").
 - **pasta**: o padrão é `~/projects/<slug>`.
-- **faixa de portas**: um dígito livre. Para conferir:
-  ```sh
-  grep -rhoE '80[0-9]0' ~/projects/*/compose.yaml | sort -u    # faixas já usadas
-  lsof -nP -iTCP -sTCP:LISTEN | grep -E ':80[0-9]0 '            # portas em uso agora
-  ```
-  Em 2026-11-26 estavam usadas as faixas 2, 3, 4, 5, 6 (demo-base) e 9.
+- Não há portas para escolher: o projeto fica em `http://<slug>.localhost` pelo NPM local (ADR-014). A porta do MySQL
+  (a única publicada) o comando escolhe sozinho.
 
 ## 2. Criar
 ```sh
 cd ~/projects/demo-base
-make new-project SLUG=loja-joao NAME="Loja do João" DEST=~/projects/loja-joao PORTS=7
+make new-project SLUG=loja-joao NAME="Loja do João" DEST=~/projects/loja-joao
 ```
 O comando:
 - copia o código e a documentação viva;
-- troca os nomes e as portas;
+- troca os nomes (inclusive os endereços `*.localhost`) e escolhe a porta livre do MySQL;
 - cria o `docs/discovery`, o `docs/adr` e o `17-OPEN-DECISIONS.md` vazios;
 - inicia um git novo.
 
@@ -31,9 +27,8 @@ Ele **não** leva `.git`, dependências instaladas nem o histórico de decisões
 ## 3. Subir e conferir
 ```sh
 cd ~/projects/loja-joao
-make setup && make up && make test
+make setup && make up && make test      # http://<slug>.localhost
 make admin-create EMAIL=fulano@empresa.com.br
-make web       # http://localhost:80X1
 ```
 
 ## 4. Repositório

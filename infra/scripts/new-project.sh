@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Cria um projeto novo a partir do demo-base (ADR-013, docs/NOVO-PROJETO.md).
 #
-#   infra/scripts/new-project.sh <slug> "<Nome do Produto>" <destino> [faixa-de-portas]
-#   ex.: infra/scripts/new-project.sh rodaro2 "Rodaro" ~/projects/rodaro2 7
+#   infra/scripts/new-project.sh <slug> "<Nome do Produto>" <destino>
+#   ex.: infra/scripts/new-project.sh loja-joao "Loja do João" ~/projects/loja-joao
 #
-# - slug: minúsculas e hífen (vira nome de pasta, pacotes @slug/*, banco slug_com_underline).
-# - faixa de portas: um dígito X. API 80X0, web 80X1, portal 80X2, Mailpit 80X8 (SMTP 10X8), MySQL 333X0, Redis 633X0.
-#   O demo-base usa 6. Confira antes se a faixa está livre (docs/NOVO-PROJETO.md).
+# - slug: minúsculas e hífen. Vira o endereço (http://<slug>.localhost, pelo NPM local, ADR-014), o nome dos pacotes
+#   (@slug/*) e do banco (slug_com_underline).
+# - Sem portas por projeto: só o MySQL fica em 127.0.0.1, numa porta livre escolhida aqui (333xx).
 #
 # Copia só a "documentação viva" e o código. Não leva .git, dependências instaladas nem o histórico de decisões do
 # demo-base (docs/discovery, docs/adr, 00-PROPOSTA, 17-OPEN-DECISIONS).
@@ -20,15 +20,10 @@ fi
 SLUG=$1
 TITLE=$2
 DEST=$3
-SLOT=${4:-}
 SRC=$(cd "$(dirname "$0")/../.." && pwd)
 
 if ! [[ $SLUG =~ ^[a-z][a-z0-9-]*$ ]]; then
   echo "slug inválido: use minúsculas, números e hífen (ex.: meu-sistema)" >&2
-  exit 1
-fi
-if [ -n "$SLOT" ] && ! [[ $SLOT =~ ^[0-9]$ ]]; then
-  echo "faixa de portas inválida: um dígito de 0 a 9" >&2
   exit 1
 fi
 if [ -e "$DEST" ] && [ -n "$(ls -A "$DEST" 2>/dev/null)" ]; then
@@ -64,13 +59,16 @@ for f in $FILES; do
   perl -pi -e 's/demo-base/$ENV{NP_SLUG}/g; s/demo_base/$ENV{NP_SNAKE}/g; s/Demo Base/$ENV{NP_TITLE}/g' "$f"
 done
 
-if [ -n "$SLOT" ]; then
-  echo "→ Portas na faixa $SLOT"
-  FILES=$(grep -rIlE --exclude-dir=.git '8060|8061|8062|8068|1068|33360|63360' . || true)
-  for f in $FILES; do
-    perl -pi -e "s/\b8060\b/80${SLOT}0/g; s/\b8061\b/80${SLOT}1/g; s/\b8062\b/80${SLOT}2/g; s/\b8068\b/80${SLOT}8/g; s/\b1068\b/10${SLOT}8/g; s/\b33360\b/333${SLOT}0/g; s/\b63360\b/633${SLOT}0/g" "$f"
-  done
-fi
+# Porta do MySQL (a única publicada): a primeira livre a partir de 33361, olhando os outros projetos e o que está no ar.
+USED=$( (grep -rhoE '\b333[0-9]{2}\b' "$(dirname "$SRC")"/*/compose.yaml "$(dirname "$SRC")"/*/docker-compose*.yml 2>/dev/null; \
+         lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | grep -oE ':333[0-9]{2} ' | tr -d ': ') | sort -u)
+MYSQL_PORT=33361
+while echo "$USED" | grep -qx "$MYSQL_PORT"; do MYSQL_PORT=$((MYSQL_PORT + 1)); done
+echo "→ MySQL do projeto em 127.0.0.1:$MYSQL_PORT"
+FILES=$(grep -rIl --exclude-dir=.git '33360' . || true)
+for f in $FILES; do
+  perl -pi -e "s/\b33360\b/$MYSQL_PORT/g" "$f"
+done
 
 echo "→ Documentação do projeto novo (as decisões de negócio dele começam do zero)"
 mkdir -p docs/discovery/perguntas docs/adr
@@ -103,5 +101,5 @@ git init -q -b main
 echo
 echo "Pronto: $DEST"
 echo "Próximos passos:"
-echo "  cd $DEST && make setup && make up && make web"
+echo "  cd $DEST && make setup && make up     # http://$SLUG.localhost"
 echo "  git add -A && git commit -m \"Projeto criado a partir do demo-base\""

@@ -7,12 +7,21 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help setup up down logs migrate fresh test test-api test-js lint fix build web portal artisan composer pnpm admin-create new-project docs-bundle
+.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create new-project docs-bundle
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
-setup: ## Primeira execução: imagens, dependências, .env, chave e migrations
+network: # Rede `public`, compartilhada com o NPM (como em produção)
+	@docker network inspect public >/dev/null 2>&1 || docker network create public
+
+proxy-up: network ## Sobe o NPM local (porta 80, painel em http://localhost:81), compartilhado por todos os projetos
+	docker compose -f infra/npm-local/compose.yaml up -d
+
+proxy: proxy-up ## Cadastra no NPM local os endereços deste projeto (infra/proxy-hosts.json)
+	$(NODE) node infra/scripts/npm-proxy.mjs
+
+setup: network ## Primeira execução: imagens, dependências, .env, chave e migrations
 	$(DC) build
 	test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
 	$(API) composer install --no-interaction
@@ -20,14 +29,15 @@ setup: ## Primeira execução: imagens, dependências, .env, chave e migrations
 	$(API) php artisan migrate --force
 	$(NODE) pnpm install
 
-up: ## Sobe API (http://localhost:8060), Horizon, agendador, MySQL, Redis e Mailpit (http://localhost:8068)
-	$(DC) up -d api worker scheduler mysql redis mailpit
+up: proxy-up ## Sobe tudo: http://demo-base.localhost (equipe), http://portal.demo-base.localhost, http://mail.demo-base.localhost
+	$(DC) up -d api worker scheduler web portal mysql redis mailpit
+	$(MAKE) --no-print-directory proxy
 
 down: ## Para tudo
 	$(DC) down
 
-logs: ## Acompanha os logs da API, do Horizon e do agendador
-	$(DC) logs -f api worker scheduler
+logs: ## Acompanha os logs da API, do Horizon, do agendador e dos fronts
+	$(DC) logs -f api worker scheduler web portal
 
 migrate: ## Roda as migrations
 	$(API) php artisan migrate
@@ -54,12 +64,6 @@ fix: ## Corrige o estilo do PHP (Pint)
 build: ## Build dos fronts (apps/*/dist)
 	$(NODE) pnpm build
 
-web: ## App da equipe em http://localhost:8061 (Vite)
-	$(DC) run --rm -p 8061:5173 node pnpm --filter @demo-base/web dev
-
-portal: ## Portal do cliente em http://localhost:8062 (Vite)
-	$(DC) run --rm -p 8062:5173 node pnpm --filter @demo-base/portal dev
-
 artisan: ## Ex.: make artisan c="route:list"
 	$(API) php artisan $(c)
 
@@ -72,8 +76,8 @@ pnpm: ## Ex.: make pnpm c="--filter @demo-base/web add pacote"
 admin-create: ## Cria um Administrador: make admin-create EMAIL=fulano@empresa.com.br
 	$(API) php artisan users:create-admin $(EMAIL)
 
-new-project: ## Cria um projeto novo: make new-project SLUG=loja-joao NAME="Loja do João" DEST=~/projects/loja-joao PORTS=7
-	infra/scripts/new-project.sh "$(SLUG)" "$(NAME)" "$(DEST)" "$(PORTS)"
+new-project: ## Cria um projeto novo: make new-project SLUG=loja-joao NAME="Loja do João" DEST=~/projects/loja-joao
+	infra/scripts/new-project.sh "$(SLUG)" "$(NAME)" "$(DEST)"
 
 docs-bundle: ## Junta a documentação num arquivo para o ChatGPT (docs/dist/demo-base-conhecimento.md)
 	infra/scripts/docs-bundle.sh

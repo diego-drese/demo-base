@@ -33,8 +33,8 @@ docs/         Esta documentação.
 ```
 
 ## Como o front fala com a API
-- O navegador abre o front (`localhost:8061`). O front encaminha `/api/*` para a API: no dev é o proxy do Vite; em
-  produção, o proxy que o projeto escolher. **Front e API têm o mesmo endereço**, então não há CORS.
+- O navegador abre o front (`http://demo-base.localhost`). O front encaminha `/api/*` para a API: no dev é o proxy do
+  Vite; em produção, o proxy que o projeto escolher. **Front e API têm o mesmo endereço**, então não há CORS.
 - Login por **sessão com cookie** (Sanctum) + cookie `XSRF-TOKEN` devolvido no cabeçalho `X-XSRF-TOKEN`. Nenhum token no
   `localStorage`. Tudo isso está no `packages/api-client/src/http.ts`; tela nenhuma chama `fetch` direto.
 - Cada front tem o seu cookie (o seu domínio). Por isso a sessão da equipe e a do portal não se misturam.
@@ -55,17 +55,24 @@ docs/         Esta documentação.
 - Para mudar a identidade de um projeto, troque `packages/brand/tokens.css`, e mais nada.
 
 ## Ambiente de desenvolvimento
-| Serviço | Endereço |
-|---|---|
-| API | http://localhost:8060 |
-| App da equipe (`make web`) | http://localhost:8061 |
-| Portal (`make portal`) | http://localhost:8062 |
-| Mailpit (e-mails) | http://localhost:8068 |
-| MySQL | localhost:33360 (`demo_base` / `secret`) |
-| Redis | localhost:63360 |
+Sem portas por projeto. O **NPM local** (Nginx Proxy Manager, o mesmo da produção) é o único na porta 80 e encaminha
+pelo nome. `*.localhost` resolve sozinho, sem mexer no `/etc/hosts`.
 
-Os containers PHP (api, worker, scheduler) usam a mesma imagem. O healthcheck do worker e do agendador confere um
-arquivo de batimento que eles tocam a cada minuto.
+| Endereço | O quê |
+|---|---|
+| http://demo-base.localhost | App da equipe. `/api`, `/up`, `/horizon` e `/pulse` seguem para a API |
+| http://portal.demo-base.localhost | Portal do cliente |
+| http://mail.demo-base.localhost | Mailpit (e-mails do dev) |
+| http://localhost:81 | Painel do NPM local (`admin@example.com` / `npm-local-dev`) |
+| 127.0.0.1:33360 | MySQL, para o PhpStorm (`demo_base` / `secret`). É a única porta publicada |
+
+Como funciona:
+- O NPM local fica em `infra/npm-local/compose.yaml`. É um só para todos os projetos (nome e volumes fixos).
+- Os endereços do projeto estão em `infra/proxy-hosts.json`. O `make proxy` cadastra pela API do NPM, e o `make up` já faz isso.
+- Na rede `public` (a do NPM) só entram os Vites e o Mailpit, com nomes únicos (`demo-base-web`...). API, MySQL e Redis
+  ficam na rede interna do projeto.
+- Os containers PHP (api, worker, scheduler) usam a mesma imagem. O healthcheck do worker e do agendador confere um
+  arquivo de batimento que eles tocam a cada minuto.
 
 ## Branches e CI
 - Branch de trabalho → PR para a `homolog` → PR da `homolog` para a `main`.

@@ -1,0 +1,44 @@
+# Nginx Proxy Manager LOCAL, compartilhado por todos os projetos nascidos do demo-base (ADR-014).
+# É o mesmo proxy da produção (docker-compose-npm.yml), sem Swarm. Só ele usa a porta 80 da máquina:
+#   http://<projeto>.localhost         → app da equipe do projeto
+#   http://portal.<projeto>.localhost  → portal
+#   http://mail.<projeto>.localhost    → Mailpit
+# Painel do NPM: http://localhost:81. Os endereços de cada projeto são cadastrados por `make proxy` (pela API do NPM).
+# Nome e volumes fixos: subir de qualquer projeto reaproveita a mesma instância.
+name: npm-local
+
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:2.15.1
+    container_name: npm-local
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "127.0.0.1:81:81"
+    environment:
+      # Credenciais SÓ do ambiente local (não são as da produção). Usadas pelo `make proxy`.
+      INITIAL_ADMIN_EMAIL: ${NPM_LOCAL_EMAIL:-admin@example.com}
+      INITIAL_ADMIN_PASSWORD: ${NPM_LOCAL_PASSWORD:-npm-local-dev}
+      DISABLE_IPV6: "true"
+    volumes:
+      - npm_local_data:/data
+      - npm_local_letsencrypt:/etc/letsencrypt
+    networks:
+      - public
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:81/api/"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  npm_local_data:
+    name: npm_local_data
+  npm_local_letsencrypt:
+    name: npm_local_letsencrypt
+
+networks:
+  public:
+    external: true
+    name: public

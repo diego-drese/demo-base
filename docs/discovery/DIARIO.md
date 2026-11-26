@@ -108,3 +108,20 @@ equipe, `packages/api-client`) não depende dela e pode começar.
   - `make new-project` (testado numa cópia: nomes, acentos e portas trocados; sem histórico) e `make docs-bundle`.
 
 **Próximo passo:** bloco 2 (componentes e Catálogo).
+
+## 2026-11-26 — NPM local (ADR-014)
+
+- Diego: usar um NPM local na porta 80 em vez de uma porta por serviço, "já vemos como funciona em produção".
+- Feito:
+  - `infra/npm-local/compose.yaml`: um NPM só para todos os projetos (o mesmo `jc21/nginx-proxy-manager:2.15.1` da produção);
+  - `infra/proxy-hosts.json` + `make proxy`, que cadastra pela API do NPM (chamado pelo `make up`);
+  - Vites viraram serviços (`web`, `portal`), com HMR pela porta 80;
+  - só o MySQL publica porta (127.0.0.1);
+  - `make new-project` sem faixa de portas (só o slug; MySQL numa porta livre).
+- Conferido:
+  - os nove endereços respondem pela porta 80;
+  - websocket do Vite `101`;
+  - IPv6 respondendo (o macOS resolve `*.localhost` para `::1`), por isso o Safari funciona sem `/etc/hosts`;
+  - projeto de teste gerado com `loja-joao.localhost`.
+
+**Próximo passo:** bloco 2 (componentes e Catálogo).

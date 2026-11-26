@@ -9,11 +9,12 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 
 ## 1. Esqueleto — FEITO (2026-11-26)
 - Monorepo pnpm, Docker (api, worker, scheduler, mysql 8.4, redis, mailpit).
-- Makefile: `setup`, `up`, `test`, `lint`, `web`, `portal`, `admin-create`, `remove-example`.
+- Makefile: `setup`, `up`, `proxy`, `test`, `lint`, `admin-create`, `new-project`, `docs-bundle` (e `remove-example` no bloco 12).
 - `apps/api`: Laravel 13 / PHP 8.4, `/api/v1`, módulos em `app/Domain/<Dominio>`, rotas por módulo, Horizon e Pulse.
 - `packages/api-client` (o `http.ts`), `packages/ui`, `packages/brand`.
 - CI no GitHub (homolog → main), só testes: sem imagens no Docker Hub (ADR-013). Proteção das branches.
 - `make new-project` e `make docs-bundle` (ADR-013).
+- NPM local: endereços `*.localhost` no lugar de portas, cadastrados por `make proxy` (ADR-014).
 
 ## 2. Componentes e Catálogo
 - Todos de `docs/02-COMPONENTES.md`, mais `UiSelect2`, `UiChart`, `UiDateRange` (ADR-012).

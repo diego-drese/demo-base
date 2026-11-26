@@ -12,8 +12,13 @@ funcionar como está escrita, corrija a receita no mesmo PR.
 
 ## Subir o ambiente
 1. `make setup`: só na primeira vez (imagens, dependências, `.env`, chave, migrations).
-2. `make up`: API, Horizon, agendador, MySQL, Redis, Mailpit.
-3. `make web`: app da equipe em http://localhost:8061. `make portal`: portal em http://localhost:8062.
+2. `make up`: sobe o NPM local, a API, o Horizon, o agendador, os fronts, MySQL, Redis e Mailpit, e cadastra os endereços.
+3. Abrir http://demo-base.localhost (equipe), http://portal.demo-base.localhost e http://mail.demo-base.localhost.
+
+## Criar um endereço novo no dev (ex.: um terceiro front)
+1. Serviço no `compose.yaml`, na rede `public` com um nome único (`aliases: [demo-base-<nome>]`).
+2. Uma linha em `infra/proxy-hosts.json` (endereço → nome:porta).
+3. `make proxy`.
 
 ## Criar um módulo na API
 Exemplo: módulo `Billing`.
