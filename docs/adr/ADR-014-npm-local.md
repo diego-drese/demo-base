@@ -17,7 +17,9 @@ essas portas? Já vemos como funciona em produção"). Revê o ADR-008 (domínio
 - **O NPM local é um só para todos os projetos**: `infra/npm-local/compose.yaml`, com nome (`npm-local`) e volumes fixos.
   Qualquer projeto que o suba reaproveita a mesma instância.
   - Painel em `http://localhost:81`.
-  - Credenciais só locais (`admin@example.com` / `npm-local-dev`, trocáveis por `NPM_LOCAL_EMAIL`/`NPM_LOCAL_PASSWORD`).
+  - Credenciais geradas por máquina no primeiro `make proxy-up`, com senha aleatória, em
+    `~/.config/npm-local/credentials.env` (fora do git, permissão 600). Nenhuma senha no repositório: a primeira versão
+    tinha uma senha padrão no compose, o GitGuardian acusou e ela foi trocada no mesmo dia (o NPM local foi recriado).
 - **Os endereços não são cadastrados à mão:**
   - `make proxy` lê `infra/proxy-hosts.json` e cadastra ou atualiza pela API do NPM, com websocket ligado para o
     recarregamento automático do Vite;

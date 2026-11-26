@@ -15,11 +15,20 @@ help: ## Lista os comandos
 network: # Rede `public`, compartilhada com o NPM (como em produção)
 	@docker network inspect public >/dev/null 2>&1 || docker network create public
 
-proxy-up: network ## Sobe o NPM local (porta 80, painel em http://localhost:81), compartilhado por todos os projetos
-	docker compose -f infra/npm-local/compose.yaml up -d
+# Credenciais do NPM local: geradas uma vez por máquina, fora do git, compartilhadas por todos os projetos (ADR-014).
+NPM_ENV := $(HOME)/.config/npm-local/credentials.env
+
+$(NPM_ENV):
+	@mkdir -p $(dir $(NPM_ENV))
+	@printf 'NPM_LOCAL_EMAIL=admin@example.com\nNPM_LOCAL_PASSWORD=%s\n' "$$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)" > $(NPM_ENV)
+	@chmod 600 $(NPM_ENV)
+	@echo "Credenciais do NPM local criadas em $(NPM_ENV)"
+
+proxy-up: network $(NPM_ENV) ## Sobe o NPM local (porta 80, painel em http://localhost:81), compartilhado por todos os projetos
+	docker compose --env-file $(NPM_ENV) -f infra/npm-local/compose.yaml up -d
 
 proxy: proxy-up ## Cadastra no NPM local os endereços deste projeto (infra/proxy-hosts.json)
-	$(NODE) node infra/scripts/npm-proxy.mjs
+	@set -a && . $(NPM_ENV) && set +a && $(DC) run --rm -e NPM_LOCAL_EMAIL -e NPM_LOCAL_PASSWORD node node infra/scripts/npm-proxy.mjs
 
 setup: network ## Primeira execução: imagens, dependências, .env, chave e migrations
 	$(DC) build

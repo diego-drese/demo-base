@@ -4,8 +4,13 @@
 import { readFileSync } from 'node:fs';
 
 const base = process.env.NPM_LOCAL_URL ?? 'http://npm-local:81/api';
-const identity = process.env.NPM_LOCAL_EMAIL ?? 'admin@example.com';
-const secret = process.env.NPM_LOCAL_PASSWORD ?? 'npm-local-dev';
+// Credenciais da máquina (~/.config/npm-local/credentials.env), passadas pelo Makefile.
+const identity = process.env.NPM_LOCAL_EMAIL;
+const secret = process.env.NPM_LOCAL_PASSWORD;
+if (!identity || !secret) {
+  console.error('Faltam NPM_LOCAL_EMAIL e NPM_LOCAL_PASSWORD: rode pelo `make proxy`.');
+  process.exit(1);
+}
 const hosts = JSON.parse(readFileSync(new URL('../proxy-hosts.json', import.meta.url), 'utf8'));
 
 async function call(method, path, token, body) {

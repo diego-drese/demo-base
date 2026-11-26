@@ -63,7 +63,7 @@ pelo nome. `*.localhost` resolve sozinho, sem mexer no `/etc/hosts`.
 | http://demo-base.localhost | App da equipe. `/api`, `/up`, `/horizon` e `/pulse` seguem para a API |
 | http://portal.demo-base.localhost | Portal do cliente |
 | http://mail.demo-base.localhost | Mailpit (e-mails do dev) |
-| http://localhost:81 | Painel do NPM local (`admin@example.com` / `npm-local-dev`) |
+| http://localhost:81 | Painel do NPM local (login em `~/.config/npm-local/credentials.env`, gerado no primeiro `make up`) |
 | 127.0.0.1:33360 | MySQL, para o PhpStorm (`demo_base` / `secret`). É a única porta publicada |
 
 Como funciona:
