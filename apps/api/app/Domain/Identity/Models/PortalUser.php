@@ -40,7 +40,7 @@ final class PortalUser extends Authenticatable implements Account
 
     protected $attributes = ['active' => true];
 
-    protected array $auditIgnored = ['two_factor_confirmed_at', 'google_id'];
+    protected array $auditIgnored = ['two_factor_confirmed_at', 'google_id', 'theme'];
 
     protected function casts(): array
     {

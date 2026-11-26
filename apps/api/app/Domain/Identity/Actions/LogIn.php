@@ -11,6 +11,7 @@ use App\Domain\Identity\Mail\NewDeviceMail;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\LoginLink;
 use App\Domain\Shared\Audit\AuditLogger;
+use App\Domain\System\Ports\Branding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -47,7 +48,7 @@ final class LogIn
                 $session->ip,
                 now()->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i'),
                 $user->appUrl().'/nao-fui-eu/'.$token,
-                (string) config('app.name'),
+                app(Branding::class)->name(),
             ));
         }
     }

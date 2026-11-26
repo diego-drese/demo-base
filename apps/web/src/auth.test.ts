@@ -63,8 +63,9 @@ describe('login e sessão', () => {
   });
 
   it('quem não entrou vai para /entrar e volta para onde queria depois do login', async () => {
-    const { wrapper, router } = await boot('/dev/componentes');
-    expect(router.currentRoute.value.fullPath).toBe('/entrar?voltar=/dev/componentes');
+    // Uma tela leve (a do Catálogo é pesada e estourava o tempo com todos os testes rodando juntos).
+    const { wrapper, router } = await boot('/perfil');
+    expect(router.currentRoute.value.fullPath).toBe('/entrar?voltar=/perfil');
 
     await wrapper.get('input[type="email"]').setValue('ana@empresa.com');
     await wrapper.get('input[type="password"]').setValue(pw);
@@ -72,8 +73,7 @@ describe('login e sessão', () => {
     await flushPromises();
 
     expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({ email: 'ana@empresa.com', password: pw });
-    // A página do Catálogo é carregada sob demanda (e é pesada): espera a navegação terminar.
-    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/dev/componentes'), { timeout: 5000 });
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/perfil'), { timeout: 5000 });
     wrapper.unmount();
   });
 

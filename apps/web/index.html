@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Demo Base</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f4f6f9" />
+    <!-- Claro/escuro escolhido pela pessoa, antes de desenhar (sem piscar). Mesma chave do @demo-base/auth/theme.ts. -->
+    <script>
+      try {
+        var t = localStorage.getItem('demo-base.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

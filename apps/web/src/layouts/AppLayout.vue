@@ -23,6 +23,7 @@ async function logout(): Promise<void> {
 <template>
   <UiAppShell
     :product-name="session.productName"
+    :logo="session.logo"
     :nav="inPlatform ? PLATFORM.nav : NAV"
     :back="inPlatform ? PLATFORM.back : null"
     :note="inPlatform ? PLATFORM.note : null"

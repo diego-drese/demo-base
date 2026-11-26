@@ -442,3 +442,24 @@ que exige, e sessões por dispositivo).
 
 **Próximo passo:** PR da `homolog` para a `main` quando o Diego quiser fechar a v1. Depois, usar a casca no primeiro
 projeto novo.
+
+## 2026-11-26 — Rodada 06 e bloco 14 (Aparência)
+
+- O Diego perguntou se a casca tinha a gestão de tema do seadv2 e do rodaro. Não tinha: só o `tokens.css` fixo. Abri a
+  rodada 06; respostas no ADR-028.
+- **Aparência:** Administração → Aparência, só para super administrador.
+  - 10 temas prontos (claro + escuro), todos conferidos no contraste por teste;
+  - cores ajustáveis com prévia ao vivo e contraste conferido pela API;
+  - nome, logo e ícone (redesenhados pelo GD);
+  - vale na hora nos dois apps (`loadBrand()` + `/api/v1/brand/tokens.css`) e nos e-mails (porta `Branding`; a
+    moldura lê as cores na hora de montar).
+- **Escuro:** o `packages/brand/tokens.css` ganhou o escuro padrão. Cada pessoa escolhe Automático / Claro / Escuro
+  em "Meu perfil", guardado nela (`PUT /me/preferences`) e no navegador (o `index.html` aplica antes de desenhar).
+- Um teste do login que abria o Catálogo estourava 5 s com todos os testes juntos; agora abre "Meu perfil".
+- Conferido:
+  - 106 testes da API e 151 do front;
+  - no Chrome: o app abriu no escuro (o Mac estava no escuro, Automático); escolhi "Roxo" e salvei, e o sistema inteiro
+    mudou na hora; "Claro" em Meu perfil valeu na hora e ficou na pessoa; o portal abriu roxo, no escuro da Carla.
+  - O dev voltou ao tema Azul e ao Automático.
+
+**Próximo passo:** PR #16 (README) e este bloco, para a `main` quando o Diego quiser.

@@ -292,8 +292,18 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
    O teste `apps/web/src/catalog.test.ts` falha se faltar um dos dois.
 5. Só cores semânticas (`bg-surface`, `text-primary`, `bg-action`...). Cor concreta não existe no tema.
 
-## Trocar as cores do projeto
-Editar `packages/brand/tokens.css`. Mais nada.
+## Trocar as cores, o nome, a logo e o ícone
+- **Com o sistema no ar** (o normal): Administração → **Aparência**, como super administrador.
+  1. Escolha um dos 10 temas prontos e ajuste as cores do claro e do escuro, se quiser.
+  2. Mude o nome e envie a logo e o ícone.
+  3. Salvar. Vale na hora para a equipe, o portal e os e-mails. Tema ilegível (contraste baixo) é recusado.
+- **O padrão do projeto** (antes da API responder, ou instalação nova): `packages/brand/tokens.css` (claro e escuro) e o
+  tema padrão em `ThemeTokens::DEFAULT_PRESET` (`app/Domain/System/Appearance/ThemeTokens.php`).
+- **Mais um tema pronto:** uma linha em `ThemeTokens::PALETTES` (primária e destaque do claro e do escuro). O teste
+  `AppearanceTest` confere o contraste de todos.
+- **Cada pessoa:** Automático / Claro / Escuro em "Meu perfil".
+- **Nos componentes,** nunca cor concreta (`bg-blue-600`): só as semânticas (`bg-action`, `text-primary`...). É o que
+  faz o tema e o escuro funcionarem.
 
 ## Pôr uma tela na área da plataforma (super administrador)
 1. A tela (`.vue` ou Resource) num endereço que começa com `/plataforma/` e com a permissão `system.panel`.

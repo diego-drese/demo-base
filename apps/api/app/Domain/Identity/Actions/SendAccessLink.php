@@ -9,6 +9,7 @@ use App\Domain\Identity\Accounts;
 use App\Domain\Identity\LoginLinks;
 use App\Domain\Identity\Mail\AccessLinkMail;
 use App\Domain\Identity\Models\LoginLink;
+use App\Domain\System\Ports\Branding;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -35,7 +36,7 @@ final class SendAccessLink
         [$token] = $this->links->issue($user, LoginLink::ACCESS, $minutes);
         $url = $user->appUrl().'/acesso/'.$token;
 
-        Mail::to($user->email)->queue(new AccessLinkMail($user->name, $url, (string) config('app.name'), ! $user->hasPassword(), $minutes));
+        Mail::to($user->email)->queue(new AccessLinkMail($user->name, $url, app(Branding::class)->name(), ! $user->hasPassword(), $minutes));
 
         return $url;
     }

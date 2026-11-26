@@ -19,9 +19,11 @@ import {
 } from '@demo-base/ui';
 import MfaSetup from '../MfaSetup.vue';
 import { useSessionStore, type Me } from '../session';
+import { currentTheme, THEME_OPTIONS, type ThemeChoice } from '../theme';
 
 /**
- * Meu perfil (oka6: authProfile): nome e foto, senha, verificação em duas etapas e os aparelhos com sessão aberta.
+ * Meu perfil (oka6: authProfile): nome e foto, senha, aparência (claro/escuro), verificação em duas etapas e os
+ * aparelhos com sessão aberta.
  * E-mail, perfil e situação só a empresa muda (equipe: Administração → Usuários; cliente: Clientes do portal).
  */
 interface DeviceInfo {
@@ -108,6 +110,13 @@ async function closeOthers(): Promise<void> {
   await loadDevices();
 }
 
+// ---- aparência: claro, escuro ou automático (segue a pessoa em outro aparelho, ADR-028)
+const theme = ref<ThemeChoice>(currentTheme());
+async function chooseTheme(choice: ThemeChoice): Promise<void> {
+  theme.value = choice;
+  await session.setTheme(choice).catch(() => toasts.error('Não foi possível guardar a escolha. Ela vale neste aparelho.'));
+}
+
 onMounted(loadDevices);
 </script>
 
@@ -157,6 +166,22 @@ onMounted(loadDevices);
         <p class="text-sm text-secondary">Recomendado: mesmo com a senha, ninguém entra sem o seu celular.</p>
         <UiButton class="mt-3" data-test="mfa-start" @click="configuring = true">Ligar</UiButton>
       </template>
+    </UiCard>
+
+    <UiCard title="Aparência" description="Claro, escuro ou automático (segue o aparelho). Vale em todo aparelho em que você entrar.">
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Tema" data-test="theme-choice">
+        <UiButton
+          v-for="option in THEME_OPTIONS"
+          :key="option.value"
+          size="sm"
+          :variant="theme === option.value ? 'primary' : 'secondary'"
+          role="radio"
+          :aria-checked="theme === option.value"
+          :data-test="`theme-${option.value}`"
+          @click="chooseTheme(option.value)"
+          >{{ option.label }}</UiButton
+        >
+      </div>
     </UiCard>
 
     <UiCard title="Aparelhos com sessão aberta" description="Não reconhece algum? Encerre e troque a senha.">

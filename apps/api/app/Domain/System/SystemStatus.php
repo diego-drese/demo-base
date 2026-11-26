@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\System;
 
+use App\Domain\System\Ports\Branding;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -91,7 +92,7 @@ final class SystemStatus
     public function info(): array
     {
         return [
-            ['label' => 'Sistema', 'value' => (string) config('app.name')],
+            ['label' => 'Sistema', 'value' => app(Branding::class)->name()],
             ['label' => 'Ambiente', 'value' => (string) config('app.env').(config('app.debug') ? ' (modo debug ligado)' : '')],
             ['label' => 'Versão', 'value' => (string) (config('app.version') ?: 'não informada (APP_VERSION)')],
             ['label' => 'Endereço', 'value' => (string) config('app.frontend_url')],
