@@ -3,67 +3,78 @@
 Pedido do Diego (rodada 04): "Ter os componentes que já fizemos nos projetos: múltipla busca, editor de texto, input de
 moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar dar manutenção sem um agente de IA saberei o padrão."
 
-Os componentes ficam em `packages/ui` e são usados por `apps/web` e `apps/portal`. Cada um tem:
-- um comentário de uma linha dizendo para que serve;
-- um teste Vitest;
-- um exemplo na página **Catálogo de componentes** do `apps/web` (`/dev/componentes`, só em desenvolvimento).
+## Regras
+- Tudo vem de `@demo-base/ui`: componentes começam com `Ui`, composables com `use`. Nenhuma tela cria o próprio botão,
+  campo ou tabela.
+- **Catálogo vivo:** `http://demo-base.localhost/dev/componentes` (só no ambiente de desenvolvimento) mostra cada componente
+  funcionando, com o trecho para copiar.
+- Cada componente tem um comentário de uma linha dizendo para que serve e testes em `packages/ui/src/components/*.test.ts`.
+- O teste `apps/web/src/catalog.test.ts` falha se um componente exportado não estiver no Catálogo **e** nesta página.
+- Só cores semânticas (`bg-surface`, `text-primary`, `bg-action`...), como no prospek. Trocar `packages/brand/tokens.css`
+  recolore tudo.
+- **Dinheiro sempre em centavos** (inteiro) entre a tela, a API e o banco. **Documentos (CPF, CNPJ, telefone, CEP) sempre só dígitos.**
 
-Cores sempre semânticas (`bg-surface`, `text-primary`...), como no prospek (ADR-0002 de lá).
-
-## Inventário: o que já existe e de onde vem
-Levantado em 2026-11-26. Os de prefixo `Ui*` têm o mesmo nome em seadv2, prospek e rodaro. Para cada um, a fonte é a
-versão mais completa.
-
-### Formulário
+## Formulário
 | Componente | Para quê | Fonte |
 |---|---|---|
-| `UiField` | rótulo + campo + erro do servidor, acessível | seadv2 |
-| `UiInput`, `UiTextarea` | texto | prospek (`UiTextarea`) |
-| `UiPasswordInput` | senha com "mostrar" | allux (`PasswordInput`) |
-| `UiMoneyInput` | **moeda**: digita "1.234,56", guarda centavos (inteiro), opção com sinal | rodaro (`FieldInput` tipo `money`) + prospek (`utils/money.ts`) |
-| `UiSelect` | escolha única, com segunda linha (dica) | rodaro |
-| `UiMultiSelect` | busca local em lista curta, com etiquetas (para lista longa, usar `UiSelect2`) | seadv2 |
-| `UiPicker` | busca remota de um registro digitando (ex.: pessoa) | prospek (`RecordPicker`), genérico |
-| `UiRichText` | **editor de texto** (Tiptap: negrito, itálico, sublinhado, títulos, listas, citação), limpo de novo no servidor (`SafeHtml`) | rodaro (`UiRichText`) |
-| `UiDate`, `UiDateTime` | data e data/hora | rodaro (`FieldInput`) |
-| `UiDropzone` | arquivos: arrastar e soltar | seadv2 |
-| `UiAvatarUpload` | foto com recorte | seadv2 (`/me/avatar`) + rodaro (`UserAvatar`) |
-| Máscaras | CPF, CNPJ, telefone, CEP (`usePostalCode` busca o endereço) | rodaro (`usePostalCode`) |
+| `UiField` | Rótulo + campo + erro do servidor. Também data (`type="date"`), data e hora (`type="datetime-local"`), e-mail, número. Com `mask` (`cpf`, `cnpj`, `cpf_cnpj`, `phone`, `cep`) mostra formatado, devolve só dígitos e avisa CPF/CNPJ inválido | seadv2 |
+| `UiFormGroup` | Rótulo + erro + dica em volta de qualquer outro controle (select, moeda, editor). Entrega o `id` no slot | novo |
+| `UiTextarea` | Texto longo sem formatação | prospek |
+| `UiPasswordInput` | Senha com mostrar/ocultar, compatível com o gerenciador de senhas | allux |
+| `UiMoneyInput` | **Moeda**: digita como app de banco ("123456" → 1.234,56), v-model em centavos, opção `signed` | rodaro + prospek |
+| `UiSelect` | O "select2" para **lista curta** (filtra na tela): única ou `multiple` com etiquetas, dica na segunda linha, etiqueta colorida, teclado | rodaro |
+| `UiSelect2` | **Busca no servidor**: única ou `multiple`, traz 10 por vez ("mostrando 10 de 5.570, continue digitando"), espera 250 ms entre teclas, **dependente** (`params`: estados → cidades; tirar o estado tira as cidades) | novo, sobre o `UiSelect` |
+| `UiRichText` | **Editor de texto** (Tiptap): negrito, itálico, sublinhado, títulos, listas, citação, linha. O servidor limpa o HTML de novo | rodaro |
+| `UiDateRange` | Período "de … até" com atalhos (hoje, ontem, 7 dias, 30 dias, este mês, mês passado) | novo |
+| `UiDropzone` | Arquivos: arrastar e soltar, vários, progresso e erro por arquivo, limite de tamanho | seadv2 |
 
-### Listagem
+## Listagem
 | Componente | Para quê | Fonte |
 |---|---|---|
-| `UiListLayout` | esqueleto da tela de lista: título, filtros, tabela, rodapé | seadv2 |
-| `UiDataTable` | tabela com colunas, seleção e célula por tipo | rodaro (`resource/DataTable`, `CellValue`) + allux |
-| `UiSortHeader` + `useSort` | coluna ordenável | seadv2 |
-| `UiChips` | filtro rápido com contagem ("Todas 328 · Ativas 219") | seadv2 |
+| `UiDataTable` | Tabela: valor por tipo de coluna (`money`, `date`, `datetime`, `boolean`, `badge`, `strong`, `muted`, `multiline`), segunda linha, link, linha clicável, seleção em lote, colunas ordenáveis | rodaro |
+| `UiSortHeader` | Título de coluna ordenável (usado pelo `UiDataTable`) | seadv2 |
+| `UiChips` | Filtro rápido em pílulas com contagem ("Todos 63 · Ativos 47") | seadv2 |
 | `UiPagination` | "1–25 de 120", tamanho da página, anterior/próxima | seadv2 |
-| `useUrlQuery` | filtros na URL: sobrevivem ao F5 e podem ser compartilhados | prospek (+ `useQueryFilters` do rodaro) |
-| `UiEmpty` | estado vazio | prospek |
+| `UiListLayout` | Lista na largura toda; o registro aberto entra num painel pela direita | seadv2 |
+| `UiEmpty` | Estado vazio, com ação opcional | prospek |
 
-### Estrutura e retorno
+## Estrutura e retorno
 | Componente | Para quê | Fonte |
 |---|---|---|
-| `AppShell`, `PageHeader` | menu lateral por permissão, cabeçalho da página | seadv2 / rodaro |
-| `UiDrawer` | painel lateral empilhável (Esc fecha o de cima) | seadv2 |
-| `UiConfirmButton` | botão que pede confirmação sem `alert()` | seadv2 |
-| `UiButton`, `UiTextButton`, `UiBadge`, `UiCard`, `UiAlert`, `UiSpinner`, `UiStatCard` | básicos | seadv2 / rodaro |
-| `UiToasts` | avisos rápidos ("Salvo") | allux |
-| `UiAvatar` | foto ou inicial | seadv2 |
-| `BrandLogo` | logo do tema | seadv2 / prospek |
-| `AuditHistory`, `AuditChanges` | histórico do registro, antes → depois | seadv2 |
+| `UiAppShell` | Moldura de quem está logado: menu lateral em grupos (item com `permission` some de quem não tem), cabeçalho no celular, pessoa e "Sair" no rodapé | seadv2 / rodaro |
+| `UiPageHeader` | Título da tela, descrição, botões à direita | seadv2 |
+| `UiCard` | Cartão com título, descrição e ações | seadv2 |
+| `UiDrawer` | Painel lateral empilhável (Esc fecha o de cima) | seadv2 |
+| `UiButton` | Botão. Com `action`, mostra carregando e bloqueia o segundo clique | seadv2 |
+| `UiTextButton` | Ação em texto (links de lista), mesma regra do carregando | seadv2 |
+| `UiConfirmButton` | Ação que pede "Tem certeza?" sem `alert()` | seadv2 |
+| `UiBadge` | Etiqueta de situação colorida | seadv2 |
+| `UiAlert` | Aviso em bloco (informação, sucesso, atenção, erro) | seadv2 |
+| `UiSpinner` | Carregando | seadv2 |
+| `UiToasts` | Onde aparecem os avisos rápidos de `useToasts()`. Fica uma vez no `App.vue` | allux |
+| `UiAvatar` | Foto da pessoa ou a inicial | seadv2 |
+| `UiBrandLogo` | Símbolo + nome do produto (nunca fixo na tela) | seadv2 / prospek |
+| `UiStatCard` | Número que pede atenção, com link para a lista já filtrada | rodaro |
+| `UiChart` | Gráfico (Chart.js): barras (também deitadas e empilhadas), linhas, pizza, rosca, com as cores do tema; `money` para centavos | novo |
 
-### Composables
+## Composables
 | Nome | Para quê | Fonte |
 |---|---|---|
-| `useForm` | envio, carregando, erros 422 por campo | seadv2 |
+| `useForm` | Envio, carregando, erros 422 por campo (`form.error('campo')`), mensagem geral | seadv2 |
 | `useResource` | GET com carregando/erro, recarregável | seadv2 |
-| `useLocalPage` | paginação local | seadv2 |
+| `useSort` | Ordenar uma lista que já está na tela | seadv2 |
+| `useLocalPage` | Paginar uma lista que já está na tela | seadv2 |
+| `useUrlQuery` | Filtros na URL (F5 e link compartilhado mantêm a tela) | prospek |
+| `useToasts` | Avisos rápidos: `success`, `error`, `info`, `warning` | allux |
+| `usePostalCode` / `lookupPostalCode` | CEP → endereço (ViaCEP, do navegador), com o código IBGE da cidade | rodaro |
 
-### Novos (ADR-012), sem fonte pronta
-| Componente | Para quê | Base |
-|---|---|---|
-| `UiSelect2` | escolha única ou múltipla, **busca no servidor com limite de 10**, dependente de outro campo (estados → cidades) | `UiMultiSelect` do seadv2 (modo remoto) |
-| `UiChart` | barras, linhas, pizza/rosca com as cores do tema | Chart.js + vue-chartjs |
-| `UiDateRange` | "de … até" com atalhos, na URL | novo |
-| Exportar | CSV (BOM, `;`) e XLSX (openspout) do que está filtrado | `CsvExport` do seadv2 |
+## Utilitários
+`formatCents`, `centsToInput`, `toCents`, `typeMoney` (dinheiro) · `formatDate`, `formatDateTime`, `parseDate`, `isoDay`,
+`configureLocale` (datas no fuso da instalação) · `applyMask`, `digits`, `isCpf`, `isCnpj`, `documentProblem` (documentos).
+
+## Ficaram de fora, de propósito
+- `UiMultiSelect` (seadv2) e `UiPicker` (prospek): o `UiSelect` com `multiple` e o `UiSelect2` fazem o mesmo. Ter dois
+  jeitos de escolher vários itens é o que deixa os projetos diferentes.
+- Componente próprio de data: o campo nativo (`UiField type="date"`) já resolve, e o celular mostra o seletor dele.
+- **Chegam com a API:** foto com recorte (`UiAvatarUpload`, bloco 7); histórico da auditoria (`AuditHistory`/`AuditChanges`,
+  bloco 8); exportar CSV/XLSX (bloco 3, no Resource).

@@ -16,9 +16,10 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - `make new-project` e `make docs-bundle` (ADR-013).
 - NPM local: endereços `*.localhost` no lugar de portas, cadastrados por `make proxy` (ADR-014).
 
-## 2. Componentes e Catálogo
-- Todos de `docs/02-COMPONENTES.md`, mais `UiSelect2`, `UiChart`, `UiDateRange` (ADR-012).
-- Catálogo em `/dev/componentes`.
+## 2. Componentes e Catálogo — FEITO (2026-11-26)
+- 31 componentes e 7 composables em `@demo-base/ui` (`docs/02-COMPONENTES.md`), com `UiSelect2`, `UiChart` e `UiDateRange` (ADR-012).
+- Catálogo em `/dev/componentes` e o teste que cobra exemplo + documentação de todo componente.
+- Ficaram para os blocos com API: foto com recorte (7), histórico da auditoria (8), exportar (3).
 
 ## 3. Resource (padrão de lista/cadastro, ADR-011)
 - `Resource`, `Field`, `Filter`, `Action`, `Wizard` na API; `ResourceScreen` no front.
