@@ -91,6 +91,18 @@ describe('UiSelect2', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[3]]);
   });
 
+  it('valor posto pelo código (o CEP preencheu) mostra o nome, não o número', async () => {
+    const { search, resolve } = makeSource();
+    const wrapper = mount(UiSelect2, { props: { search, resolve, modelValue: '' } });
+    await flushPromises();
+
+    await wrapper.setProps({ modelValue: 3 });
+    await flushPromises();
+
+    expect(resolve).toHaveBeenLastCalledWith([3], {});
+    expect(wrapper.get('[role="combobox"]').text()).toContain('Florianópolis');
+  });
+
   it('enquanto falta o campo de que depende, fica bloqueado com o aviso', () => {
     const { search, resolve } = makeSource();
     const wrapper = mount(UiSelect2, { props: { search, resolve, modelValue: '', waitingText: 'Escolha o estado primeiro.' } });

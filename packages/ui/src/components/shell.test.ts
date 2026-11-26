@@ -123,7 +123,7 @@ describe('lookupPostalCode', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     expect(await lookupPostalCode('123')).toBeNull();
-    expect(await lookupPostalCode('90010-000')).toMatchObject({ city: 'Porto Alegre', state: 'RS', ibge: '4314902' });
+    expect(await lookupPostalCode('90010-000')).toMatchObject({ city: 'Porto Alegre', state: 'RS', ibge: '4314902', cityId: 4314902, stateId: 43 });
     expect(fetchMock).toHaveBeenCalledWith('https://viacep.com.br/ws/90010000/json/');
   });
 });

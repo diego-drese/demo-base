@@ -313,3 +313,25 @@ que exige, e sessões por dispositivo).
   - sem erro no console.
 
 **Próximo passo:** bloco 9 (estados e cidades do IBGE, fontes `states` e `cities`).
+
+## 2026-11-26 — Bloco 9 (Estados e cidades)
+
+- O PR #8 entrou na `homolog` por squash merge. O bloco 9 está na branch `bloco-9`.
+- **Módulo Territory** (ADR-023):
+  - `states` e `cities` com **o código do IBGE como id**: o CEP já preenche estado e cidade, sem consulta extra;
+  - carga pela migration, do arquivo `database/data/ibge-municipios.json` (27 estados, 5.571 municípios, baixado da
+    API do IBGE em 2026-11-26);
+  - `ibge:sync` atualiza pela API, pelo código, sem apagar; recusa resposta quebrada. Com `--arquivo`, relê o arquivo.
+    Porta `IbgeSource` com dois adaptadores (`Infrastructure/Ibge`).
+  - Fontes `states` (nome ou sigla) e `cities` (dependente, busca sem acento).
+- **Front:**
+  - `usePostalCode` entrega `stateId`/`cityId`; o `address()` do Resource aceita os dois;
+  - o Catálogo usa as fontes de verdade e tem estado e cidade no formulário com CEP.
+- **Corrigido:** o `UiSelect2` mostrava o número quando o valor vinha do código (CEP). Agora busca o nome. Há um teste.
+- O Vite do dev ficou com cache velho depois da troca de branch (tela em branco). Resolveu com `docker compose restart web`.
+- Conferido:
+  - 78 testes da API e 135 do front;
+  - no Chrome: o CEP 88010-000 preencheu a rua, Santa Catarina e Florianópolis; "sao jose" no select2 dependente
+    trouxe São José (SC) e os de RS, com "mostrando 5 de 11".
+
+**Próximo passo:** bloco 10 (painel do sistema para o super admin: saúde, Horizon, Pulse, backups, informações).

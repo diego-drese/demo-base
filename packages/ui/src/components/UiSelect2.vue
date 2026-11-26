@@ -70,11 +70,19 @@ function onSearch(query: string): void {
   timer = setTimeout(() => void run(query), 250);
 }
 
-/** Lembra o nome de tudo que foi escolhido, para mostrar as etiquetas mesmo fora da página atual. */
-watch(model, () => {
+/**
+ * Lembra o nome de tudo que foi escolhido, para mostrar as etiquetas mesmo fora da página atual. Valor posto pelo código
+ * (o CEP preencheu a cidade, o formulário carregou) e que não está nos resultados: pergunta o nome ao servidor.
+ */
+watch(model, async () => {
   const missing = values.value.filter((value) => !known.value.some((option) => String(option.value) === String(value)));
   const found = missing.map((value) => results.value.find((option) => String(option.value) === String(value))).filter((option): option is SelectOption => !!option);
   known.value = [...known.value, ...found];
+  const unknown = missing.filter((value) => !found.some((option) => String(option.value) === String(value)));
+  if (unknown.length) {
+    const named = await props.resolve(unknown, props.params).catch(() => [] as SelectOption[]);
+    known.value = [...known.value, ...named.filter((option) => !known.value.some((one) => String(one.value) === String(option.value)))];
+  }
 });
 
 async function syncChosen(): Promise<void> {

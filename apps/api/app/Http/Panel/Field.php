@@ -211,9 +211,9 @@ final class Field
     }
 
     /**
-     * Campo que o CEP preenche.
+     * Campo que o CEP preenche. Para os select2 de estado e cidade (fontes `states`/`cities`): 'stateId' e 'cityId'.
      *
-     * @param  'street'|'district'|'city'|'state'|'ibge'  $part
+     * @param  'street'|'district'|'city'|'state'|'ibge'|'stateId'|'cityId'  $part
      */
     public function address(string $part): self
     {

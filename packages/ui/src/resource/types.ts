@@ -28,7 +28,7 @@ export interface FieldInfo {
   /** select2 dependente: manda o valor de `field` como o parâmetro `param`. */
   depends_on?: { field: string; param: string };
   postal_code?: boolean;
-  address?: 'street' | 'district' | 'city' | 'state' | 'ibge';
+  address?: 'street' | 'district' | 'city' | 'state' | 'ibge' | 'stateId' | 'cityId';
   min?: number;
   max?: number;
   step?: number;

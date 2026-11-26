@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Territory;
+
+use App\Domain\Territory\Ports\IbgeSource;
+use App\Infrastructure\Ibge\IbgeHttpSource;
+use App\Support\Modules\Module;
+
+/**
+ * Módulo Territory (ADR-023): estados e cidades do IBGE. Outros módulos guardam `state_id`/`city_id` (o código do IBGE)
+ * e escolhem pelas fontes `states` e `cities` do select2.
+ */
+final class TerritoryModule extends Module
+{
+    public function name(): string
+    {
+        return 'Territory';
+    }
+
+    public function bindings(): array
+    {
+        return [IbgeSource::class => IbgeHttpSource::class];
+    }
+}

@@ -96,6 +96,13 @@ docs/         Esta documentação.
   - MFA obrigatório (bloco 7).
   - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
 
+## Estados e cidades (módulo Territory, ADR-023)
+- Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse
+  código.
+- Carga pela migration, do arquivo `database/data/ibge-municipios.json`, sem internet. `php artisan ibge:sync` atualiza
+  pela API do IBGE.
+- Fontes do select2: `states` e `cities` (dependente de `states`, busca sem acento).
+
 ## Auditoria (ADR-022)
 - Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Sistema → Auditoria** e o
   **Histórico** na ficha de cada registro auditado.
