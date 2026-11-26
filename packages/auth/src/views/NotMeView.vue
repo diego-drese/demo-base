@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api, ApiError } from '@demo-base/api-client';
 import { UiAlert, UiButton, UiSpinner, formatDateTime } from '@demo-base/ui';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+import AuthLayout from '../AuthLayout.vue';
 
 /** "Não fui eu" (/nao-fui-eu/:token), pelo e-mail de aparelho novo, sem login: mostra o acesso e encerra. */
 const route = useRoute();

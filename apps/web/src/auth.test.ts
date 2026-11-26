@@ -22,7 +22,8 @@ vi.mock('@demo-base/api-client', async (original) => {
 });
 
 const { ApiError } = await import('@demo-base/api-client');
-const { routes, installGuards } = await import('./router');
+const { routes } = await import('./router');
+const { installAuthGuards: installGuards } = await import('@demo-base/auth');
 const { default: App } = await import('./App.vue');
 
 /** Senhas de teste geradas na hora: nada que pareça senha fica escrito no repositório. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\DeviceSessions;
 use App\Domain\Identity\Exceptions\LastAdministrator;
 use App\Domain\Identity\Models\User;
@@ -23,7 +24,8 @@ final class SetUsersActive
      */
     public function __invoke(User $by, Collection $users, bool $active): int
     {
-        if (! $active) {
+        // As regras de "a si mesmo" e "último Administrador" são da equipe; cliente do portal só liga e desliga.
+        if (! $active && $users->first() instanceof User) {
             if ($users->contains(fn (User $user) => $by->is($user))) {
                 throw new DomainException('Você não pode desativar a si mesmo.'.($users->count() > 1 ? ' Desmarque o seu nome.' : ''));
             }
@@ -37,11 +39,15 @@ final class SetUsersActive
             }
         }
 
-        $count = User::query()->whereKey($users->modelKeys())->update(['active' => $active]);
-        if (! $active) {
-            $users->each(fn (User $user) => $this->sessions->revokeAll($user, 'deactivated'));
+        // Um por um (e não um update em massa): cada mudança entra na auditoria.
+        $changed = $users->filter(fn (Account $user) => $user->active !== $active);
+        foreach ($changed as $user) {
+            $user->forceFill(['active' => $active])->save();
+            if (! $active) {
+                $this->sessions->revokeAll($user, 'deactivated');
+            }
         }
 
-        return $count;
+        return $changed->count();
     }
 }

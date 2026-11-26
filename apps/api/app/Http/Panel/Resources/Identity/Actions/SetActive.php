@@ -20,7 +20,7 @@ final class SetActive extends Action
 {
     public bool $bulk = true;
 
-    public function __construct(private readonly bool $active)
+    public function __construct(private readonly bool $active, private readonly string $permission = 'users.manage')
     {
         $this->destructive = ! $active;
     }
@@ -42,7 +42,7 @@ final class SetActive extends Action
 
     public function permission(): ?string
     {
-        return 'users.manage';
+        return $this->permission;
     }
 
     public function visible(User $user, ?Model $record): bool

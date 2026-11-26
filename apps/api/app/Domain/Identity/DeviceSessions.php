@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Identity;
 
 use App\Domain\Identity\Models\DeviceSession;
-use App\Domain\Identity\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,7 +30,7 @@ final class DeviceSessions
      *
      * @return array{0: DeviceSession, 1: bool} a sessão e se é um aparelho novo para quem já tinha entrado de outro
      */
-    public function start(User $user, Request $request): array
+    public function start(Account $user, Request $request): array
     {
         $deviceId = $this->deviceId($request);
         $known = DeviceSession::query()->where('user_type', $user->accountType())->where('user_id', $user->id);
@@ -45,6 +44,8 @@ final class DeviceSessions
             'device_label' => self::label((string) $request->userAgent()),
             'ip' => $request->ip(),
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
+            'created_at' => CarbonImmutable::now(),
+            'last_seen_at' => CarbonImmutable::now(),
             'expires_at' => CarbonImmutable::now()->addDays((int) config('identity.session_days')),
         ]);
 
@@ -64,7 +65,7 @@ final class DeviceSessions
     }
 
     /** @return Collection<int, DeviceSession> as que ainda valem, a mais recente primeiro */
-    public function activeOf(User $user): Collection
+    public function activeOf(Account $user): Collection
     {
         return DeviceSession::query()->where('user_type', $user->accountType())->where('user_id', $user->id)
             ->whereNull('revoked_at')->where('expires_at', '>', now())->orderByDesc('last_seen_at')->get();
@@ -74,7 +75,7 @@ final class DeviceSessions
     {
         if ($session->revoked_at === null) {
             $session->forceFill(['revoked_at' => now(), 'revoked_reason' => $reason])->save();
-            $user = User::query()->find($session->user_id);
+            $user = Accounts::find($session->user_type, $session->user_id);
             if ($user !== null) {
                 // "Não fui eu" chega sem login: quem age é a dona da conta, pelo link do e-mail.
                 match ($reason) {
@@ -87,7 +88,7 @@ final class DeviceSessions
     }
 
     /** Encerra todas as sessões da pessoa (troca de senha, desativação, administrador), menos a indicada. */
-    public function revokeAll(User $user, string $reason, ?int $exceptId = null): int
+    public function revokeAll(Account $user, string $reason, ?int $exceptId = null): int
     {
         $count = DeviceSession::query()->where('user_type', $user->accountType())->where('user_id', $user->id)->whereNull('revoked_at')
             ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))

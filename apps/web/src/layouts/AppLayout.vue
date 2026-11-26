@@ -2,7 +2,7 @@
 import { useRouter } from 'vue-router';
 import { UiAppShell } from '@demo-base/ui';
 import { NAV } from '@/nav';
-import { useSessionStore } from '@/stores/session';
+import { useSessionStore } from '@demo-base/auth';
 
 /** Moldura de quem está logado: menu (nav.ts) filtrado pelas permissões, a pessoa e o Sair. */
 const session = useSessionStore();

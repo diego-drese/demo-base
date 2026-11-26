@@ -5,6 +5,20 @@
  */
 export const API = '/api/v1';
 
+let base = API;
+
+/**
+ * O portal fala com /api/v1/portal (mesmos caminhos da equipe, guard próprio: ADR-025). Chame uma vez no main.ts:
+ *   setApiBase('/api/v1/portal');
+ */
+export function setApiBase(prefix: string): void {
+  base = prefix.replace(/\/$/, '');
+}
+
+export function apiBase(): string {
+  return base;
+}
+
 /** Eventos de janela que o app escuta para redirecionar (sessão encerrada, MFA pendente). */
 export const SESSION_ENDED_EVENT = 'demo:session-ended';
 export const MFA_REQUIRED_EVENT = 'demo:mfa-required';
@@ -84,7 +98,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   let response: Response;
 
   try {
-    response = await fetch(`${API}${path}`, {
+    response = await fetch(`${base}${path}`, {
       method,
       credentials: 'same-origin',
       headers: {
@@ -119,7 +133,7 @@ export async function upload<T = unknown>(path: string, form: FormData, onProgre
 
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${API}${path}`);
+    xhr.open('POST', `${base}${path}`);
     xhr.withCredentials = true;
     xhr.setRequestHeader('Accept', 'application/json');
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');

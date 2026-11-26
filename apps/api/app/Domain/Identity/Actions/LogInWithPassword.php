@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Identity\Account;
+use App\Domain\Identity\Accounts;
 use App\Domain\Identity\Exceptions\InvalidCredentials;
-use App\Domain\Identity\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -17,11 +18,12 @@ final class LogInWithPassword
 {
     public function __construct(private readonly LogIn $logIn, private readonly AuditLogger $audit) {}
 
-    public function __invoke(string $email, string $password, Request $request): User
+    /** @param string $type tipo de conta (Accounts::TYPES): a equipe entra no app web, o cliente no portal */
+    public function __invoke(string $email, string $password, Request $request, string $type = 'user'): Account
     {
-        $user = User::query()->where('email', mb_strtolower(trim($email)))->first();
+        $user = Accounts::query($type)->where('email', mb_strtolower(trim($email)))->first();
 
-        if ($user === null || ! $user->active || ! $user->hasPassword() || ! Hash::check($password, (string) $user->password)) {
+        if (! $user instanceof Account || ! $user->active || ! $user->hasPassword() || ! Hash::check($password, (string) $user->password)) {
             // Sem dizer o motivo para quem tenta; a auditoria guarda o e-mail digitado.
             $this->audit->record('auth.login_failed', $user, metadata: ['email' => mb_substr(mb_strtolower(trim($email)), 0, 200)], actor: false);
 

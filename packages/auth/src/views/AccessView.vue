@@ -3,8 +3,8 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, ApiError } from '@demo-base/api-client';
 import { UiAlert, UiButton, UiPasswordInput, UiSpinner, useForm } from '@demo-base/ui';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import { useSessionStore, type Me } from '@/stores/session';
+import AuthLayout from '../AuthLayout.vue';
+import { useSessionStore, type Me } from '../session';
 
 /**
  * O link de acesso que chegou por e-mail (/acesso/:token). Primeiro acesso: a pessoa escolhe a senha (obrigatória).

@@ -192,6 +192,24 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
    ```
 4. Exemplo vivo: o Catálogo (`/dev/componentes`), no Formulário.
 
+## Dar acesso a um cliente no portal
+1. Administração → **Clientes do portal** → **Novo**: nome, e-mail, telefone.
+2. O cliente recebe o link e escolhe a senha no portal (http://portal.demo-base.localhost no dev).
+3. Esqueceu a senha: ele mesmo pede o link na tela de entrar do portal, ou a equipe usa **Reenviar acesso**.
+4. Bloquear: **Desativar**. Ele sai na hora e não entra mais. Nada é apagado.
+
+## Ligar o "Entrar com o Google" no portal
+1. No Google Cloud, crie um "ID do cliente OAuth" (aplicativo da Web). Em "URIs de redirecionamento autorizados", ponha
+   `{PORTAL_URL}/api/v1/portal/auth/google/callback`.
+2. No `.env` da API: `PORTAL_GOOGLE_ENABLED=true`, `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...`.
+3. O botão aparece sozinho na tela de entrar do portal. Só entra quem já é cliente (pelo e-mail da conta Google).
+
+## Criar uma tela no portal
+1. `apps/portal/src/views/PedidosView.vue` com os componentes de `@demo-base/ui`.
+2. Uma rota em `apps/portal/src/router.ts` (dentro da moldura) e uma linha em `apps/portal/src/nav.ts`.
+3. A API: rota com `auth:portal`, nome começando com `portal.`, debaixo do prefixo `portal` (como em
+   `routes/modules/identity.php`). No controller, `$request->user()` é o `PortalUser`.
+
 ## Chamar a API num front
 ```ts
 import { api, ApiError } from '@demo-base/api-client';
@@ -199,6 +217,7 @@ import { api, ApiError } from '@demo-base/api-client';
 const data = await api<{ name: string }>('GET', '/system');       // GET /api/v1/system
 await api('POST', '/billing/invoices', { amount_cents: 1000 });   // o XSRF é cuidado sozinho
 ```
+No portal, `setApiBase('/api/v1/portal')` (já no `main.ts`) faz `api('GET', '/auth/me')` ir para `/api/v1/portal/auth/me`.
 Erro de validação (422) vira `ApiError`: `error.errors.campo` traz as mensagens do campo e `error.message` traz a primeira.
 
 ## Usar um componente

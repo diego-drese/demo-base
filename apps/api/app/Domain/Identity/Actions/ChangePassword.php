@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\DeviceSessions;
-use App\Domain\Identity\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use DomainException;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +18,7 @@ final class ChangePassword
 {
     public function __construct(private readonly DeviceSessions $sessions, private readonly AuditLogger $audit) {}
 
-    public function __invoke(User $user, string $current, string $new, ?int $keepSessionId): int
+    public function __invoke(Account $user, string $current, string $new, ?int $keepSessionId): int
     {
         if (! $user->hasPassword() || ! Hash::check($current, (string) $user->password)) {
             throw new DomainException('A senha atual não confere.');

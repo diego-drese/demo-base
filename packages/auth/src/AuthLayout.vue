@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { UiBrandLogo } from '@demo-base/ui';
-import { useSessionStore } from '@/stores/session';
+import { useSessionStore } from './session';
 
 /** Moldura das telas de quem ainda não entrou (entrar, link de acesso): o logo e um cartão no meio. */
 defineProps<{ title: string; description?: string }>();

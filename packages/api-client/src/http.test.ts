@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, SESSION_ENDED_EVENT, api, resetCsrfForTests } from './http';
+import { ApiError, SESSION_ENDED_EVENT, api, resetCsrfForTests, setApiBase } from './http';
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -67,5 +67,15 @@ describe('api()', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('failed'));
 
     await expect(api('GET', '/x')).rejects.toMatchObject({ status: 0, message: 'Sem conexão. Verifique a internet e tente de novo.' });
+  });
+
+  it('o portal troca a base para /api/v1/portal', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, {}));
+    setApiBase('/api/v1/portal/');
+
+    await api('GET', '/auth/me');
+
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe('/api/v1/portal/auth/me');
+    setApiBase('/api/v1');
   });
 });

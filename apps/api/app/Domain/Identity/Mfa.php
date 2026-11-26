@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity;
 
-use App\Domain\Identity\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -25,18 +24,18 @@ final class Mfa
 
     public function __construct(private readonly Google2FA $totp, private readonly AuditLogger $audit) {}
 
-    public function required(User $user): bool
+    public function required(Account $user): bool
     {
-        return $user->is_superadmin || $user->role?->requires_mfa === true;
+        return $user->requiresMfa();
     }
 
-    public function enabled(User $user): bool
+    public function enabled(Account $user): bool
     {
         return $user->two_factor_confirmed_at !== null && ($user->two_factor_secret ?? '') !== '';
     }
 
     /** @return array{secret: string, otpauth_url: string, qr_svg: string} */
-    public function start(User $user, string $issuer): array
+    public function start(Account $user, string $issuer): array
     {
         $secret = $this->totp->generateSecretKey(32);
         $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null])->save();
@@ -48,7 +47,7 @@ final class Mfa
     }
 
     /** @return list<string>|null os códigos de recuperação (mostrados uma vez só), ou null se o código não confere */
-    public function confirm(User $user, string $code): ?array
+    public function confirm(Account $user, string $code): ?array
     {
         if (($user->two_factor_secret ?? '') === '' || ! $this->totp->verifyKey((string) $user->two_factor_secret, self::digits($code), 1)) {
             return null;
@@ -62,7 +61,7 @@ final class Mfa
     }
 
     /** O código do aplicativo, ou um código de recuperação (que deixa de valer). */
-    public function verify(User $user, string $code): bool
+    public function verify(Account $user, string $code): bool
     {
         if (! $this->enabled($user)) {
             return false;
@@ -84,7 +83,7 @@ final class Mfa
     }
 
     /** Desligar: só quem não é obrigado, e confirmando com um código válido. */
-    public function disable(User $user, string $code): void
+    public function disable(Account $user, string $code): void
     {
         if ($this->required($user)) {
             throw new DomainException('Para você a verificação em duas etapas é obrigatória.');
@@ -98,7 +97,7 @@ final class Mfa
     }
 
     /** Para o super administrador destravar alguém que perdeu o celular e os códigos (a pessoa configura de novo). */
-    public function reset(User $user): void
+    public function reset(Account $user): void
     {
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
         $this->audit->record('auth.mfa_reset', $user);

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Identity\Account;
+use App\Domain\Identity\Accounts;
 use App\Domain\Identity\LoginLinks;
 use App\Domain\Identity\Mail\AccessLinkMail;
 use App\Domain\Identity\Models\LoginLink;
-use App\Domain\Identity\Models\User;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -19,20 +20,20 @@ final class SendAccessLink
     public function __construct(private readonly LoginLinks $links) {}
 
     /** @return string|null o endereço do link (null se não mandou) */
-    public function __invoke(string $email, ?int $minutes = null): ?string
+    public function __invoke(string $email, ?int $minutes = null, string $type = 'user'): ?string
     {
-        $user = User::query()->where('email', mb_strtolower(trim($email)))->first();
-        if ($user === null || ! $user->active) {
+        $user = Accounts::query($type)->where('email', mb_strtolower(trim($email)))->first();
+        if (! $user instanceof Account || ! $user->active) {
             return null;
         }
 
         return $this->send($user, $minutes ?? (int) config('identity.access_link_minutes'));
     }
 
-    public function send(User $user, int $minutes): string
+    public function send(Account $user, int $minutes): string
     {
         [$token] = $this->links->issue($user, LoginLink::ACCESS, $minutes);
-        $url = rtrim((string) config('app.frontend_url'), '/').'/acesso/'.$token;
+        $url = $user->appUrl().'/acesso/'.$token;
 
         Mail::to($user->email)->queue(new AccessLinkMail($user->name, $url, (string) config('app.name'), ! $user->hasPassword(), $minutes));
 

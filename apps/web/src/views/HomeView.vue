@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { UiCard, UiPageHeader } from '@demo-base/ui';
-import { useSessionStore } from '@/stores/session';
+import { useSessionStore } from '@demo-base/auth';
 
 /** Início. Cada projeto troca por um painel próprio; a "página inicial por pessoa" chega no bloco 5. */
 const session = useSessionStore();

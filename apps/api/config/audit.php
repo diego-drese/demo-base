@@ -14,6 +14,7 @@ return [
     'types' => [
         'user' => 'Usuário',
         'role' => 'Perfil',
+        'portal_user' => 'Cliente do portal',
     ],
 
     // O que aconteceu com o registro (Audited): "<tipo>.<evento>".
@@ -38,6 +39,7 @@ return [
         'auth.session_ended' => 'Sessão encerrada',
         'auth.sessions_ended' => 'Sessões encerradas',
         'auth.not_me' => '"Não fui eu" num aparelho novo',
+        'auth.google_linked' => 'Ligou a conta do Google',
         'resource.exported' => 'Exportou uma lista',
         'system.backup_requested' => 'Pediu um backup',
         'system.backup_downloaded' => 'Baixou um backup',
@@ -47,6 +49,7 @@ return [
     'fields' => [
         'name' => 'Nome',
         'email' => 'E-mail',
+        'phone' => 'Telefone',
         'active' => 'Ativo',
         'role_id' => 'Perfil',
         'home_path' => 'Página inicial',
@@ -81,5 +84,6 @@ return [
         'mfa_reset' => 'verificação zerada',
         'password' => 'senha',
         'link' => 'link por e-mail',
+        'google' => 'Google',
     ],
 ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Panel\Resources\Identity\Actions;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\Actions\RevokeUserSessions;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\User;
@@ -20,6 +21,9 @@ use Illuminate\Support\Collection;
  */
 final class ResetMfa extends Action
 {
+    /** A mesma ação serve à tela de Usuários e à de Clientes do portal, cada uma com a sua permissão. */
+    public function __construct(private readonly string $permission = 'system.panel') {}
+
     public bool $destructive = true;
 
     public function key(): string
@@ -44,7 +48,7 @@ final class ResetMfa extends Action
 
     public function permission(): ?string
     {
-        return 'system.panel';
+        return $this->permission;
     }
 
     public function visible(User $user, ?Model $record): bool
@@ -54,7 +58,7 @@ final class ResetMfa extends Action
 
     public function run(User $user, Collection $records, array $data): Outcome
     {
-        $records->each(fn (User $one) => app(Mfa::class)->reset($one));
+        $records->each(fn (Account $one) => app(Mfa::class)->reset($one));
         app(RevokeUserSessions::class)($user, $records);
 
         return Outcome::done('MFA zerado.');

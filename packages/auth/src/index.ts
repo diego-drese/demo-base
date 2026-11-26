@@ -1,0 +1,8 @@
+// Entrar, link de acesso, verificação em duas etapas, "não fui eu" e "Meu perfil": as mesmas telas no app da equipe
+// (/api/v1) e no portal (/api/v1/portal, com setApiBase). ADR-025. Receita: docs/PADROES.md.
+export { useSessionStore, type Me, type SessionUser } from './session';
+export { authRoutes, installAuthGuards } from './routes';
+export { default as SessionEvents } from './SessionEvents.vue';
+export { default as AuthLayout } from './AuthLayout.vue';
+export { default as MfaSetup } from './MfaSetup.vue';
+export { default as ProfileView } from './views/ProfileView.vue';

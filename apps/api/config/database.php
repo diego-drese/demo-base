@@ -59,6 +59,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // O MySQL no mesmo fuso do Laravel: valores padrão do banco (CURRENT_TIMESTAMP de created_at, failed_at) e
+            // os gravados pelo Laravel ficam iguais. Sem isso o MySQL usa UTC e as horas ficam 3 h adiantadas na tela.
+            'timezone' => (new DateTimeImmutable('now', new DateTimeZone((string) env('APP_TIMEZONE', 'America/Sao_Paulo'))))->format('P'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

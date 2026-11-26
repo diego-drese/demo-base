@@ -11,6 +11,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Usuários', to: '/administracao/usuarios', permission: 'users.view' },
       { label: 'Perfis', to: '/administracao/perfis', permission: 'roles.view' },
+      { label: 'Clientes do portal', to: '/administracao/clientes-do-portal', permission: 'portal_users.view' },
     ],
   },
   // Painel do sistema: só super administrador (ADR-019/024). Horizon e Pulse abrem pela tela Saúde.

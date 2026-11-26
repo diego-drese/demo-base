@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Identity;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\Actions\ChangePassword;
 use App\Domain\Identity\Actions\UpdateOwnProfile;
 use App\Domain\Identity\DeviceSessions;
 use App\Domain\Identity\Models\DeviceSession;
-use App\Domain\Identity\Models\User;
 use App\Domain\Identity\PasswordPolicy;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -87,10 +87,10 @@ final class ProfileController
         return response()->json(['data' => ['revoked' => $count]]);
     }
 
-    private function user(Request $request): User
+    private function user(Request $request): Account
     {
         $user = $request->user();
-        abort_unless($user instanceof User, 403);
+        abort_unless($user instanceof Account, 403);
 
         return $user;
     }
