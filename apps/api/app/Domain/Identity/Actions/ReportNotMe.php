@@ -12,6 +12,7 @@ use App\Domain\Identity\Models\DeviceSession;
 use App\Domain\Identity\Models\LoginLink;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
+use App\Domain\System\Ports\Branding;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -38,7 +39,7 @@ final class ReportNotMe
             ->where(fn ($query) => $query->where('is_superadmin', true)->orWhereHas('role', fn ($role) => $role->where('key', Role::ADMINISTRATOR)))
             ->pluck('email');
         foreach ($admins as $email) {
-            Mail::to($email)->queue(new SessionReportedMail((string) ($account?->email ?? 'conta'), $session->device_label, $session->ip, (string) config('app.name')));
+            Mail::to($email)->queue(new SessionReportedMail((string) ($account?->email ?? 'conta'), $session->device_label, $session->ip, app(Branding::class)->name()));
         }
 
         return $session;

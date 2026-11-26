@@ -40,6 +40,16 @@ final class ProfileController
         return $session->show($request);
     }
 
+    /** Preferências da pessoa: por enquanto, o tema (auto, light, dark), que segue a pessoa em outro aparelho (ADR-028). */
+    public function preferences(Request $request): JsonResponse
+    {
+        $data = $request->validate(['theme' => ['required', 'in:auto,light,dark']]);
+        $user = $this->user($request);
+        $user->forceFill(['theme' => $data['theme']])->save();
+
+        return response()->json(['data' => ['theme' => $data['theme']]]);
+    }
+
     public function password(Request $request, ChangePassword $change): JsonResponse
     {
         $data = $request->validate([

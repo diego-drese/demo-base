@@ -1,9 +1,12 @@
 /*
- * Cores da instalação. É o ÚNICO arquivo que um projeto novo troca para ter a sua identidade.
+ * Cores PADRÃO da instalação (tema Azul, claro e escuro). Valem até a API responder e quando ninguém mexeu na
+ * aparência: com o sistema no ar, as cores vêm de Administração → Aparência (GET /api/v1/brand/tokens.css, ADR-028),
+ * que sobrepõe estas. Um projeto novo pode trocar aqui o padrão dele.
  * Os componentes nunca usam cor concreta (bg-blue-600): só estes tokens, pelos nomes de theme.css
  * (bg-surface, text-primary, bg-action text-on-action...). Mesmos nomes de token do prospek e do seadv2.
  */
 :where(:root) {
+  color-scheme: light;
   --brand-primary: #1f5fae;
   --brand-secondary: #4b5563;
   --brand-accent: #0e7490;
@@ -20,4 +23,46 @@
   --status-warning: #b45309;
   --status-danger: #dc2626;
   --status-info: #2563eb;
+}
+
+/* Escuro: quando a pessoa escolhe (data-theme="dark") ou no automático com o aparelho no escuro. */
+:where(:root[data-theme='dark']) {
+  color-scheme: dark;
+  --brand-primary: #60a5fa;
+  --brand-secondary: #b4c0d0;
+  --brand-accent: #22d3ee;
+  --bg-page: #0b1220;
+  --bg-surface: #111a2b;
+  --bg-elevated: #1a2539;
+  --text-primary: #e6edf6;
+  --text-secondary: #b4c0d0;
+  --text-muted: #8a97aa;
+  --border-default: #27344b;
+  --action-primary: #60a5fa;
+  --action-primary-text: #0b1220;
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --status-info: #60a5fa;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme='light'])) {
+    color-scheme: dark;
+    --brand-primary: #60a5fa;
+    --brand-secondary: #b4c0d0;
+    --brand-accent: #22d3ee;
+    --bg-page: #0b1220;
+    --bg-surface: #111a2b;
+    --bg-elevated: #1a2539;
+    --text-primary: #e6edf6;
+    --text-secondary: #b4c0d0;
+    --text-muted: #8a97aa;
+    --border-default: #27344b;
+    --action-primary: #60a5fa;
+    --action-primary-text: #0b1220;
+    --status-success: #34d399;
+    --status-warning: #fbbf24;
+    --status-danger: #f87171;
+    --status-info: #60a5fa;
+  }
 }

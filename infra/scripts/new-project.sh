@@ -45,8 +45,9 @@ git -C "$SRC" ls-files -z | rsync -a --from0 --files-from=- 2> >(grep -v "skippi
   --exclude 'infra/scripts/new-project.sh' --exclude 'infra/scripts/docs-bundle.sh' \
   "$SRC/" "$DEST/"
 
-echo "→ Tirando do CLAUDE.md o bloco que só vale no demo-base"
+echo "→ Tirando do CLAUDE.md e do README o que só vale no demo-base"
 perl -0pi -e 's/\n<!-- demo-base:inicio.*?<!-- demo-base:fim -->\n//s' "$DEST/CLAUDE.md"
+perl -0pi -e 's/<!-- demo-base:inicio.*?<!-- demo-base:fim -->\n\n?//s' "$DEST/README.md"
 perl -pi -e 's/^new-project:.*\n//; s/^docs-bundle:.*\n//; s/^\t(infra\/scripts\/new-project|infra\/scripts\/docs-bundle).*\n//; s/ new-project docs-bundle//' "$DEST/Makefile"
 
 echo "→ Trocando nomes: demo-base → $SLUG, demo_base → $SNAKE, Demo Base → $TITLE"

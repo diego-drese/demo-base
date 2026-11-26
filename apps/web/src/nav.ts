@@ -23,6 +23,8 @@ export const NAV: NavGroup[] = [
       { label: 'Usuários', to: '/administracao/usuarios', permission: 'users.view' },
       { label: 'Perfis', to: '/administracao/perfis', permission: 'roles.view' },
       { label: 'Clientes do portal', to: '/administracao/clientes-do-portal', permission: 'portal_users.view' },
+      // Só super administrador (ADR-028): a identidade é da instalação.
+      { label: 'Aparência', to: '/administracao/aparencia', permission: 'system.panel' },
     ],
   },
   ...(import.meta.env.DEV ? [{ label: 'Desenvolvimento', items: [{ label: 'Catálogo de componentes', to: '/dev/componentes' }] }] : []),

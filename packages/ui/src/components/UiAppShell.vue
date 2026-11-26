@@ -28,8 +28,10 @@ const props = withDefaults(
     back?: { label: string; to: string } | null;
     note?: string | null;
     shortcuts?: NavItem[];
+    /** A logo da instalação (Administração → Aparência); sem ela, o símbolo + o nome. */
+    logo?: string | null;
   }>(),
-  { can: () => true, userName: null, userPhoto: null, profileTo: '/perfil', back: null, note: null, shortcuts: () => [] },
+  { can: () => true, userName: null, userPhoto: null, profileTo: '/perfil', back: null, note: null, shortcuts: () => [], logo: null },
 );
 const emit = defineEmits<{ logout: [] }>();
 const route = useRoute();
@@ -57,7 +59,7 @@ const activeTo = computed(() => {
 <template>
   <div class="min-h-dvh lg:flex">
     <header class="sticky top-0 z-20 flex items-center justify-between border-b border-default bg-surface px-4 py-3 lg:hidden" data-print-hide>
-      <RouterLink to="/" class="text-lg"><UiBrandLogo :name="productName" /></RouterLink>
+      <RouterLink to="/" class="text-lg"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
       <button type="button" class="rounded-md p-2 hover:bg-elevated" :aria-expanded="open" aria-label="Abrir menu" data-test="menu-toggle" @click="open = !open">
         <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" /></svg>
       </button>
@@ -70,7 +72,7 @@ const activeTo = computed(() => {
       class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-default bg-surface transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 2xl:w-72"
       :class="open ? 'translate-x-0' : '-translate-x-full'"
     >
-      <RouterLink to="/" class="px-5 pt-5 pb-4 text-xl"><UiBrandLogo :name="productName" /></RouterLink>
+      <RouterLink to="/" class="px-5 pt-5 pb-4 text-xl"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
 
       <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Menu" data-test="nav">
         <RouterLink v-if="back" :to="back.to" class="mb-2 flex items-center gap-2 rounded-md bg-action px-3 py-2 text-sm font-semibold text-on-action hover:brightness-110" data-test="nav-back">
