@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Identity;
 
 use App\Domain\Identity\Actions\LogInWithPassword;
-use App\Domain\Identity\DeviceSessions;
+use App\Domain\Identity\Actions\LogOut;
 use App\Domain\Identity\Exceptions\InvalidCredentials;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -45,18 +44,9 @@ final class SessionController
         return $this->me($user);
     }
 
-    public function destroy(Request $request): Response
+    public function destroy(Request $request, LogOut $logOut): Response
     {
-        $current = app(DeviceSessions::class)->current($request);
-        if ($current !== null) {
-            app(DeviceSessions::class)->revoke($current, 'logout');
-        }
-        Auth::guard('web')->logout();
-
-        if ($request->hasSession()) {
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-        }
+        $logOut($request);
 
         return response()->noContent();
     }

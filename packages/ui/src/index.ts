@@ -39,6 +39,7 @@ export { default as UiAvatar } from './components/UiAvatar.vue';
 export { default as UiBrandLogo } from './components/UiBrandLogo.vue';
 export { default as UiStatCard } from './components/UiStatCard.vue';
 export { default as UiChart } from './components/UiChart.vue';
+export { default as UiAuditHistory } from './components/UiAuditHistory.vue';
 
 // Telas de lista/cadastro (padrão Resource, ADR-011/015): a tela genérica e as peças dela
 export { default as ResourceScreen } from './resource/ResourceScreen.vue';
@@ -62,4 +63,4 @@ export { centsToInput, formatCents, toCents, typeMoney } from './utils/money';
 export { configureLocale, formatDate, formatDateTime, isoDay, parseDate } from './utils/dates';
 export { applyMask, digits, documentProblem, isCnpj, isCpf, type MaskName } from './utils/masks';
 
-export type { ChartSeries, CheckboxGroup, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';
+export type { AuditEntry, ChartSeries, CheckboxGroup, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';

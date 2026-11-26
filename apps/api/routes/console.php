@@ -11,3 +11,6 @@ Schedule::call(fn () => @touch(storage_path('framework/scheduler-heartbeat')))
 
 // Métricas do Horizon para os gráficos do painel.
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
+
+// Apaga os eventos da auditoria mais antigos que AUDIT_RETENTION_DAYS (ADR-022) e o que mais for Prunable.
+Schedule::command('model:prune')->dailyAt('03:30');

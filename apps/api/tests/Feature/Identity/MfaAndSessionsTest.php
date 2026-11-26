@@ -93,6 +93,18 @@ final class MfaAndSessionsTest extends TestCase
         $this->postJson('/api/v1/auth/mfa/verify', ['code' => 'AAAAA-BBBBB'])->assertUnprocessable();
     }
 
+    public function test_a_new_login_asks_the_code_even_if_this_browser_had_passed_it_before(): void
+    {
+        $super = $this->superadmin();
+        $super->forceFill(['two_factor_secret' => app(Google2FA::class)->generateSecretKey(32), 'two_factor_confirmed_at' => now()])->save();
+        // O navegador ainda guarda a sessão de um login anterior em que o código foi informado.
+        $this->withSession([Mfa::SESSION_PASSED => now()->toIso8601String()]);
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'tec@empresa.com', 'password' => $this->pw])->assertOk()
+            ->assertJsonPath('data.mfa.passed', false);
+        $this->getJson('/api/v1/resources/usuarios')->assertForbidden()->assertJsonPath('code', 'mfa_required');
+    }
+
     public function test_a_role_that_requires_mfa_and_who_is_obliged_cannot_turn_it_off(): void
     {
         $role = Role::query()->create(['key' => 'financeiro', 'name' => 'Financeiro', 'requires_mfa' => true, 'permissions' => []]);

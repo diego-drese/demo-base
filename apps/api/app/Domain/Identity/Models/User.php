@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Domain\Shared\Audit\Audited;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,7 +34,13 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Audited, HasFactory, Notifiable;
+
+    /** O MFA entra na auditoria como ação própria (ligou, desligou, zerou), não como coluna. */
+    protected array $auditIgnored = ['two_factor_confirmed_at'];
+
+    /** @var array<string, class-string> */
+    protected array $auditRelations = ['role_id' => Role::class];
 
     protected $fillable = ['name', 'email', 'password', 'active', 'role_id', 'home_path'];
 

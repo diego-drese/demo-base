@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Panel;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Shared\Audit\AuditLogger;
 use App\Http\Panel\ListQuery;
 use App\Http\Panel\Screens;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +37,8 @@ final class ExportController
         $list = new ListQuery($screen, $user, $request);
         $columns = ListQuery::columns($screen);
         $name = $screen::key().'-'.now()->format('Y-m-d-His').'.'.$format;
+        // Quem levou dados para fora, de qual tela e com qual filtro (ADR-022).
+        app(AuditLogger::class)->record('resource.exported', metadata: ['resource' => $screen::label(), 'format' => $format, 'filters' => array_filter($request->query(), static fn ($value) => $value !== '' && $value !== null)]);
 
         return response()->streamDownload(function () use ($screen, $list, $columns, $format): void {
             $writer = $format === 'csv' ? new CsvWriter(new CsvOptions(FIELD_DELIMITER: ';', SHOULD_ADD_BOM: true)) : new XlsxWriter;

@@ -64,3 +64,14 @@ export interface NavGroup {
   label: string;
   items: NavItem[];
 }
+
+/** Um evento do histórico de um registro (UiAuditHistory), com os textos já prontos pela API. */
+export interface AuditEntry {
+  id: number;
+  /** ISO 8601. */
+  when: string;
+  actor: string;
+  action: string;
+  changes: { field: string; before: string; after: string }[];
+  details: { label: string; value: string }[];
+}

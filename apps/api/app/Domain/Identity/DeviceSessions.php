@@ -6,6 +6,7 @@ namespace App\Domain\Identity;
 
 use App\Domain\Identity\Models\DeviceSession;
 use App\Domain\Identity\Models\User;
+use App\Domain\Shared\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -22,6 +23,8 @@ final class DeviceSessions
     public const string SESSION_KEY = 'device_session_id';
 
     public const string DEVICE_COOKIE = 'demo_device';
+
+    public function __construct(private readonly AuditLogger $audit) {}
 
     /**
      * Abre a sessão do dispositivo e guarda o id na sessão do Laravel.
@@ -71,15 +74,29 @@ final class DeviceSessions
     {
         if ($session->revoked_at === null) {
             $session->forceFill(['revoked_at' => now(), 'revoked_reason' => $reason])->save();
+            $user = User::query()->find($session->user_id);
+            if ($user !== null) {
+                // "Não fui eu" chega sem login: quem age é a dona da conta, pelo link do e-mail.
+                match ($reason) {
+                    'logout' => null, // a Action LogOut registra a saída
+                    'not_me' => $this->audit->record('auth.not_me', $user, metadata: ['device' => $session->device_label, 'ip' => $session->ip], actor: $user),
+                    default => $this->audit->record('auth.session_ended', $user, metadata: ['reason' => $reason, 'device' => $session->device_label]),
+                };
+            }
         }
     }
 
     /** Encerra todas as sessões da pessoa (troca de senha, desativação, administrador), menos a indicada. */
     public function revokeAll(User $user, string $reason, ?int $exceptId = null): int
     {
-        return DeviceSession::query()->where('user_type', $user->accountType())->where('user_id', $user->id)->whereNull('revoked_at')
+        $count = DeviceSession::query()->where('user_type', $user->accountType())->where('user_id', $user->id)->whereNull('revoked_at')
             ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))
             ->update(['revoked_at' => now(), 'revoked_reason' => $reason]);
+        if ($count > 0) {
+            $this->audit->record('auth.sessions_ended', $user, metadata: ['reason' => $reason, 'count' => $count]);
+        }
+
+        return $count;
     }
 
     private function deviceId(Request $request): string

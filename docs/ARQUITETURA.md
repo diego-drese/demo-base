@@ -91,10 +91,24 @@ docs/         Esta documentação.
   perfil em uso não se apaga.
 - **Super administrador** (`make superadmin`):
   - passa em tudo;
-  - só ele vê o painel do sistema (`system.panel`: Horizon, Pulse e, nos próximos blocos, saúde, auditoria e backups);
+  - só ele vê o painel do sistema (`system.panel`: Auditoria, Horizon, Pulse e, no bloco 10, saúde e backups);
   - só ele cria outro;
   - MFA obrigatório (bloco 7).
   - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
+
+## Auditoria (ADR-022)
+- Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Sistema → Auditoria** e o
+  **Histórico** na ficha de cada registro auditado.
+- Entram: acessos (entrar, tentativa recusada, sair, senha, MFA, sessões), mudanças nos models com `use Audited`
+  (hoje usuário e perfil) e exportações. Senha, segredos e tokens nunca.
+- Gravação: `App\Domain\Shared\Audit` (`AuditLogger`, trait `Audited`). Leitura: módulo `Audit`. Rótulos em
+  `config/audit.php`.
+- Só inclusão; o `model:prune` diário apaga o que passar de `AUDIT_RETENTION_DAYS` (365).
+
+| API | Para quê |
+|---|---|
+| `GET /api/v1/resources/auditoria` | a lista (Resource), com filtros `pessoa`, `acao`, `periodo_de/ate`, `tipo` + `registro` |
+| `GET /api/v1/audit/history/{tipo}/{id}` | o histórico de um registro (50 mais recentes) |
 
 ## API: construída por domínios
 Toda regra de negócio mora num **módulo de domínio** (`app/Domain/<Modulo>`). HTTP, telas, comandos e jobs só recebem,
@@ -154,8 +168,8 @@ Telas que não cabem no molde (painel, perfil, gráficos) são `.vue` escritas �
 Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
 - Erros sempre em JSON em `/api/*`. Validação devolve 422 com `errors` por campo, que o `http.ts` transforma em `ApiError`.
 - `/up` só responde 200 com MySQL e Redis acessíveis.
-- Horizon (`/horizon`) e Pulse (`/pulse`) ficam fechados fora do ambiente local. Abrem com as permissões
-  `operations.horizon` e `operations.pulse` (a partir do bloco 6).
+- Horizon (`/horizon`) e Pulse (`/pulse`) ficam fechados fora do ambiente local. Abrem só para o super administrador
+  (`system.panel`, ADR-019).
 
 ## Visual
 - A paleta padrão do Tailwind está desligada. Só existem cores semânticas: `bg-page`, `bg-surface`, `text-primary`,

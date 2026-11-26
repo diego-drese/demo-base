@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, ApiError } from '@demo-base/api-client';
 import UiAlert from '../components/UiAlert.vue';
+import UiAuditHistory from '../components/UiAuditHistory.vue';
 import UiButton from '../components/UiButton.vue';
 import UiDataTable from '../components/UiDataTable.vue';
 import UiDrawer from '../components/UiDrawer.vue';
@@ -10,12 +11,13 @@ import UiSpinner from '../components/UiSpinner.vue';
 import { formatDate, formatDateTime } from '../utils/dates';
 import { formatCents } from '../utils/money';
 import ActionForm from './ActionForm.vue';
+import type { AuditEntry } from '../types';
 import { normalizeColumns, type ActionInfo, type Detail, type DetailItem, type Outcome } from './types';
 
 /**
  * A ficha de um registro, aberta por cima da lista (base: rodaro): o que ele é (seções do servidor), o que está ligado
  * a ele (tabelas) e o que dá para fazer (ações; cada uma abre o formulário por cima). O resultado fica aqui, junto dele.
- * O slot `extra` recebe o detalhe carregado (ex.: o histórico da auditoria, bloco 8).
+ * O slot `extra` recebe o detalhe carregado. Registro auditado, para o super administrador: o Histórico no fim (ADR-022).
  */
 const props = defineProps<{ resource: string; id: string | number }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -27,6 +29,10 @@ const loading = ref(false);
 const outcome = ref<Outcome | null>(null);
 const running = ref<ActionInfo | null>(null);
 const copied = ref<string | null>(null);
+// Histórico (auditoria): carrega só quando a pessoa abre.
+const history = ref<{ data: AuditEntry[]; more: boolean; all: string } | null>(null);
+const historyOpen = ref(false);
+const historyError = ref<string | null>(null);
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -44,10 +50,23 @@ watch(
   () => props.id,
   () => {
     outcome.value = null;
+    history.value = null;
+    historyOpen.value = false;
     void load();
   },
   { immediate: true },
 );
+
+async function toggleHistory(): Promise<void> {
+  historyOpen.value = !historyOpen.value;
+  if (!historyOpen.value || history.value || !detail.value?.history) return;
+  try {
+    const { type, id } = detail.value.history;
+    history.value = await api('GET', `/audit/history/${encodeURIComponent(type)}/${encodeURIComponent(id)}`);
+  } catch (failure) {
+    historyError.value = failure instanceof ApiError ? failure.message : 'Algo deu errado.';
+  }
+}
 
 async function done(result: Outcome): Promise<void> {
   running.value = null;
@@ -57,6 +76,8 @@ async function done(result: Outcome): Promise<void> {
   if (result.new_tab) window.open(result.new_tab, '_blank', 'noopener');
   if (result.open) await router.push(result.open);
   else await load();
+  history.value = null;
+  historyOpen.value = false;
 }
 
 function show(item: DetailItem): string {
@@ -120,6 +141,18 @@ async function copy(text: string, label: string): Promise<void> {
         </dl>
         <div v-if="section.table" class="mt-3 rounded-lg border border-default">
           <UiDataTable :columns="normalizeColumns(section.table.columns)" :rows="section.table.rows" :empty="section.table.empty ?? 'Nada por aqui.'" />
+        </div>
+      </section>
+
+      <section v-if="detail.history" class="border-t border-default pt-4" data-test="detail-history">
+        <button type="button" class="font-bold" :aria-expanded="historyOpen" @click="toggleHistory">{{ historyOpen ? '▾' : '▸' }} Histórico</button>
+        <div v-if="historyOpen" class="mt-3 space-y-2">
+          <UiAlert v-if="historyError" tone="danger">{{ historyError }}</UiAlert>
+          <UiSpinner v-else-if="!history" />
+          <template v-else>
+            <UiAuditHistory :entries="history.data" empty="Nada registrado desde que a auditoria foi ligada." />
+            <RouterLink :to="history.all" class="inline-block text-sm font-semibold text-action hover:underline">{{ history.more ? 'Ver tudo na Auditoria' : 'Abrir na Auditoria' }} →</RouterLink>
+          </template>
         </div>
       </section>
 

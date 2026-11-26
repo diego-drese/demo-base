@@ -6,6 +6,7 @@ namespace App\Domain\Identity\Actions;
 
 use App\Domain\Identity\DeviceSessions;
 use App\Domain\Identity\Models\User;
+use App\Domain\Shared\Audit\AuditLogger;
 use DomainException;
 use Illuminate\Support\Facades\Hash;
 
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Hash;
  */
 final class ChangePassword
 {
-    public function __construct(private readonly DeviceSessions $sessions) {}
+    public function __construct(private readonly DeviceSessions $sessions, private readonly AuditLogger $audit) {}
 
     public function __invoke(User $user, string $current, string $new, ?int $keepSessionId): int
     {
@@ -24,6 +25,7 @@ final class ChangePassword
         }
 
         $user->forceFill(['password' => $new])->save();
+        $this->audit->record('auth.password_changed', $user);
 
         return $this->sessions->revokeAll($user, 'password_changed', $keepSessionId);
     }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Audit\AuditModule;
 use App\Domain\Identity\IdentityModule;
 use App\Domain\System\SystemModule;
 
@@ -11,4 +12,5 @@ use App\Domain\System\SystemModule;
 return [
     SystemModule::class,
     IdentityModule::class,
+    AuditModule::class,
 ];

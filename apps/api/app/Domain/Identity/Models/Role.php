@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Domain\Shared\Audit\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class Role extends Model
 {
+    use Audited;
+
     public const string ADMINISTRATOR = 'administrador';
 
     protected $fillable = ['key', 'name', 'is_system', 'requires_mfa', 'permissions'];
