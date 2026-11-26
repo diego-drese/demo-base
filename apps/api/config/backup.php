@@ -57,7 +57,7 @@ return [
         'temporary_directory' => storage_path('app/backup-temp'),
 
         // Com senha, o zip sai cifrado (AES-256). Guarde a senha fora do servidor: sem ela não há restauração.
-        'password' => env('BACKUP_ARCHIVE_PASSWORD'),
+        'password' => env('BACKUP_ARCHIVE_PASSWORD') ?: null,
         'encryption' => 'default',
 
         'verify_backup' => true,
@@ -76,9 +76,10 @@ return [
         ],
         'notifiable' => Notifiable::class,
         'mail' => [
-            'to' => env('BACKUP_NOTIFICATION_EMAIL', env('MAIL_FROM_ADDRESS', 'suporte@example.com')),
+            // Vazio no .env cai no remetente padrão (o pacote recusa e-mail vazio).
+            'to' => env('BACKUP_NOTIFICATION_EMAIL') ?: (env('MAIL_FROM_ADDRESS') ?: 'suporte@example.com'),
             'from' => [
-                'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+                'address' => env('MAIL_FROM_ADDRESS') ?: 'hello@example.com',
                 'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Sistema')),
             ],
         ],
