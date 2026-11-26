@@ -1,0 +1,99 @@
+import { defineStore } from 'pinia';
+import { api, ApiError } from '@demo-base/api-client';
+
+export interface SessionUser {
+  id: number;
+  name: string;
+  email: string;
+  avatar: string | null;
+  /** A tela que abre quando a pessoa entra (null = Início). */
+  home_path: string | null;
+  /** Super administrador: passa em tudo e vê o painel do sistema (ADR-019). */
+  is_superadmin: boolean;
+}
+
+export interface Me {
+  user: SessionUser;
+  role: { key: string; name: string } | null;
+  /** "*" = Administrador (pode tudo). */
+  permissions: string[];
+  /** Verificação em duas etapas: exigida (super admin, perfil), ligada e se já passou pelo código nesta sessão. */
+  mfa: { required: boolean; enabled: boolean; passed: boolean };
+  product: { name: string };
+}
+
+/**
+ * Quem está logado (GET /auth/me). A tela pergunta `session.can('users.manage')` para mostrar ou esconder; quem barra de
+ * verdade é a API.
+ */
+export const useSessionStore = defineStore('session', {
+  state: () => ({
+    user: null as SessionUser | null,
+    permissions: [] as string[],
+    productName: 'Demo Base',
+    mfa: { required: false, enabled: false, passed: true },
+    loaded: false,
+  }),
+
+  getters: {
+    loggedIn: (state) => state.user !== null,
+    /** Precisa passar pelo código (ou configurar o MFA) antes de usar o sistema. */
+    needsMfa: (state) => state.user !== null && (state.mfa.required || state.mfa.enabled) && !state.mfa.passed,
+  },
+
+  actions: {
+    can(permission: string | undefined): boolean {
+      if (permission === undefined) return true;
+      // system.* é do super administrador (ADR-019): nem o Administrador ("*") passa, como na API.
+      if (permission.startsWith('system.')) return this.user?.is_superadmin === true;
+
+      return this.permissions.includes('*') || this.permissions.includes(permission);
+    },
+
+    /** Para onde a pessoa vai ao entrar: a página que pediu (?voltar=), a página inicial dela ou o Início. */
+    landing(back?: unknown): string {
+      if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//')) return back;
+
+      return this.user?.home_path ?? '/';
+    },
+
+    apply(me: Me): void {
+      this.user = me.user;
+      this.permissions = me.permissions;
+      this.mfa = me.mfa;
+      this.productName = me.product.name;
+      this.loaded = true;
+    },
+
+    clear(): void {
+      this.user = null;
+      this.permissions = [];
+      this.mfa = { required: false, enabled: false, passed: true };
+      this.loaded = true;
+    },
+
+    /** Carrega a sessão uma vez (no primeiro acesso a uma rota). 401 = ninguém logado. */
+    async load(): Promise<void> {
+      try {
+        this.apply((await api<{ data: Me }>('GET', '/auth/me')).data);
+      } catch (failure) {
+        if (failure instanceof ApiError && failure.status === 401) this.clear();
+        else throw failure;
+      }
+    },
+
+    /** Recarrega "quem sou eu" (depois de mudar a foto, o nome ou o MFA). */
+    async refresh(): Promise<void> {
+      await this.load();
+    },
+
+    async login(email: string, password: string): Promise<void> {
+      this.apply((await api<{ data: Me }>('POST', '/auth/login', { email, password })).data);
+    },
+
+    async logout(): Promise<void> {
+      await api('POST', '/auth/logout').catch(() => undefined);
+      this.clear();
+    },
+  },
+});

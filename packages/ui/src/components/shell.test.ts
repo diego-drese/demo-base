@@ -1,0 +1,147 @@
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { useForm } from '../composables/useForm';
+import { lookupPostalCode } from '../composables/usePostalCode';
+import { useToasts } from '../composables/useToasts';
+import { useUrlQuery } from '../composables/useUrlQuery';
+import { ApiError } from '@demo-base/api-client';
+import UiAppShell from './UiAppShell.vue';
+import UiToasts from './UiToasts.vue';
+
+vi.mock('vue-chartjs', () => ({
+  Bar: defineComponent({ name: 'Bar', props: ['data', 'options'], setup: (props) => () => h('canvas', { 'data-chart': 'bar', 'data-series': JSON.stringify((props.data as { datasets: unknown[] }).datasets.length) }) }),
+  Line: defineComponent({ name: 'Line', setup: () => () => h('canvas', { 'data-chart': 'line' }) }),
+  Pie: defineComponent({ name: 'Pie', setup: () => () => h('canvas', { 'data-chart': 'pie' }) }),
+  Doughnut: defineComponent({ name: 'Doughnut', setup: () => () => h('canvas', { 'data-chart': 'doughnut' }) }),
+}));
+
+function routerAt(path: string) {
+  const empty = defineComponent({ render: () => null });
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: empty }] });
+  void router.push(path);
+
+  return router;
+}
+
+describe('UiAppShell', () => {
+  const nav = [
+    { label: 'Cadastros', items: [{ label: 'Contatos', to: '/contatos' }, { label: 'Usuários', to: '/usuarios', permission: 'users.manage' }] },
+    { label: 'Operação', items: [{ label: 'Horizon', to: '/operacao/horizon', permission: 'operations.horizon' }] },
+  ];
+
+  it('esconde o que a pessoa não pode e marca a tela atual', async () => {
+    const router = routerAt('/contatos/12');
+    await router.isReady();
+    const wrapper = mount(UiAppShell, {
+      props: { productName: 'Demo', nav, can: (p: string) => p === 'users.manage', userName: 'Ana' },
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const links = wrapper.get('[data-test="nav"]').findAll('a');
+    expect(links.map((a) => a.text())).toEqual(['Contatos', 'Usuários']);
+    expect(wrapper.text()).not.toContain('Operação');
+    expect(links[0]!.attributes('aria-current')).toBe('page');
+
+    await wrapper.get('[data-test="logout"]').trigger('click');
+    expect(wrapper.emitted('logout')).toHaveLength(1);
+  });
+
+  it('atalho no rodapé só para quem pode; na outra área, o botão de voltar no topo', async () => {
+    const router = routerAt('/');
+    await router.isReady();
+    const shortcuts = [{ label: 'Plataforma', to: '/plataforma', permission: 'system.panel' }];
+    const common = { productName: 'Demo', nav, userName: 'Ana', shortcuts };
+
+    const team = mount(UiAppShell, { props: { ...common, can: () => false }, global: { plugins: [router] } });
+    expect(team.find('[data-test="shortcut-/plataforma"]').exists()).toBe(false);
+    const superadmin = mount(UiAppShell, { props: { ...common, can: () => true }, global: { plugins: [router] } });
+    expect(superadmin.get('[data-test="shortcut-/plataforma"]').text()).toBe('Plataforma');
+    expect(superadmin.find('[data-test="nav-back"]').exists()).toBe(false);
+
+    const platform = mount(UiAppShell, { props: { ...common, shortcuts: [], back: { label: 'Voltar ao escritório', to: '/' }, note: 'Área da plataforma.' }, global: { plugins: [router] } });
+    expect(platform.get('[data-test="nav-back"]').text()).toBe('Voltar ao escritório');
+    expect(platform.get('[data-test="nav-back"]').attributes('href')).toBe('/');
+    expect(platform.get('[data-test="nav-note"]').text()).toBe('Área da plataforma.');
+  });
+});
+
+describe('UiChart', () => {
+  it('desenha o tipo pedido com uma série por conjunto', async () => {
+    const { default: UiChart } = await import('./UiChart.vue');
+    const wrapper = mount(UiChart, { props: { type: 'bar', labels: ['Jan', 'Fev'], series: [{ label: 'A', data: [1, 2] }, { label: 'B', data: [3, 4] }] } });
+
+    expect(wrapper.get('canvas').attributes('data-chart')).toBe('bar');
+    expect(wrapper.get('canvas').attributes('data-series')).toBe('2');
+  });
+});
+
+describe('useToasts + UiToasts', () => {
+  it('mostra o aviso e fecha', async () => {
+    const wrapper = mount(UiToasts);
+    const toasts = useToasts();
+
+    toasts.success('Salvo.');
+    await flushPromises();
+    expect(wrapper.get('[data-test="toast"]').text()).toContain('Salvo.');
+
+    await wrapper.get('[aria-label="Fechar aviso"]').trigger('click');
+    expect(wrapper.findAll('[data-test="toast"]')).toHaveLength(0);
+  });
+});
+
+describe('useForm', () => {
+  it('põe os erros 422 em cada campo', async () => {
+    const form = useForm({ email: '' });
+
+    await form.submit(async () => {
+      throw new ApiError(422, 'x', { email: ['E-mail inválido.'] });
+    });
+
+    expect(form.error('email')).toBe('E-mail inválido.');
+    expect(form.message).toBe('');
+    expect(form.processing).toBe(false);
+  });
+
+  it('outros erros viram a mensagem geral', async () => {
+    const form = useForm({ email: '' });
+
+    await form.submit(async () => {
+      throw new ApiError(500, 'Não foi possível concluir agora.');
+    });
+
+    expect(form.message).toBe('Não foi possível concluir agora.');
+  });
+});
+
+describe('useUrlQuery', () => {
+  it('lê e escreve os filtros na URL, tirando o que é padrão', async () => {
+    const router = routerAt('/contatos?busca=ana');
+    await router.isReady();
+    let query!: ReturnType<typeof useUrlQuery<{ busca: string; situacao: string }>>;
+    mount(defineComponent({ setup: () => { query = useUrlQuery({ busca: '', situacao: 'ativos' }); return () => null; } }), { global: { plugins: [router] } });
+
+    expect(query.busca).toBe('ana');
+    expect(query.situacao).toBe('ativos');
+
+    query.set({ situacao: 'inativos', busca: '' });
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ situacao: 'inativos' });
+    expect(query.situacao).toBe('inativos');
+  });
+});
+
+describe('lookupPostalCode', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('traz o endereço do ViaCEP e ignora CEP incompleto', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ cep: '90010-000', logradouro: 'Rua X', bairro: 'Centro', localidade: 'Porto Alegre', uf: 'RS', ibge: '4314902' })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await lookupPostalCode('123')).toBeNull();
+    expect(await lookupPostalCode('90010-000')).toMatchObject({ city: 'Porto Alegre', state: 'RS', ibge: '4314902', cityId: 4314902, stateId: 43 });
+    expect(fetchMock).toHaveBeenCalledWith('https://viacep.com.br/ws/90010000/json/');
+  });
+});

@@ -1,6 +1,6 @@
 # ADR-007 — Usuário do sistema e usuário do portal em tabelas separadas
 
-**Status:** ACEITA (com OD-08 a OD-10 em aberto) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 02 (pergunta 1).
+**Status:** ACEITA, com dois apps: `web` e `portal` (ADR-010) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 02 (pergunta 1).
 Resolve a OD-01.
 
 - O base traz três apps:

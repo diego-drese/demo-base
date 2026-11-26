@@ -1,0 +1,52 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Third Party Services
+    |--------------------------------------------------------------------------
+    |
+    | This file is for storing the credentials for third party services such
+    | as Resend, Postmark, AWS, and more. This file provides the de facto
+    | location for this type of information, allowing packages to have
+    | a conventional file to locate the various service credentials.
+    |
+    */
+
+    'postmark' => [
+        'key' => env('POSTMARK_API_KEY'),
+    ],
+
+    'resend' => [
+        'key' => env('RESEND_API_KEY'),
+    ],
+
+    'ses' => [
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+    ],
+
+    'slack' => [
+        'notifications' => [
+            'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
+            'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
+        ],
+    ],
+
+    // Estados e cidades (ADR-023): API de localidades do IBGE, pública. `php artisan ibge:sync`.
+    'ibge' => [
+        'municipalities_url' => env('IBGE_MUNICIPALITIES_URL', 'https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado'),
+    ],
+
+    // Entrar no portal com o Google (ADR-025). Desligado por padrão; nunca vale para a equipe.
+    // Endereço de retorno para cadastrar no Google: {PORTAL_URL}/api/v1/portal/auth/google/callback
+    'google' => [
+        'enabled' => (bool) env('PORTAL_GOOGLE_ENABLED', false),
+        'client_id' => env('GOOGLE_CLIENT_ID', ''),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET', ''),
+        'redirect' => rtrim((string) env('PORTAL_URL', 'http://localhost'), '/').'/api/v1/portal/auth/google/callback',
+    ],
+
+];

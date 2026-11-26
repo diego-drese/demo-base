@@ -1,6 +1,6 @@
 # ADR-002 — Multi-empresa desde o início
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 01 (pergunta 2).
+**Status:** REVOGADA pelo ADR-010 · **Data:** 2026-11-26 · **Origem:** Diego, rodada 01 (pergunta 2).
 
 - Tabelas `companies` e `memberships` (usuário × empresa × perfil). Uma pessoa pode estar em mais de uma empresa, com
   perfil diferente em cada uma. Modelo do seadv2 (`Membership`, perfis por escritório).
