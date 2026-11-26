@@ -10,4 +10,6 @@ Resolvidas:
 - OD-13 → ADR-011;
 - OD-14 a OD-16 → ADR-012.
 
-Dúvida nova que aparecer na construção entra aqui como OD-17 em diante.
+| OD | Assunto | Pergunta | Bloqueia |
+|---|---|---|---|
+| OD-17 | Painel do super administrador: área "Sistema" no `apps/web` ou app separado `apps/admin` | ADR-019 | blocos 8 e 10 |

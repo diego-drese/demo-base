@@ -230,3 +230,6 @@ equipe, `packages/api-client`) não depende dela e pode começar.
     - sem erro no console.
 
 **Próximo passo:** bloco 6 (Perfis e permissões: a tela, o catálogo vindo das rotas e das telas, checkboxes agrupados).
+- Diego, no fim do bloco 5: super administrador (flag que passa em tudo, criado por comando, MFA obrigatório desde o
+  primeiro acesso, só ele vê o painel do sistema e cria outro super admin). Virou o ADR-019, distribuído nos blocos 6, 7,
+  8 e 10. Em aberto: o painel fica dentro do `apps/web` ou num app separado (OD-17).
