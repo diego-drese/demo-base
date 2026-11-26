@@ -15,6 +15,7 @@ return [
         'user' => 'Usuário',
         'role' => 'Perfil',
         'portal_user' => 'Cliente do portal',
+        'contact' => 'Contato', // [exemplo]
     ],
 
     // O que aconteceu com o registro (Audited): "<tipo>.<evento>".
@@ -50,6 +51,19 @@ return [
         'name' => 'Nome',
         'email' => 'E-mail',
         'phone' => 'Telefone',
+        // [exemplo:inicio]
+        'kind' => 'Tipo',
+        'document' => 'CPF/CNPJ',
+        'postal_code' => 'CEP',
+        'street' => 'Rua',
+        'district' => 'Bairro',
+        'state_id' => 'Estado',
+        'city_id' => 'Cidade',
+        'tags' => 'Etiquetas',
+        'credit_limit_cents' => 'Limite de crédito (centavos)',
+        'notes' => 'Observações',
+        'born_on' => 'Nascimento/fundação',
+        // [exemplo:fim]
         'active' => 'Ativo',
         'role_id' => 'Perfil',
         'home_path' => 'Página inicial',

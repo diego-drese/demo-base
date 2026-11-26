@@ -29,7 +29,7 @@ final class AuditScreen extends Resource
 
     public static function path(): string
     {
-        return '/sistema/auditoria';
+        return '/plataforma/auditoria';
     }
 
     public static function label(): string

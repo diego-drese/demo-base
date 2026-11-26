@@ -117,49 +117,59 @@ final class ArchiveContact
   Models ou Actions do outro: o `ModuleBoundaryTest` falha.
 
 ## Criar uma tela de lista/cadastro (Resource)
-Uma classe PHP e uma linha em cada app. Nada de Vue.
-1. `app/Http/Panel/Resources/Contacts/ContactsScreen.php`:
-```php
-/** @extends Resource<Contact> */
-final class ContactsScreen extends Resource
-{
-    public static function key(): string { return 'contatos'; }              // /api/v1/resources/contatos
-    public static function path(): string { return '/cadastros/contatos'; }  // endereço no app
-    public static function label(): string { return 'Contatos'; }
-    public function permission(): string { return 'contacts.view'; }
-    public function managePermission(): ?string { return 'contacts.manage'; }
+Uma classe PHP e uma linha em cada app. Nada de Vue. **O exemplo vivo é o Contatos** (ADR-026): copie e troque.
+1. **O domínio:** `make module n=Clientes`.
+   - O model com `use Audited;`.
+   - A migration em `database/migrations/clientes`.
+   - Uma Action com a regra. Exemplo: `app/Domain/Example/Actions/SaveContact.php`.
+2. **A tela:** `app/Http/Panel/Resources/Clientes/ClientesScreen.php`. Copie `app/Http/Panel/Resources/Example/ContactsScreen.php`, que
+   tem tudo:
+   - colunas, pílulas, filtros (select2, lista, período), busca, ordenação;
+   - ficha em seções;
+   - formulário com máscara, CEP que preenche o endereço, estado → cidade dependentes, etiquetas (vários), moeda,
+     data, editor, foto;
+   - exclusão (lógica).
+   ```php
+   public function form(User $user, ?Model $record): array
+   {
+       return [
+           Field::text('name', 'Nome')->required(),
+           Field::masked('document', 'CPF ou CNPJ', 'cpf_cnpj'),
+           Field::money('limit_cents', 'Limite de crédito'),
+           Field::select2('state_id', 'Estado', 'states'),
+           Field::select2('city_id', 'Cidade', 'cities')->dependsOn('state_id', 'states'),
+       ];
+   }
+   public function create(User $user, array $data): Model { return app(SaveCliente::class)(null, $data); }
+   ```
+3. **Registrar** em `config/screens.php` (`'resources' => [...]`).
+4. **No app:**
+   - uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão); a rota sai sozinha;
+   - o item do menu em `apps/web/src/nav.ts`.
+5. **Teste** em `tests/Feature/Clientes/ClientesTest.php`: lista, Novo, Editar, as regras e a permissão. Exemplo:
+   `tests/Feature/Example/ContactsTest.php`.
 
-    public function query(User $user): Builder { return Contact::query()->with('city'); }
-    public function columns(): array { return ['name' => ['Nome', 'strong'], 'city' => 'Cidade', 'limit_cents' => ['Limite', 'money']]; }
-    public function row(Model $c): array { return ['name' => $c->name, 'city' => $c->city?->name, 'limit_cents' => $c->limit_cents]; }
-    public function title(Model $c): string { return $c->name; }
-    public function search(Builder $q, string $term): Builder { return $q->where('name', 'like', "%{$term}%"); }
-    public function sortable(): array { return ['name' => 'name']; }
-    public function situations(): array { return ['ativos' => ['Ativos', fn ($q) => $q->whereNull('archived_at')], 'arquivados' => ['Arquivados', fn ($q) => $q->whereNotNull('archived_at')]]; }
-    public function filters(): array { return [Filter::dateRange('cadastro', 'Cadastrado em', 'created_at')]; }
+Pronto: lista com pílulas, busca, filtros, ordenação, ficha com Histórico, Novo/Editar/Excluir e exportar Excel/CSV.
+- Os tipos de campo e de coluna estão em `app/Http/Panel/Field.php` e `Resource::columns()`.
+- Uma ação além do cadastro (ex.: Arquivar) é uma classe que estende `Action`, chama a Action do domínio e é devolvida
+  em `actions()`.
 
-    public function form(User $user, ?Model $c): array
-    {
-        return [
-            Field::text('name', 'Nome')->required(),
-            Field::masked('document', 'CPF ou CNPJ', 'cpf_cnpj'),
-            Field::money('limit_cents', 'Limite de crédito'),
-            Field::select2('state', 'Estado', 'states'),
-            Field::select2('city_id', 'Cidade', 'cities')->dependsOn('state', 'states'),
-        ];
-    }
-    public function create(User $user, array $data): Model { return app(CreateContact::class)($user, $data); }
-    public function update(User $user, Model $c, array $data): void { app(UpdateContact::class)($user, $c, $data); }
-}
-```
-2. Registrar em `config/screens.php` (`'resources' => [ContactsScreen::class]`).
-3. No app: uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão). A rota sai sozinha. O item do
-   menu (`nav.ts`) chega com o login, no bloco 4.
-4. Teste em `tests/Feature/Contacts/ContactsScreenTest.php`: lista, Novo, Editar e a permissão.
+## Montar um painel com números e gráficos
+Copie `apps/web/src/views/example/ContactsDashboardView.vue`:
+- a API devolve os números prontos (`app/Domain/Example/Actions/ContactsSummary.php`);
+- a tela mostra os números com `UiStatCard` (cada um leva à lista já filtrada) e os gráficos com `UiChart` (linha,
+  barras, rosca).
 
-Pronto: lista com pílulas, busca, filtros, ordenação, ficha, Novo/Editar, exportar Excel/CSV. Os tipos de campo e de
-coluna estão em `app/Http/Panel/Field.php` e `Resource::columns()`. Uma ação além do cadastro (ex.: Arquivar) é uma
-classe que estende `Action` e chama a Action do domínio, devolvida em `actions()`.
+## Tirar o exemplo Contatos
+`make remove-example` (pede para digitar "sim").
+- **O que sai:** o módulo, a tela, o painel, os testes, a migration e as linhas marcadas com `[exemplo]` nos arquivos
+  da casca.
+- **Depois:** `make fresh` no dev. O CI roda a casca com e sem o exemplo, então ela sempre passa sem ele.
+- **Para marcar uma linha nova do exemplo:**
+  - linha solta: `// [exemplo]` no fim;
+  - bloco: `// [exemplo:inicio]` ... `// [exemplo:fim]`.
+  - Num `use` do PHP o Pint reordena as linhas e o comentário muda de lugar. Use o nome da classe em texto
+    (`'App\Domain\Example\ExampleModule'`).
 
 ## Criar uma fonte de opções (select2)
 Para escolher de uma lista grande (cidades, clientes, produtos):
@@ -280,9 +290,15 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 ## Trocar as cores do projeto
 Editar `packages/brand/tokens.css`. Mais nada.
 
+## Pôr uma tela na área da plataforma (super administrador)
+1. A tela (`.vue` ou Resource) num endereço que começa com `/plataforma/` e com a permissão `system.panel`.
+2. O item no `PLATFORM.nav` do `apps/web/src/nav.ts`. O menu da plataforma aparece sozinho em todo `/plataforma/...`.
+3. A API: rota com `can:system.panel`, ou Resource com `permission(): 'system.panel'`. Nem o Administrador passa.
+4. O botão de voltar: `PLATFORM.back` no mesmo arquivo (ex.: `{ label: 'Voltar ao escritório', to: '/inicio' }`).
+
 ## Fazer e restaurar um backup
-- Fazer agora: Sistema → Backups → **Fazer backup agora**, ou `make backup`. O diário roda sozinho de madrugada.
-- Baixar: Sistema → Backups → **Baixar**. O zip tem `db-dumps/` (o banco, em gzip) e `private/` + `public/` (fotos e
+- Fazer agora: Plataforma → Backups → **Fazer backup agora**, ou `make backup`. O diário roda sozinho de madrugada.
+- Baixar: Plataforma → Backups → **Baixar**. O zip tem `db-dumps/` (o banco, em gzip) e `private/` + `public/` (fotos e
   arquivos enviados).
 - **Restaurar no dev:** `make restore-db F=~/Downloads/2026-11-26-02-10-00.zip`. Pede para digitar "sim" e troca o
   banco de dev pelo do backup.

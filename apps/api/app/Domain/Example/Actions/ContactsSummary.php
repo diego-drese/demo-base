@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Example\Actions;
+
+use App\Domain\Example\Enums\ContactKind;
+use App\Domain\Example\Models\Contact;
+use App\Domain\Territory\Ports\PlaceNames;
+use Carbon\CarbonImmutable;
+
+/** Os números do painel de contatos (EXEMPLO de painel, ADR-026): totais, por mês, por estado e por etiqueta. */
+final class ContactsSummary
+{
+    public function __construct(private readonly PlaceNames $places) {}
+
+    /** @return array<string, mixed> */
+    public function __invoke(): array
+    {
+        $months = collect(range(5, 0))->map(fn (int $back) => CarbonImmutable::now()->startOfMonth()->subMonths($back));
+        $created = Contact::query()->where('created_at', '>=', $months->first())->get(['created_at'])
+            ->countBy(fn (Contact $contact) => $contact->created_at->format('Y-m'));
+
+        $byState = Contact::query()->whereNotNull('state_id')->selectRaw('state_id, count(*) as total')->groupBy('state_id')
+            ->orderByDesc('total')->limit(8)->pluck('total', 'state_id');
+        $names = $this->places->states(array_map('intval', $byState->keys()->all()));
+
+        $tags = array_fill_keys(array_keys(Contact::TAGS), 0);
+        Contact::query()->get(['tags'])->each(function (Contact $contact) use (&$tags): void {
+            foreach ($contact->tags as $tag) {
+                $tags[$tag] = ($tags[$tag] ?? 0) + 1;
+            }
+        });
+
+        return [
+            'total' => Contact::query()->count(),
+            'people' => Contact::query()->where('kind', ContactKind::Person)->count(),
+            'companies' => Contact::query()->where('kind', ContactKind::Company)->count(),
+            'new_this_month' => (int) ($created[CarbonImmutable::now()->format('Y-m')] ?? 0),
+            'credit_limit_cents' => (int) Contact::query()->sum('credit_limit_cents'),
+            'by_month' => [
+                'labels' => $months->map(fn (CarbonImmutable $month) => $month->locale('pt_BR')->isoFormat('MMM/YY'))->all(),
+                'data' => $months->map(fn (CarbonImmutable $month) => (int) ($created[$month->format('Y-m')] ?? 0))->all(),
+            ],
+            'by_state' => ['labels' => $byState->keys()->map(fn ($id) => $names[(int) $id] ?? (string) $id)->values()->all(), 'data' => $byState->values()->map(fn ($n) => (int) $n)->all()],
+            'by_tag' => ['labels' => array_values(array_map(fn ($key) => Contact::TAGS[$key] ?? $key, array_keys($tags))), 'data' => array_values($tags)],
+        ];
+    }
+}

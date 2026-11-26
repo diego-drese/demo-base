@@ -1,6 +1,7 @@
 import { authRoutes, installAuthGuards, ProfileView } from '@demo-base/auth';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import AppLayout from './layouts/AppLayout.vue';
+import { PLATFORM } from './nav';
 import { screenRoutes } from './screens';
 import HomeView from './views/HomeView.vue';
 import NotFoundView from './views/NotFoundView.vue';
@@ -17,9 +18,13 @@ export const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'home', component: HomeView },
       { path: 'perfil', name: 'profile', component: ProfileView },
-      // Painel do sistema: só super administrador (ADR-019/024). A Auditoria é uma tela Resource (screens.ts).
-      { path: 'sistema/saude', name: 'system.health', component: () => import('./views/system/HealthView.vue'), meta: { permission: 'system.panel' } },
-      { path: 'sistema/backups', name: 'system.backups', component: () => import('./views/system/BackupsView.vue'), meta: { permission: 'system.panel' } },
+      // Área da plataforma: só super administrador, com menu próprio (ADR-019/024/027). A Auditoria é uma tela Resource (screens.ts).
+      { path: 'plataforma', redirect: PLATFORM.home },
+      { path: 'plataforma/saude', name: 'system.health', component: () => import('./views/system/HealthView.vue'), meta: { permission: 'system.panel' } },
+      { path: 'plataforma/backups', name: 'system.backups', component: () => import('./views/system/BackupsView.vue'), meta: { permission: 'system.panel' } },
+      // [exemplo:inicio]
+      { path: 'cadastros/painel-de-contatos', name: 'example.dashboard', component: () => import('./views/example/ContactsDashboardView.vue'), meta: { permission: 'example.contacts.view' } },
+      // [exemplo:fim]
       ...screenRoutes(),
       // Só no ambiente de desenvolvimento (some do build de produção).
       ...(import.meta.env.DEV ? [{ path: 'dev/componentes', name: 'dev.catalog', component: () => import('./views/dev/CatalogView.vue') }] : []),

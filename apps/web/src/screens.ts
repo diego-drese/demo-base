@@ -18,6 +18,16 @@ export interface Screen {
 }
 
 export const SCREENS: Screen[] = [
+  // [exemplo:inicio]
+  {
+    path: '/cadastros/contatos',
+    resource: 'contatos',
+    title: 'Contatos',
+    description: 'Exemplo de tela de cadastro com todos os tipos de campo. Apague com make remove-example.',
+    empty: 'Nenhum contato com esse filtro.',
+    permission: 'example.contacts.view',
+  },
+  // [exemplo:fim]
   {
     path: '/administracao/usuarios',
     resource: 'usuarios',
@@ -42,7 +52,7 @@ export const SCREENS: Screen[] = [
     permission: 'portal_users.view',
   },
   {
-    path: '/sistema/auditoria',
+    path: '/plataforma/auditoria',
     resource: 'auditoria',
     title: 'Auditoria',
     description: 'Quem fez o quê, quando e de onde. Só o super administrador vê.',

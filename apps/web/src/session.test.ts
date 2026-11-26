@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { NAV } from './nav';
+import { NAV, PLATFORM, SHORTCUTS } from './nav';
 import { useSessionStore } from '@demo-base/auth';
 
 const base = { role: null, mfa: { required: false, enabled: false, passed: true }, product: { name: 'Demo Base' } };
@@ -17,16 +17,14 @@ describe('permissões no front', () => {
     expect(session.can('system.panel')).toBe(false);
   });
 
-  it('o super administrador vê o painel do sistema (Auditoria no menu)', () => {
+  it('o menu do sistema não tem a plataforma; ela entra por um atalho só do super administrador', () => {
+    expect(NAV.flatMap((group) => group.items).some((item) => item.permission === 'system.panel')).toBe(false);
+    expect(SHORTCUTS).toEqual([{ label: 'Plataforma', to: '/plataforma/saude', permission: 'system.panel' }]);
+    expect(PLATFORM.nav.flatMap((group) => group.items).map((item) => item.to)).toEqual(['/plataforma/saude', '/plataforma/backups', '/plataforma/auditoria']);
+    expect(PLATFORM.back).toEqual({ label: 'Voltar para o sistema', to: '/' });
+
     const session = useSessionStore();
     session.apply({ ...base, user: user(true), permissions: ['*'] });
-
     expect(session.can('system.panel')).toBe(true);
-    const sistema = NAV.find((group) => group.label === 'Sistema');
-    expect(sistema?.items.map((item) => [item.label, item.permission])).toEqual([
-      ['Saúde', 'system.panel'],
-      ['Backups', 'system.panel'],
-      ['Auditoria', 'system.panel'],
-    ]);
   });
 });

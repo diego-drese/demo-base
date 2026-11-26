@@ -7,7 +7,7 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db module new-project docs-bundle
+.PHONY: help network proxy-up proxy setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db seed-example remove-example module new-project docs-bundle
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -99,6 +99,14 @@ restore-db: ## SÓ NO DEV: troca o banco de dev pelo de um backup: make restore-
 	@read -p "Isto APAGA o banco de dev e põe o do backup no lugar. Digite sim para seguir: " ok && [ "$$ok" = "sim" ]
 	unzip -p "$(F)" 'db-dumps/*.sql.gz' | gunzip | docker compose exec -T mysql mysql -uroot -proot demo_base
 	@echo "Banco restaurado. Os arquivos enviados (fotos) estão no zip, em private/ e public/."
+
+# [exemplo:inicio]
+seed-example: ## Cria 60 contatos de mentira para ver o exemplo (dev)
+	$(API) php artisan db:seed --class=ExampleSeeder
+# [exemplo:fim]
+
+remove-example: ## Apaga o exemplo Contatos (código, telas, testes, migration), pede confirmação
+	infra/scripts/remove-example.sh
 
 new-project: ## Cria um projeto novo: make new-project SLUG=loja-joao NAME="Loja do João" DEST=~/projects/loja-joao
 	infra/scripts/new-project.sh "$(SLUG)" "$(NAME)" "$(DEST)"

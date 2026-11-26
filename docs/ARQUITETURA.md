@@ -73,6 +73,14 @@ docs/         Esta documentação.
 | `POST /api/v1/me/profile`, `PUT /api/v1/me/password` | nome e foto; trocar a senha |
 | `GET`/`DELETE /api/v1/me/sessions`, `DELETE /api/v1/me/sessions/{id}` | aparelhos: listar, encerrar os outros, encerrar um |
 
+## Exemplo Contatos (módulo Example, ADR-026)
+- Um cadastro completo para copiar:
+  - módulo `Example` com a regra (`SaveContact`: CPF/CNPJ válido e sem repetir, HTML limpo, foto privada);
+  - a tela Resource "Contatos", com todos os tipos de campo, e o "Painel de contatos" com números e gráficos;
+  - os testes.
+- Estado e cidade vêm do Territory pela porta `PlaceNames` (um módulo não usa os models do outro).
+- `make seed-example` cria 60 contatos no dev; `make remove-example` tira tudo. O CI testa a casca com e sem o exemplo.
+
 ## Portal do cliente (ADR-025)
 - **Quem é quem:**
   - cliente: `portal_users`, guard `portal`, app `apps/portal`, API em `/api/v1/portal/*`;
@@ -109,8 +117,13 @@ docs/         Esta documentação.
   - MFA obrigatório (bloco 7).
   - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
 
-## Painel do sistema (módulo System, ADR-024)
-- Menu **Sistema**, só para super administrador:
+## Área da plataforma (módulo System, ADR-024/027)
+- **Uma área com menu próprio**, como no seadv2:
+  - no menu do sistema, só o atalho **Plataforma** no rodapé, e só para super administrador;
+  - em `/plataforma/...` o menu troca inteiro e ganha no topo o botão **Voltar para o sistema**;
+  - o texto e o destino do botão ficam em `PLATFORM.back`, no `apps/web/src/nav.ts`. Cada projeto ajusta (Prospek:
+    "Voltar para a empresa"; seadv2: "Voltar ao escritório").
+- **As telas da plataforma:**
   - **Saúde**: banco, Redis, fila, tarefas com erro, agendador, disco e backup, com OK / Atenção / Problema; as
     informações da instalação; os atalhos para o Horizon e o Pulse.
   - **Backups**: lista, baixar e fazer agora.
@@ -127,7 +140,7 @@ docs/         Esta documentação.
 - Fontes do select2: `states` e `cities` (dependente de `states`, busca sem acento).
 
 ## Auditoria (ADR-022)
-- Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Sistema → Auditoria** e o
+- Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Plataforma → Auditoria** e o
   **Histórico** na ficha de cada registro auditado.
 - Entram: acessos (entrar, tentativa recusada, sair, senha, MFA, sessões), mudanças nos models com `use Audited`
   (hoje usuário e perfil) e exportações. Senha, segredos e tokens nunca.
