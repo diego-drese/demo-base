@@ -33,3 +33,95 @@
 
 **Próximo passo:** Diego responde a rodada 03. Enquanto isso, o esqueleto (Docker, Makefile, `apps/api`, identidade da
 equipe, `packages/api-client`) não depende dela e pode começar.
+
+## 2026-11-26 — Rodada 03: virou casca
+
+- Diego: "só quero literalmente uma casca para começar", com a referência do `oka6/admin` do sulradio (lido, sem alterar).
+- ADR-009: escopo enxuto em `docs/01-ESCOPO-V1.md`, em 8 blocos, na ordem de construção:
+  1. esqueleto;
+  2. entrar e sair;
+  3. usuários;
+  4. perfis e permissões;
+  5. meu perfil;
+  6. portal;
+  7. admin opcional;
+  8. login social do portal.
+- Ficou para quando um projeto precisar: cadastro público da equipe, acesso de suporte, token nativo e auditoria completa.
+- Portal: a empresa é descoberta pelo domínio; Google fica desligado por padrão; o cliente nasce pela tela da equipe.
+- Rodada 04 com 3 pontos: confirmar o corte, catálogo de permissões (rotas como no oka6 ou enum como no seadv2) e empresa única.
+
+**Próximo passo:** rodada 04. O bloco 1 (esqueleto) e o bloco 2 (entrar e sair) não dependem dela.
+
+## 2026-11-26 — Rodada 04
+
+- ADR-010:
+  - **sem multi-empresa** ("isso é regra de negócio, vem depois") e sem `apps/admin`; ficam `apps/web` e `apps/portal`.
+    O Administrador é um perfil de sistema, como o root do oka6.
+  - **A auditoria volta** para a v1: login, mudanças com antes/depois, trait `Audited`, tela e histórico na ficha.
+  - **Permissões vindas das rotas**, como no oka6 (`->permission(...)` + `permissions:sync`).
+- Pedido novo: componentes padrão (múltipla busca, editor, moeda...), para os projetos terem o mesmo padrão e serem
+  mantidos sem IA. Inventário em `docs/02-COMPONENTES.md`: seadv2, prospek e rodaro já compartilham os `Ui*`; escolhida a
+  versão mais completa de cada um.
+- Achado: o rodaro tem um "Nova próprio" (`app/Http/Panel/Resource.php` + `ResourceScreen.vue`, mais de 70 telas). É
+  candidato a padrão de tela.
+- Escopo reescrito em 9 blocos (`docs/01-ESCOPO-V1.md`). Rodada 05: padrão de tela, módulo de exemplo, componentes que
+  faltam e manual de padrões.
+
+**Próximo passo:** rodada 05. Os blocos 1 (esqueleto) e 3 (entrar e sair) não dependem dela.
+
+## 2026-11-26 — Rodada 05: escopo fechado
+
+- ADR-011: listas e cadastros com o Resource do rodaro (sem o que é de negócio dele); telas especiais em Vue à mão.
+- ADR-012:
+  - `UiSelect2`: busca no servidor limitada a 10, múltipla e dependente (estados → cidades);
+  - estados e cidades do IBGE, por arquivo no repositório + `ibge:sync`;
+  - Chart.js (nenhum projeto tinha biblioteca de gráfico), `UiDateRange`, exportar CSV/XLSX;
+  - Horizon e Pulse por permissão, backup diário com tela;
+  - exemplo "Contatos" removível (`make remove-example`);
+  - `docs/PADROES.md` escrito junto com cada bloco.
+- Diego: "com isso teremos uma casca para iniciar". Escopo da v1 em 12 blocos, sem decisões em aberto.
+
+**Próximo passo:** construir o bloco 1 (esqueleto) numa branch de trabalho, com PR para a `homolog`.
+
+## 2026-11-26 — Bloco 1 (esqueleto) e ADR-013
+
+- Feito:
+  - Docker de desenvolvimento a partir do allux/seadv2: api, worker (Horizon), scheduler, mysql 8.4, redis, mailpit, node.
+    Portas da faixa 6: 8060, 8061, 8062, 8068, 33360, 63360.
+  - Laravel 13 em `apps/api`: Sanctum, Horizon e Pulse (fechados fora do local; gates por permissão), rotas por módulo em
+    `routes/modules/*.php`, `/up` com MySQL e Redis, batimentos para os healthchecks. O cookie XSRF fica em
+    `/api/sanctum/csrf-cookie`.
+  - Workspace pnpm: `packages/api-client` (o `http.ts`), `packages/ui` (UiButton, UiCard, UiSpinner),
+    `packages/brand` (tokens + theme), `apps/web` e `apps/portal`, com uma tela provisória que conversa com a API.
+  - CI só de testes.
+- Conferido: 5 testes da API (MySQL real), 9 do JS, typecheck, build. Todos os containers saudáveis. O app em :8061 fala
+  com a API pelo proxy; o cookie XSRF chega.
+- Diego, no meio do bloco:
+  - sem imagens no Docker Hub;
+  - instruções para o próximo agente;
+  - perguntas e histórico não vão para os projetos novos;
+  - um documento para o ChatGPT.
+
+  Viraram o ADR-013, com:
+  - `ARQUITETURA.md` e `PADROES.md` (a documentação viva, que vai para os projetos);
+  - `NOVO-PROJETO.md`, `CHATGPT.md`;
+  - `make new-project` (testado numa cópia: nomes, acentos e portas trocados; sem histórico) e `make docs-bundle`.
+
+**Próximo passo:** bloco 2 (componentes e Catálogo).
+
+## 2026-11-26 — NPM local (ADR-014)
+
+- Diego: usar um NPM local na porta 80 em vez de uma porta por serviço, "já vemos como funciona em produção".
+- Feito:
+  - `infra/npm-local/compose.yaml`: um NPM só para todos os projetos (o mesmo `jc21/nginx-proxy-manager:2.15.1` da produção);
+  - `infra/proxy-hosts.json` + `make proxy`, que cadastra pela API do NPM (chamado pelo `make up`);
+  - Vites viraram serviços (`web`, `portal`), com HMR pela porta 80;
+  - só o MySQL publica porta (127.0.0.1);
+  - `make new-project` sem faixa de portas (só o slug; MySQL numa porta livre).
+- Conferido:
+  - os nove endereços respondem pela porta 80;
+  - websocket do Vite `101`;
+  - IPv6 respondendo (o macOS resolve `*.localhost` para `::1`), por isso o Safari funciona sem `/etc/hosts`;
+  - projeto de teste gerado com `loja-joao.localhost`.
+
+**Próximo passo:** bloco 2 (componentes e Catálogo).

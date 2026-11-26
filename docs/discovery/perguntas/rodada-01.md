@@ -1,6 +1,6 @@
 # Rodada 01: decisões antes de começar o demo-base
 
-Contexto: `docs/00-PROPOSTA.md`. Responda no campo **Resposta:** e depois peça "avalie a rodada 01".
+Contexto: `docs/00-PROPOSTA.md` (escopo atual: `docs/01-ESCOPO-V1.md`). Responda no campo **Resposta:** e depois peça "avalie a rodada 01".
 
 ## 1. Estrutura do repositório
 - (a) **Monorepo pnpm** como seadv2/allux: `apps/api`, `apps/web`, `packages/*`. Facilita vários fronts. **(recomendado)**

@@ -1,17 +1,41 @@
-# demo-base — instruções para o agente
+# Instruções para o agente
 
-Base comum de gestão (usuários, empresas, perfis/permissões, MFA, sessões, foto, vários fronts) para os projetos do Diego.
-Projeto novo nasce copiando este. Fonte principal do código: `~/projects/seadv2` (`apps/api/app/Domain/Identity`,
-`apps/web`). Referências: allux (monorepo, deploy, imagens separadas, token), prospek (front, tema white-label), rodaro
-(módulos por domínio, perfis). Antes de implementar, ler o código parecido nelas e reaproveitar.
+Projeto nascido do **demo-base**: a casca padrão do Diego (API Laravel + fronts Vue, login, usuários, perfis e
+permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
+1. `docs/ARQUITETURA.md`: como o projeto é.
+2. `docs/PADROES.md`: como fazer cada coisa (receitas). **Siga a receita; se ela estiver errada, corrija a receita no mesmo PR.**
+3. A última entrada de `docs/discovery/DIARIO.md` e `docs/17-OPEN-DECISIONS.md`.
 
-## Ao iniciar / terminar uma sessão
-- Ler a última entrada de `docs/discovery/DIARIO.md`, `docs/17-OPEN-DECISIONS.md` e os ADRs em `docs/adr/`.
-- Ao terminar, registrar no DIARIO o que foi feito e o próximo passo. Decisão nova vira ADR; dúvida vira OD.
+## Ambiente
+- **Sempre Docker.** Nunca instale PHP, Composer ou Node no host nem sugira isso. Use `make` (`make help`).
+- `make up` sobe tudo atrás do NPM local (porta 80): app em http://demo-base.localhost, portal em
+  http://portal.demo-base.localhost, e-mails em http://mail.demo-base.localhost. Não publique portas novas (ADR-014).
+- Testes: `make test` (API contra MySQL real + Vitest). Estilo: `make lint`. Não use `optimize`/`config:cache` no dev.
+
+## Convenções
+- Código e identificadores em inglês; telas, mensagens, documentação e commits em português.
+- `declare(strict_types=1)` em `app/`. Controllers finos; regra em `app/Domain/<Modulo>`. Rotas em `routes/modules/<modulo>.php`.
+- Front fala com a API só pelo `@demo-base/api-client`. Componentes só de `@demo-base/ui`. Só cores semânticas.
+- Toda regra nova tem teste. Reaproveite o que já existe antes de criar (componente, composable, receita).
+- Não invente regra de negócio: na dúvida, registre em `docs/17-OPEN-DECISIONS.md` e pergunte.
 
 ## Como o Diego trabalha
-- Perguntas vão em arquivo (`docs/discovery/perguntas/rodada-NN.md`, campo **Resposta:**); ele pede "avalie a rodada NN".
-- Documentação, textos de interface e commits em português; código e identificadores em inglês.
-- Não colocar regra de negócio de um projeto específico no base.
-- Sempre Docker; não instalar PHP/Composer/Node no host.
-- Commits terminam com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Perguntas vão em arquivo: `docs/discovery/perguntas/rodada-NN.md`, com o campo **Resposta:** em cada uma. Depois ele
+  pede "avalie a rodada NN". Decisão vira ADR em `docs/adr/`; o que for vigente entra em `ARQUITETURA.md`/`PADROES.md`.
+- Ao terminar uma sessão: registrar no `docs/discovery/DIARIO.md` o que foi feito e o próximo passo.
+- Branch de trabalho → PR para a `homolog` → PR da `homolog` para a `main`. Commits terminam com
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+
+<!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
+## Só no demo-base
+- Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-014).
+- Fontes de código para reaproveitar (ler antes de escrever):
+  - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
+  - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;
+  - `~/projects/prospek`: front, tema;
+  - `~/projects/allux`: Docker, CI;
+  - `~/projects/sulradio/packages/oka6/admin`: a referência de funcionalidade. O sulradio é **congelado**: só leitura.
+- **Pedido para criar um projeto novo** ("leia o demo-base e crie o projeto X"): siga `docs/NOVO-PROJETO.md`.
+- Mudou a casca? Atualize `ARQUITETURA.md`/`PADROES.md` no mesmo PR: é o que vai para os projetos novos (ADR-013).
+<!-- demo-base:fim -->

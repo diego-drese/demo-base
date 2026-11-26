@@ -12,3 +12,5 @@ auth.json
 *.pem
 *.key
 vendor/
+.pnpm-store/
+docs/dist/

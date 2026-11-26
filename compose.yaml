@@ -1,0 +1,144 @@
+# Ambiente de desenvolvimento do demo-base. Não usar em produção.
+# Sem portas por projeto (ADR-014): o NPM local (infra/npm-local) é o único na porta 80 e manda cada endereço para cá:
+#   http://demo-base.localhost         app da equipe (o Vite encaminha /api, /horizon e /pulse para a API)
+#   http://portal.demo-base.localhost  portal do cliente
+#   http://mail.demo-base.localhost    Mailpit
+# Só o MySQL fica publicado, em 127.0.0.1, para o PhpStorm/cliente de banco.
+name: demo-base
+
+x-php: &php
+  build:
+    context: infra/docker/php
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  volumes:
+    - ./apps/api:/var/www/api
+    - ./infra/docker/healthcheck.sh:/usr/local/bin/demo-healthcheck:ro
+  environment:
+    COMPOSER_HOME: /tmp/composer
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+# Vite dos fronts: serviço fixo, na rede interna (para chegar na API) e na `public` (para o NPM chegar nele).
+x-vite: &vite
+  build:
+    context: infra/docker/node
+  working_dir: /workspace
+  user: "${UID:-1000}:${GID:-1000}"
+  environment:
+    HOME: /tmp
+    npm_config_store_dir: /workspace/.pnpm-store
+    DEMO_API_URL: http://api:8000
+    # O navegador chega pelo NPM na porta 80: o recarregamento automático (HMR) usa essa porta.
+    VITE_HMR_CLIENT_PORT: "80"
+  volumes:
+    - ./:/workspace
+  depends_on:
+    api:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *php
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      retries: 5
+
+  # Filas pelo Horizon (painel em /horizon, permissão operations.horizon).
+  worker:
+    <<: *php
+    command: ["php", "artisan", "horizon"]
+    healthcheck:
+      test: ["CMD", "demo-healthcheck"]
+      interval: 30s
+      start_period: 90s
+      retries: 3
+    restart: unless-stopped
+
+  scheduler:
+    <<: *php
+    command: ["sh", "-c", "php artisan schedule:clear-cache; exec php artisan schedule:work"]
+    healthcheck:
+      test: ["CMD", "demo-healthcheck"]
+      interval: 30s
+      start_period: 90s
+      retries: 3
+    restart: unless-stopped
+
+  web:
+    <<: *vite
+    command: ["pnpm", "--filter", "@demo-base/web", "dev"]
+    networks:
+      default: {}
+      public:
+        aliases: [demo-base-web]
+
+  portal:
+    <<: *vite
+    command: ["pnpm", "--filter", "@demo-base/portal", "dev"]
+    networks:
+      default: {}
+      public:
+        aliases: [demo-base-portal]
+
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: demo_base
+      MYSQL_USER: demo_base
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-33360}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-testing.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    networks:
+      default: {}
+      public:
+        aliases: [demo-base-mail]
+
+  # Ferramentas JS (pnpm install, Vitest, build) e o `make proxy` (fala com o NPM pela rede `public`).
+  node:
+    build:
+      context: infra/docker/node
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+      npm_config_store_dir: /workspace/.pnpm-store
+    volumes:
+      - ./:/workspace
+    networks:
+      default: {}
+      public: {}
+    profiles: ["tools"]
+
+networks:
+  public:
+    external: true
+    name: public
+
+volumes:
+  mysql-data:

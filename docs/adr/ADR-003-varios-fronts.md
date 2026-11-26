@@ -1,6 +1,6 @@
 # ADR-003 — Vários fronts separados, superadmin em app próprio
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 01 (perguntas 3 e 5).
+**Status:** ACEITA, sem o `apps/admin` (ADR-010) e sem imagens (ADR-013) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 01 (perguntas 3 e 5).
 
 - Cada front é um app Vue 3 + TS + Tailwind 4 + Pinia em `apps/<nome>`. Cada um tem sua imagem (Caddy estático, como
   `allux-web`) e seu domínio. Todos consomem a mesma API.

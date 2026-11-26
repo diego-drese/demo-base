@@ -1,0 +1,5 @@
+[
+  { "domain": "demo-base.localhost", "forward_host": "demo-base-web", "forward_port": 5173, "what": "app da equipe (/api, /horizon e /pulse seguem para a API)" },
+  { "domain": "portal.demo-base.localhost", "forward_host": "demo-base-portal", "forward_port": 5173, "what": "portal do cliente" },
+  { "domain": "mail.demo-base.localhost", "forward_host": "demo-base-mail", "forward_port": 8025, "what": "Mailpit (e-mails do dev)" }
+]

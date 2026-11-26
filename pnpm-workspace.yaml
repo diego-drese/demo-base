@@ -1,0 +1,8 @@
+packages:
+  - apps/web
+  - apps/portal
+  - packages/*
+
+# vue-tsc ainda não suporta TypeScript 7: manter 6.x em todo o workspace (como no seadv2 e no allux).
+overrides:
+  typescript: ~6.0.3
