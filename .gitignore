@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+node_modules/
+dist/
+coverage/
+.pnpm-store/
+*.log
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+vendor/
