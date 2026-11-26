@@ -10,6 +10,7 @@ use App\Domain\Identity\Actions\LogOut;
 use App\Domain\Identity\Exceptions\InvalidCredentials;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\User;
+use App\Domain\System\Ports\Branding;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -44,7 +45,7 @@ final class SessionController
 
         return response()->json(['data' => [
             'google' => $portal && GoogleLoginController::enabled() ? '/api/v1/portal/auth/google/redirect' : null,
-            'product' => ['name' => config('app.name')],
+            'product' => ['name' => app(Branding::class)->name()],
         ]]);
     }
 
@@ -91,7 +92,9 @@ final class SessionController
                 'enabled' => $mfa->enabled($user),
                 'passed' => $request->hasSession() && $request->session()->get(Mfa::SESSION_PASSED) !== null,
             ],
-            'product' => ['name' => config('app.name')],
+            // Claro, escuro ou automático: o app aplica e guarda no navegador (ADR-028).
+            'preferences' => ['theme' => $user->theme ?? 'auto'],
+            'product' => ['name' => app(Branding::class)->name()],
         ]]);
     }
 }

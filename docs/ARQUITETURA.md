@@ -164,6 +164,7 @@ docs/         Esta documentação.
 | `GET /api/v1/system/backups` | a lista de backups |
 | `POST /api/v1/system/backups` | fazer agora (vai para a fila; no máximo 3 a cada 10 minutos) |
 | `GET /api/v1/system/backups/download?disco=&arquivo=` | baixar um backup que está na lista |
+| `GET`/`PUT /api/v1/system/appearance`, `POST`/`DELETE /api/v1/system/appearance/{logo\|icon}` | a aparência (ADR-028) |
 
 ## Estados e cidades (módulo Territory, ADR-023)
 - Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse
@@ -256,7 +257,14 @@ Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
 ## Visual
 - A paleta padrão do Tailwind está desligada. Só existem cores semânticas: `bg-page`, `bg-surface`, `text-primary`,
   `text-secondary`, `border-default`, `bg-action text-on-action`, `text-danger`...
-- Para mudar a identidade de um projeto, troque `packages/brand/tokens.css`, e mais nada.
+- **Aparência (ADR-028):**
+  - Administração → Aparência, só para o super administrador: nome, 10 temas prontos (claro + escuro), cores
+    ajustáveis com contraste conferido, logo e ícone.
+  - Vale na hora para os dois apps e os e-mails (`GET /api/v1/brand` e `/api/v1/brand/tokens.css`, públicos; o
+    `loadBrand()` aplica).
+  - O `packages/brand/tokens.css` é o padrão até a API responder.
+- **Claro / escuro / automático** por pessoa, em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
+  o `index.html` aplica antes de desenhar.
 
 ## Ambiente de desenvolvimento
 Sem portas por projeto. O **NPM local** (Nginx Proxy Manager, o mesmo da produção) é o único na porta 80 e encaminha

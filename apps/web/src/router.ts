@@ -19,6 +19,8 @@ export const routes: RouteRecordRaw[] = [
       { path: '', name: 'home', component: HomeView },
       { path: 'perfil', name: 'profile', component: ProfileView },
       // Área da plataforma: só super administrador, com menu próprio (ADR-019/024/027). A Auditoria é uma tela Resource (screens.ts).
+      // Aparência: no menu do sistema (Administração), mas só para super administrador (ADR-028).
+      { path: 'administracao/aparencia', name: 'appearance', component: () => import('./views/system/AppearanceView.vue'), meta: { permission: 'system.panel' } },
       { path: 'plataforma', redirect: PLATFORM.home },
       { path: 'plataforma/saude', name: 'system.health', component: () => import('./views/system/HealthView.vue'), meta: { permission: 'system.panel' } },
       { path: 'plataforma/backups', name: 'system.backups', component: () => import('./views/system/BackupsView.vue'), meta: { permission: 'system.panel' } },

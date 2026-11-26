@@ -33,6 +33,8 @@ O que a casca já resolve e NÃO deve ser reinventado nem perguntado de novo:
   exigem; opcional para os outros), sessões por dispositivo, usuários com foto, perfis com permissões agrupadas (vindas
   das rotas), auditoria, backup, estados e cidades do IBGE.
 - Área da plataforma (super administrador) com menu próprio: saúde, backups, auditoria, Horizon e Pulse.
+- Aparência sem deploy (só super administrador): 10 temas prontos com claro e escuro, cores, logo e ícone; cada pessoa
+  escolhe claro, escuro ou automático.
 - Exemplo "Contatos" (cadastro completo + painel com gráficos) para copiar; `make remove-example` tira.
 - Dois apps: web (equipe) e portal (cliente da empresa, tabela e login próprios).
 - Telas de lista/cadastro pelo padrão Resource (uma classe PHP por tela); telas especiais em Vue com os componentes Ui*.

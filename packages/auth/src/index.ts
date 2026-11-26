@@ -2,6 +2,8 @@
 // (/api/v1) e no portal (/api/v1/portal, com setApiBase). ADR-025. Receita: docs/PADROES.md.
 export { useSessionStore, type Me, type SessionUser } from './session';
 export { authRoutes, installAuthGuards } from './routes';
+export { loadBrand, type Brand } from './brand';
+export { applyTheme, currentTheme, THEME_OPTIONS, type ThemeChoice } from './theme';
 export { default as SessionEvents } from './SessionEvents.vue';
 export { default as AuthLayout } from './AuthLayout.vue';
 export { default as MfaSetup } from './MfaSetup.vue';

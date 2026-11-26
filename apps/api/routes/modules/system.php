@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\System\AppearanceController;
 use App\Http\Controllers\Api\V1\System\BackupsController;
+use App\Http\Controllers\Api\V1\System\BrandController;
 use App\Http\Controllers\Api\V1\System\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,10 +17,22 @@ Route::get('system', fn () => response()->json([
     'timezone' => config('app.timezone'),
 ]))->name('system.show');
 
+// Identidade pública (ADR-028), sem login: nome, cores (CSS), logo e ícone. As telas de entrar e o portal usam.
+Route::middleware('throttle:240,1')->prefix('brand')->group(function (): void {
+    Route::get('/', [BrandController::class, 'show'])->name('brand.show');
+    Route::get('tokens.css', [BrandController::class, 'tokens'])->name('brand.tokens');
+    Route::get('{kind}', [BrandController::class, 'file'])->whereIn('kind', ['logo', 'icon'])->name('brand.file');
+});
+
 // Painel do sistema: só super administrador (ADR-019/024).
 Route::middleware(['auth:sanctum', 'can:system.panel'])->prefix('system')->group(function (): void {
     Route::get('status', StatusController::class)->name('system.status');
     Route::get('backups', [BackupsController::class, 'index'])->name('system.backups');
     Route::post('backups', [BackupsController::class, 'store'])->middleware('throttle:3,10')->name('system.backups.run');
     Route::get('backups/download', [BackupsController::class, 'download'])->middleware('throttle:10,1')->name('system.backups.download');
+    // Aparência (ADR-028): na tela Administração → Aparência, mas só para super administrador.
+    Route::get('appearance', [AppearanceController::class, 'show'])->name('system.appearance');
+    Route::put('appearance', [AppearanceController::class, 'update'])->name('system.appearance.update');
+    Route::post('appearance/{kind}', [AppearanceController::class, 'upload'])->whereIn('kind', ['logo', 'icon'])->name('system.appearance.upload');
+    Route::delete('appearance/{kind}', [AppearanceController::class, 'destroy'])->whereIn('kind', ['logo', 'icon'])->name('system.appearance.remove');
 });

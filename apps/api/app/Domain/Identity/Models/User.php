@@ -38,7 +38,7 @@ class User extends Authenticatable implements Account
     use Audited, HasFactory, Notifiable;
 
     /** O MFA entra na auditoria como ação própria (ligou, desligou, zerou), não como coluna. */
-    protected array $auditIgnored = ['two_factor_confirmed_at'];
+    protected array $auditIgnored = ['two_factor_confirmed_at', 'theme'];
 
     /** @var array<string, class-string> */
     protected array $auditRelations = ['role_id' => Role::class];

@@ -56,7 +56,7 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 | `UiToasts` | Onde aparecem os avisos rápidos de `useToasts()`. Fica uma vez no `App.vue` | allux |
 | `UiAvatar` | Foto da pessoa ou a inicial | seadv2 |
 | `UiAuditHistory` | **Histórico** de um registro: quem fez o quê e quando, antes → depois e detalhes (textos prontos da API) | seadv2 (`AuditHistory`/`AuditChanges`) |
-| `UiBrandLogo` | Símbolo + nome do produto (nunca fixo na tela) | seadv2 / prospek |
+| `UiBrandLogo` | Símbolo + nome do produto (nunca fixo na tela); com `image`, a logo enviada em Aparência | seadv2 / prospek |
 | `UiStatCard` | Número que pede atenção, com link para a lista já filtrada | rodaro |
 | `UiChart` | Gráfico (Chart.js): barras (também deitadas e empilhadas), linhas, pizza, rosca, com as cores do tema; `money` para centavos | novo |
 

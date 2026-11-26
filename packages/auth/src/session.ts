@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { api, ApiError } from '@demo-base/api-client';
+import { applyTheme, currentTheme, isThemeChoice, type ThemeChoice } from './theme';
 
 export interface SessionUser {
   id: number;
@@ -19,6 +20,8 @@ export interface Me {
   permissions: string[];
   /** Verificação em duas etapas: exigida (super admin, perfil), ligada e se já passou pelo código nesta sessão. */
   mfa: { required: boolean; enabled: boolean; passed: boolean };
+  /** Claro, escuro ou automático: escolhido em "Meu perfil", segue a pessoa (ADR-028). */
+  preferences?: { theme: ThemeChoice };
   product: { name: string };
 }
 
@@ -31,6 +34,8 @@ export const useSessionStore = defineStore('session', {
     user: null as SessionUser | null,
     permissions: [] as string[],
     productName: 'Demo Base',
+    /** A logo da instalação (Administração → Aparência), ou null: vale o símbolo + nome. */
+    logo: null as string | null,
     mfa: { required: false, enabled: false, passed: true },
     loaded: false,
   }),
@@ -62,6 +67,9 @@ export const useSessionStore = defineStore('session', {
       this.permissions = me.permissions;
       this.mfa = me.mfa;
       this.productName = me.product.name;
+      // O tema da pessoa vale em qualquer aparelho em que ela entrar.
+      const theme = me.preferences?.theme;
+      if (isThemeChoice(theme) && theme !== currentTheme()) applyTheme(theme);
       this.loaded = true;
     },
 
@@ -89,6 +97,12 @@ export const useSessionStore = defineStore('session', {
 
     async login(email: string, password: string): Promise<void> {
       this.apply((await api<{ data: Me }>('POST', '/auth/login', { email, password })).data);
+    },
+
+    /** Muda o tema da pessoa: aplica na hora e guarda nela (segue para outro aparelho). */
+    async setTheme(theme: ThemeChoice): Promise<void> {
+      applyTheme(theme);
+      await api('PUT', '/me/preferences', { theme });
     },
 
     async logout(): Promise<void> {

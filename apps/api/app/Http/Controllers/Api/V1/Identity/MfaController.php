@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Identity;
 
 use App\Domain\Identity\Account;
 use App\Domain\Identity\Mfa;
+use App\Domain\System\Ports\Branding;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ final class MfaController
         // Reconfigurar com o MFA ligado exige ter passado pelo código nesta sessão.
         abort_if($this->mfa->enabled($user) && $request->session()->get(Mfa::SESSION_PASSED) === null, 403, 'Informe o código atual antes de reconfigurar.');
 
-        return response()->json(['data' => $this->mfa->start($user, (string) config('app.name'))]);
+        return response()->json(['data' => $this->mfa->start($user, app(Branding::class)->name())]);
     }
 
     public function confirm(Request $request): JsonResponse
