@@ -251,6 +251,9 @@ Telas que não cabem no molde (painel, perfil, gráficos) são `.vue` escritas �
 Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
 - Erros sempre em JSON em `/api/*`. Validação devolve 422 com `errors` por campo, que o `http.ts` transforma em `ApiError`.
 - `/up` só responde 200 com MySQL e Redis acessíveis.
+- **O cache só desserializa as classes listadas** em `config/cache.php` (`serializable_classes`: o Laravel 13 bloqueia
+  todas por padrão). Hoje são só as do Pulse: `Collection`, `stdClass` e as datas. Guardar no cache um objeto de outra
+  classe? Acrescente-a ali, ou ela volta "incompleta".
 - Horizon (`/horizon`) e Pulse (`/pulse`) ficam fechados fora do ambiente local. Abrem só para o super administrador
   (`system.panel`, ADR-019).
 
