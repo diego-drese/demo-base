@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Actions;
 
 use App\Domain\Identity\Avatars;
+use App\Domain\Identity\DeviceSessions;
 use App\Domain\Identity\Exceptions\LastAdministrator;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
@@ -17,7 +18,7 @@ use Illuminate\Http\UploadedFile;
  */
 final class UpdateUser
 {
-    public function __construct(private readonly Avatars $avatars) {}
+    public function __construct(private readonly Avatars $avatars, private readonly DeviceSessions $sessions) {}
 
     /**
      * @param  array{name: string, email: string, role_id?: int|null, home_path?: string|null, active?: bool, is_superadmin?: bool, avatar?: UploadedFile|null, remove_avatar?: bool}  $data
@@ -52,7 +53,11 @@ final class UpdateUser
         }
 
         $user->fill(['name' => trim($data['name']), 'email' => $email, 'role_id' => $roleId, 'home_path' => $data['home_path'] ?? null, 'active' => $active]);
+        $wasActive = $user->getOriginal('active');
         $user->forceFill(['is_superadmin' => $superadmin])->save();
+        if ($wasActive && ! $active) {
+            $this->sessions->revokeAll($user, 'deactivated');
+        }
 
         if (($data['avatar'] ?? null) instanceof UploadedFile) {
             $this->avatars->store($user, $data['avatar']);

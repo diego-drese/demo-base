@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Identity;
 
 use App\Domain\Identity\Actions\LogInWithPassword;
+use App\Domain\Identity\DeviceSessions;
 use App\Domain\Identity\Exceptions\InvalidCredentials;
+use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,6 +47,10 @@ final class SessionController
 
     public function destroy(Request $request): Response
     {
+        $current = app(DeviceSessions::class)->current($request);
+        if ($current !== null) {
+            app(DeviceSessions::class)->revoke($current, 'logout');
+        }
         Auth::guard('web')->logout();
 
         if ($request->hasSession()) {
@@ -58,6 +64,8 @@ final class SessionController
     private function me(User $user): JsonResponse
     {
         $user->loadMissing('role');
+        $mfa = app(Mfa::class);
+        $request = request();
 
         return response()->json(['data' => [
             'user' => [
@@ -71,6 +79,12 @@ final class SessionController
             'role' => $user->role === null ? null : ['key' => $user->role->key, 'name' => $user->role->name],
             // Super administrador e Administrador podem tudo ("*"); os outros, o que o perfil concede. O front só esconde.
             'permissions' => $user->canEverything() ? ['*'] : array_values($user->role->permissions ?? []),
+            // O app leva para a tela do código (ou de configurar) enquanto `passed` for falso e for exigido ou estiver ligado.
+            'mfa' => [
+                'required' => $mfa->required($user),
+                'enabled' => $mfa->enabled($user),
+                'passed' => $request->hasSession() && $request->session()->get(Mfa::SESSION_PASSED) !== null,
+            ],
             'product' => ['name' => config('app.name')],
         ]]);
     }

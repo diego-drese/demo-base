@@ -25,6 +25,9 @@ use Illuminate\Notifications\Notifiable;
  * @property ?string $home_path
  * @property ?CarbonImmutable $avatar_updated_at
  * @property ?CarbonImmutable $last_login_at
+ * @property ?string $two_factor_secret
+ * @property ?list<string> $two_factor_recovery_codes
+ * @property ?CarbonImmutable $two_factor_confirmed_at
  * @property-read ?Role $role
  */
 class User extends Authenticatable
@@ -34,7 +37,7 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'active', 'role_id', 'home_path'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     // is_superadmin fica fora do $fillable de propósito: só CreateSuperadmin e UpdateUser mexem, com a regra do ADR-019.
     protected $attributes = ['active' => true, 'is_superadmin' => false];
@@ -47,6 +50,10 @@ class User extends Authenticatable
             'is_superadmin' => 'boolean',
             'last_login_at' => 'immutable_datetime',
             'avatar_updated_at' => 'immutable_datetime',
+            // Segredo do MFA cifrado com a APP_KEY; códigos de recuperação só como hash.
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_confirmed_at' => 'immutable_datetime',
         ];
     }
 

@@ -13,6 +13,7 @@ export { default as UiRichText } from './components/UiRichText.vue';
 export { default as UiDateRange } from './components/UiDateRange.vue';
 export { default as UiDropzone } from './components/UiDropzone.vue';
 export { default as UiCheckboxGroups } from './components/UiCheckboxGroups.vue';
+export { default as UiAvatarUpload } from './components/UiAvatarUpload.vue';
 
 // Listagem
 export { default as UiDataTable } from './components/UiDataTable.vue';

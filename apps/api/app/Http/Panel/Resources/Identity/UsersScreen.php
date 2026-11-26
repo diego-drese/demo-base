@@ -13,6 +13,8 @@ use App\Http\Panel\Field;
 use App\Http\Panel\Filter;
 use App\Http\Panel\Resource;
 use App\Http\Panel\Resources\Identity\Actions\ResendAccess;
+use App\Http\Panel\Resources\Identity\Actions\ResetMfa;
+use App\Http\Panel\Resources\Identity\Actions\RevokeSessions;
 use App\Http\Panel\Resources\Identity\Actions\SetActive;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -138,6 +140,7 @@ final class UsersScreen extends Resource
                 self::item('E-mail', $record->email, copy: true),
                 self::item('Perfil', $record->role?->name),
                 self::item('Super administrador', $record->is_superadmin ? 'Sim' : 'Não'),
+                self::item('Verificação em duas etapas', $record->two_factor_confirmed_at !== null ? 'Ligada' : 'Desligada'),
                 self::item('Página inicial', self::homeOptions()[$record->home_path ?? '/'] ?? $record->home_path),
                 self::item('Situação', $this->status($record)['text']),
                 self::item('Último acesso', self::dateTime($record->last_login_at), 'datetime'),
@@ -187,7 +190,7 @@ final class UsersScreen extends Resource
 
     public function actions(): array
     {
-        return [new ResendAccess, new SetActive(false), new SetActive(true)];
+        return [new ResendAccess, new RevokeSessions, new SetActive(false), new SetActive(true), new ResetMfa];
     }
 
     /**

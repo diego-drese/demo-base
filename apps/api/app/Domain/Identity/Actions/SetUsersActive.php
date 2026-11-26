@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Identity\DeviceSessions;
 use App\Domain\Identity\Exceptions\LastAdministrator;
 use App\Domain\Identity\Models\User;
 use DomainException;
@@ -15,6 +16,8 @@ use Illuminate\Support\Collection;
  */
 final class SetUsersActive
 {
+    public function __construct(private readonly DeviceSessions $sessions) {}
+
     /**
      * @param  Collection<int, User>  $users
      */
@@ -34,6 +37,11 @@ final class SetUsersActive
             }
         }
 
-        return User::query()->whereKey($users->modelKeys())->update(['active' => $active]);
+        $count = User::query()->whereKey($users->modelKeys())->update(['active' => $active]);
+        if (! $active) {
+            $users->each(fn (User $user) => $this->sessions->revokeAll($user, 'deactivated'));
+        }
+
+        return $count;
     }
 }

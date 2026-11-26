@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import UiAvatarUpload from './UiAvatarUpload.vue';
 import UiCheckboxGroups from './UiCheckboxGroups.vue';
 import UiDateRange from './UiDateRange.vue';
 import UiField from './UiField.vue';
@@ -130,5 +131,27 @@ describe('UiCheckboxGroups', () => {
     // O grupo acabou de ser desmarcado (lista vazia): marcar um item de outro grupo deixa só ele.
     await wrapper.get('[data-test="option-u.view"]').trigger('change');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['u.view']]);
+  });
+});
+
+describe('UiAvatarUpload', () => {
+  it('sem foto mostra a inicial e só aceita imagem', async () => {
+    const wrapper = mount(UiAvatarUpload, { props: { name: 'Ana Souza' } });
+
+    expect(wrapper.text()).toContain('Escolher uma foto');
+    expect(wrapper.find('[data-test="avatar-remove"]').exists()).toBe(false);
+
+    const input = wrapper.get('[data-test="avatar-input"]');
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'doc.pdf', { type: 'application/pdf' })] });
+    await input.trigger('change');
+    expect(wrapper.text()).toContain('A foto precisa ser JPG, PNG ou WEBP.');
+  });
+
+  it('com foto oferece trocar e tirar', async () => {
+    const wrapper = mount(UiAvatarUpload, { props: { name: 'Ana', src: '/api/v1/avatars/1/256?v=1' } });
+
+    expect(wrapper.text()).toContain('Trocar a foto');
+    await wrapper.get('[data-test="avatar-remove"]').trigger('click');
+    expect(wrapper.emitted('remove')).toHaveLength(1);
   });
 });

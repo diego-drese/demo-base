@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\Identity\AccessLinkController;
 use App\Http\Controllers\Api\V1\Identity\AvatarController;
+use App\Http\Controllers\Api\V1\Identity\MfaController;
+use App\Http\Controllers\Api\V1\Identity\NotMeController;
+use App\Http\Controllers\Api\V1\Identity\ProfileController;
 use App\Http\Controllers\Api\V1\Identity\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,12 +17,27 @@ Route::prefix('auth')->group(function (): void {
     Route::middleware('throttle:30,1')->group(function (): void {
         Route::get('access/{token}', [AccessLinkController::class, 'show'])->name('auth.access.show');
         Route::post('access/{token}', [AccessLinkController::class, 'complete'])->name('auth.access.complete');
+        Route::get('not-me/{token}', [NotMeController::class, 'show'])->name('auth.not-me.show');
+        Route::post('not-me/{token}', [NotMeController::class, 'store'])->name('auth.not-me.store');
     });
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('me', [SessionController::class, 'show'])->name('auth.me');
         Route::post('logout', [SessionController::class, 'destroy'])->name('auth.logout');
+        Route::post('mfa/setup', [MfaController::class, 'setup'])->name('auth.mfa.setup');
+        Route::post('mfa/confirm', [MfaController::class, 'confirm'])->middleware('throttle:10,1')->name('auth.mfa.confirm');
+        Route::post('mfa/verify', [MfaController::class, 'verify'])->middleware('throttle:10,1')->name('auth.mfa.verify');
+        Route::post('mfa/disable', [MfaController::class, 'disable'])->middleware('throttle:10,1')->name('auth.mfa.disable');
     });
+});
+
+// "Meu perfil" (bloco 7): nome, foto, senha e os aparelhos com sessão aberta. Só a própria pessoa.
+Route::middleware('auth:sanctum')->prefix('me')->group(function (): void {
+    Route::post('profile', [ProfileController::class, 'update'])->name('me.profile');
+    Route::put('password', [ProfileController::class, 'password'])->middleware('throttle:10,1')->name('me.password');
+    Route::get('sessions', [ProfileController::class, 'sessions'])->name('me.sessions');
+    Route::delete('sessions', [ProfileController::class, 'revokeOthers'])->name('me.sessions.others');
+    Route::delete('sessions/{id}', [ProfileController::class, 'revoke'])->whereNumber('id')->name('me.sessions.revoke');
 });
 
 // Fotos da equipe (ADR-005), para quem está logado.

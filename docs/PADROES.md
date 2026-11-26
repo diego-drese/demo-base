@@ -46,6 +46,11 @@ lista `ONLY_LOGGED_IN` do teste.
 escolhe a senha e, a partir do bloco 7, configura o MFA, que é obrigatório. Pela tela, só um super administrador marca
 outro.
 
+## Alguém perdeu o celular do MFA
+1. Se ainda tem um dos códigos de recuperação: ele entra com o código no lugar do número do aplicativo.
+2. Se não tem: um super administrador abre a ficha da pessoa em Administração → Usuários → **Zerar MFA**. Ela sai de
+   todos os aparelhos e, ao entrar, configura de novo (se for obrigatória para ela).
+
 ## Proteger uma tela do app
 - Toda rota do app exige login, exceto as marcadas com `meta: { public: true }` em `apps/web/src/router.ts`.
 - Exigir uma permissão: `meta: { permission: 'contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:

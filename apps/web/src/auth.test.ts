@@ -27,7 +27,7 @@ const { default: App } = await import('./App.vue');
 const pw = crypto.randomUUID();
 const newPw = crypto.randomUUID();
 
-const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com', avatar: null, home_path: null, is_superadmin: false }, role: null, permissions: [] as string[], product: { name: 'Demo Base' } };
+const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com', avatar: null, home_path: null, is_superadmin: false }, role: null, permissions: [] as string[], mfa: { required: false, enabled: false, passed: true }, product: { name: 'Demo Base' } };
 
 async function boot(path: string) {
   const pinia = createPinia();
@@ -171,5 +171,49 @@ describe('login e sessão', () => {
     const admin = await boot('/');
     expect(admin.wrapper.find('[data-test="nav-/administracao/usuarios"]').exists()).toBe(true);
     admin.wrapper.unmount();
+  });
+
+  it('quem precisa de MFA vai para a verificação antes de qualquer tela e volta depois do código', async () => {
+    let passed = false;
+    handler = (_method, path) => {
+      if (path === '/auth/me') return { data: { ...me, mfa: { required: true, enabled: true, passed } } };
+      if (path === '/auth/mfa/verify') {
+        passed = true;
+
+        return { data: { passed: true } };
+      }
+
+      return {};
+    };
+    const { wrapper, router } = await boot('/perfil');
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/verificacao'));
+    expect(router.currentRoute.value.query).toEqual({ voltar: '/perfil' });
+
+    await wrapper.get('[data-test="mfa-verify"] input').setValue('123456');
+    await wrapper.get('[data-test="mfa-verify"]').trigger('submit');
+    await flushPromises();
+
+    expect(calls.find((call) => call.path === '/auth/mfa/verify')?.body).toEqual({ code: '123456' });
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/perfil'));
+    wrapper.unmount();
+  });
+
+  it('o não fui eu encerra o acesso sem pedir login', async () => {
+    handler = (method, path) => {
+      if (path === '/auth/me') throw new ApiError(401, 'Não autenticado.');
+      if (path.startsWith('/auth/not-me/') && method === 'GET') return { data: { device: 'Chrome no Windows', ip: '1.2.3.4', created_at: '2026-11-26T10:00:00Z', active: true } };
+
+      return { data: { revoked: true } };
+    };
+    const { wrapper, router } = await boot('/nao-fui-eu/tok123');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Chrome no Windows'));
+
+    await wrapper.get('[data-test="not-me-confirm"]').trigger('click');
+    await flushPromises();
+
+    expect(calls.some((call) => call.method === 'POST' && call.path === '/auth/not-me/tok123')).toBe(true);
+    expect(wrapper.find('[data-test="not-me-done"]').exists()).toBe(true);
+    expect(router.currentRoute.value.path).toBe('/nao-fui-eu/tok123');
+    wrapper.unmount();
   });
 });
