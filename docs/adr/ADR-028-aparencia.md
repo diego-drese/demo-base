@@ -40,6 +40,8 @@
   - a logo tem no máximo 800 px e o ícone 256 px;
   - ficam fora do público e são servidos pela API.
   - A logo substitui o "símbolo + nome" na moldura e na tela de entrar; o ícone vira o favicon.
+- **Botão do tema no rodapé do menu** (pedido do Diego, como no rodaro): ao lado do "Sair", mostra o tema atual e
+  alterna Automático → Claro → Escuro a cada clique, nos dois apps.
 - **Tema de cada pessoa:** `users.theme` e `portal_users.theme` (auto, light, dark), em `PUT /me/preferences`.
   - O app guarda também no navegador. Um script no `index.html` aplica antes de desenhar, sem piscar.
   - A escolha não entra na auditoria.

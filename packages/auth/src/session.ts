@@ -33,15 +33,20 @@ export const useSessionStore = defineStore('session', {
   state: () => ({
     user: null as SessionUser | null,
     permissions: [] as string[],
+    role: null as { key: string; name: string } | null,
     productName: 'Demo Base',
     /** A logo da instalação (Administração → Aparência), ou null: vale o símbolo + nome. */
     logo: null as string | null,
+    /** O tema da pessoa (o botão do rodapé e "Meu perfil" mudam por setTheme). */
+    theme: currentTheme() as ThemeChoice,
     mfa: { required: false, enabled: false, passed: true },
     loaded: false,
   }),
 
   getters: {
     loggedIn: (state) => state.user !== null,
+    /** O nome do perfil (rodapé do menu); null para quem não tem perfil (cliente do portal). */
+    roleName: (state) => state.role?.name ?? null,
     /** Precisa passar pelo código (ou configurar o MFA) antes de usar o sistema. */
     needsMfa: (state) => state.user !== null && (state.mfa.required || state.mfa.enabled) && !state.mfa.passed,
   },
@@ -65,17 +70,20 @@ export const useSessionStore = defineStore('session', {
     apply(me: Me): void {
       this.user = me.user;
       this.permissions = me.permissions;
+      this.role = me.role;
       this.mfa = me.mfa;
       this.productName = me.product.name;
       // O tema da pessoa vale em qualquer aparelho em que ela entrar.
       const theme = me.preferences?.theme;
       if (isThemeChoice(theme) && theme !== currentTheme()) applyTheme(theme);
+      this.theme = currentTheme();
       this.loaded = true;
     },
 
     clear(): void {
       this.user = null;
       this.permissions = [];
+      this.role = null;
       this.mfa = { required: false, enabled: false, passed: true };
       this.loaded = true;
     },
@@ -102,6 +110,7 @@ export const useSessionStore = defineStore('session', {
     /** Muda o tema da pessoa: aplica na hora e guarda nela (segue para outro aparelho). */
     async setTheme(theme: ThemeChoice): Promise<void> {
       applyTheme(theme);
+      this.theme = theme;
       await api('PUT', '/me/preferences', { theme });
     },
 

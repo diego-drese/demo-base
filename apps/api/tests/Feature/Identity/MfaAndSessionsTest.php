@@ -105,6 +105,26 @@ final class MfaAndSessionsTest extends TestCase
         $this->getJson('/api/v1/resources/usuarios')->assertForbidden()->assertJsonPath('code', 'mfa_required');
     }
 
+    public function test_the_administrator_can_require_mfa_from_one_person_and_the_superadmin_always_has_it(): void
+    {
+        $admin = User::factory()->administrator()->create();
+        $role = Role::query()->create(['key' => 'equipe', 'name' => 'Equipe', 'permissions' => []]);
+
+        $this->actingAs($admin)->postJson('/api/v1/resources/usuarios/actions/novo', ['name' => 'Bia', 'email' => 'bia@empresa.com', 'role_id' => $role->id, 'requires_mfa' => true])->assertOk();
+        $bia = User::query()->where('email', 'bia@empresa.com')->firstOrFail();
+        $this->assertTrue($bia->requiresMfa());
+        $this->actingAs($bia)->getJson('/api/v1/auth/me')->assertJsonPath('data.mfa.required', true);
+
+        $this->actingAs($admin)->postJson('/api/v1/resources/usuarios/actions/editar', ['ids' => [$bia->id], 'name' => 'Bia', 'email' => 'bia@empresa.com', 'role_id' => $role->id, 'home_path' => '/', 'active' => true, 'requires_mfa' => false])->assertOk();
+        $this->assertFalse($bia->fresh()->requiresMfa());
+
+        // Super administrador: no formulário, só o aviso de que é obrigatória (não dá para desmarcar).
+        $super = $this->superadmin();
+        $fields = collect(collect($this->actingAs($admin)->getJson('/api/v1/resources/usuarios/'.$super->id)->json('data.actions'))->firstWhere('key', 'editar')['fields'])->pluck('key');
+        $this->assertNotContains('requires_mfa', $fields->all());
+        $this->assertTrue($super->requiresMfa());
+    }
+
     public function test_a_role_that_requires_mfa_and_who_is_obliged_cannot_turn_it_off(): void
     {
         $role = Role::query()->create(['key' => 'financeiro', 'name' => 'Financeiro', 'requires_mfa' => true, 'permissions' => []]);

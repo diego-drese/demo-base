@@ -56,7 +56,8 @@ docs/         Esta documentação.
   `/api/v1/portal/me/avatar/{tamanho}`.
 - Quem é desativado sai na próxima requisição. O app trata o `session_ended` e volta para Entrar.
 - **Verificação em duas etapas** (TOTP, ADR-021):
-  - obrigatória para super administrador e para perfil com "exige MFA"; opcional para os outros, em "Meu perfil";
+  - obrigatória para super administrador, para perfil com "exige MFA" e para a pessoa marcada com "Exige verificação em
+    duas etapas" na tela Usuários; opcional para os outros, em "Meu perfil";
   - sem passar pelo código, a API responde `mfa_required` ou `mfa_setup_required` e o app leva para `/verificacao`.
 - **Sessões por aparelho:**
   - duram `SESSION_DAYS` (30);
@@ -266,7 +267,8 @@ Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
   - Vale na hora para os dois apps e os e-mails (`GET /api/v1/brand` e `/api/v1/brand/tokens.css`, públicos; o
     `loadBrand()` aplica).
   - O `packages/brand/tokens.css` é o padrão até a API responder.
-- **Claro / escuro / automático** por pessoa, em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
+- **Claro / escuro / automático** por pessoa: no botão do rodapé do menu, ao lado do "Sair" (alterna a cada clique,
+  como no rodaro), ou em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
   o `index.html` aplica antes de desenhar.
 
 ## Ambiente de desenvolvimento

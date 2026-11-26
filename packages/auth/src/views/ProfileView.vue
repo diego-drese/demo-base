@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { api, upload } from '@demo-base/api-client';
 import {
   UiAlert,
@@ -19,7 +19,7 @@ import {
 } from '@demo-base/ui';
 import MfaSetup from '../MfaSetup.vue';
 import { useSessionStore, type Me } from '../session';
-import { currentTheme, THEME_OPTIONS, type ThemeChoice } from '../theme';
+import { THEME_OPTIONS, type ThemeChoice } from '../theme';
 
 /**
  * Meu perfil (oka6: authProfile): nome e foto, senha, aparência (claro/escuro), verificação em duas etapas e os
@@ -111,9 +111,8 @@ async function closeOthers(): Promise<void> {
 }
 
 // ---- aparência: claro, escuro ou automático (segue a pessoa em outro aparelho, ADR-028)
-const theme = ref<ThemeChoice>(currentTheme());
+const theme = computed(() => session.theme);
 async function chooseTheme(choice: ThemeChoice): Promise<void> {
-  theme.value = choice;
   await session.setTheme(choice).catch(() => toasts.error('Não foi possível guardar a escolha. Ela vale neste aparelho.'));
 }
 

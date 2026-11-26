@@ -31,6 +31,9 @@ async function logout(): Promise<void> {
     :can="(permission: string) => session.can(permission)"
     :user-name="session.user?.name"
     :user-photo="session.user?.avatar"
+    :user-subtitle="session.user?.is_superadmin ? 'Super administrador' : session.roleName"
+    :theme="session.theme"
+    @theme="(choice) => void session.setTheme(choice).catch(() => undefined)"
     @logout="logout"
   >
     <RouterView />
