@@ -19,19 +19,13 @@ const sentMinutes = ref<number | null>(null);
 const login = useForm({ email: '', password: '' });
 const link = useForm({ email: '' });
 
-function target(): string {
-  const back = typeof route.query.voltar === 'string' ? route.query.voltar : '';
-
-  return back.startsWith('/') && !back.startsWith('//') ? back : '/';
-}
-
 async function enter(): Promise<void> {
   const ok = await login.submit(async (data) => {
     await session.login(data.email, data.password);
 
     return true;
   });
-  if (ok) await router.replace(target());
+  if (ok) await router.replace(session.landing(route.query.voltar));
 }
 
 async function sendLink(): Promise<void> {

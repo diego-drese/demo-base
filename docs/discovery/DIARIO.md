@@ -206,3 +206,30 @@ equipe, `packages/api-client`) não depende dela e pode começar.
   - Sem erro no console.
 
 **Próximo passo:** bloco 5 (Usuários, como tela Resource).
+
+## 2026-11-26 — Bloco 5 (Usuários)
+
+- O PR #4 entrou na `homolog` por squash merge (sem as senhas de teste no histórico). O bloco 5 está na branch `bloco-5`.
+- **Usuários** como tela Resource (ADR-018):
+  - pílulas, filtros, busca, ordem;
+  - Novo (manda o link de primeiro acesso), Editar, Reenviar acesso, Desativar/Reativar (na ficha e em lote);
+  - foto recortada no servidor (64/256 webp);
+  - página inicial por pessoa.
+  - As regras estão nas Actions de `Domain/Identity`: e-mail único, ninguém se desativa nem tira de si o Administrador,
+    sempre um Administrador ativo.
+- **Trazido do bloco 6:** a tabela `roles`, o Administrador (pode tudo, via `Gate::before`) e o `users.role_id`.
+  `make admin-create` dá o perfil; `/auth/me` devolve o perfil e as permissões (`*` para o Administrador).
+- **Front:** a sessão sabe a foto, o perfil e a página inicial (o login leva para ela); o menu tem "Administração → Usuários"
+  só para quem pode.
+- Conferido:
+  - 44 testes da API; 71 do app web;
+  - no Chrome:
+    - lista com pílulas e filtros;
+    - Novo com perfil, página inicial e foto → ficha com a foto quadrada e "Aguardando 1º acesso" → e-mail no Mailpit;
+    - tentar se desativar mostra a recusa do domínio;
+    - sem erro no console.
+
+**Próximo passo:** bloco 6 (Perfis e permissões: a tela, o catálogo vindo das rotas e das telas, checkboxes agrupados).
+- Diego, no fim do bloco 5: super administrador (flag que passa em tudo, criado por comando, MFA obrigatório desde o
+  primeiro acesso, só ele vê o painel do sistema e cria outro super admin). Virou o ADR-019, distribuído nos blocos 6, 7,
+  8 e 10. Em aberto: o painel fica dentro do `apps/web` ou num app separado (OD-17).

@@ -23,6 +23,11 @@ funcionar como está escrita, corrija a receita no mesmo PR.
 2. Abra o link, escolha a senha e pronto.
 Esqueceu a senha? Na tela de entrar: "Esqueci a senha ou quero entrar sem senha". O link chega no Mailpit.
 
+## Dar acesso a alguém da equipe
+1. Administração → Usuários → **Novo**: nome, e-mail, perfil e página inicial (a foto é opcional).
+2. A pessoa recebe o link de primeiro acesso (vale 24 horas) e escolhe a senha. Perdeu o e-mail? **Reenviar acesso**.
+3. Tirar o acesso: **Desativar** (na ficha ou marcando vários). Nada é apagado; dá para reativar.
+
 ## Proteger uma tela do app
 - Toda rota do app exige login, exceto as marcadas com `meta: { public: true }` em `apps/web/src/router.ts`.
 - Exigir uma permissão: `meta: { permission: 'contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:

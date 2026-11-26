@@ -57,10 +57,19 @@ final class SessionController
 
     private function me(User $user): JsonResponse
     {
+        $user->loadMissing('role');
+
         return response()->json(['data' => [
-            'user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email],
-            // O catálogo de permissões e os perfis chegam no bloco 6; até lá, ninguém tem nenhuma.
-            'permissions' => [],
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => AvatarController::url($user, 64),
+                'home_path' => $user->home_path,
+            ],
+            'role' => $user->role === null ? null : ['key' => $user->role->key, 'name' => $user->role->name],
+            // O Administrador pode tudo ("*"); os outros, o que o perfil concede. O front só esconde; a API barra.
+            'permissions' => $user->isAdministrator() ? ['*'] : array_values($user->role->permissions ?? []),
             'product' => ['name' => config('app.name')],
         ]]);
     }

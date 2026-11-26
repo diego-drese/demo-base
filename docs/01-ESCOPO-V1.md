@@ -33,16 +33,19 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Link de acesso por e-mail (também é o primeiro acesso).
 - Regra de senha configurável.
 
-## 5. Usuários (Resource) — oka6: Users
+## 5. Usuários (Resource) — oka6: Users — FEITO (2026-11-26, ADR-018)
 - Nome, e-mail, foto, perfil, página inicial, ativo.
-- Enviar e reenviar acesso, encerrar sessões.
+- Enviar e reenviar acesso, desativar/reativar. (Encerrar sessões → bloco 7.)
+- Trouxe do bloco 6 o mínimo de perfis: a tabela, o Administrador e o vínculo da pessoa.
 
 ## 6. Perfis e permissões (Resource) — oka6: Profiles + Resources
+- **Super administrador (ADR-019):** flag `is_superadmin`, `make superadmin NAME= EMAIL=`, campo na tela de Usuários só para super admin.
 - Permissões agrupadas, sincronizadas das rotas (`permissions:sync`).
 - "Exige MFA" por perfil. O Administrador é perfil de sistema.
 - Menu por permissão, páginas 403 e 404.
 
 ## 7. Meu perfil (Vue) — oka6: authProfile
+- MFA **obrigatório** para super administrador, configurado já no primeiro acesso (ADR-019).
 - Nome, foto, senha.
 - MFA opcional/obrigatório, com códigos de recuperação.
 - Meus dispositivos, aviso de dispositivo novo, "não fui eu".
@@ -55,7 +58,8 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Tabelas, carga do arquivo, `ibge:sync`.
 - Fontes `states` e `cities` (dependente), CEP.
 
-## 10. Operação
+## 10. Operação — painel do super administrador (ADR-019)
+- Saúde do sistema, Horizon, Pulse, backups e informações da instalação. Só super administrador (OD-17: onde fica).
 - Horizon e Pulse por permissão.
 - Backup diário + tela Backups.
 

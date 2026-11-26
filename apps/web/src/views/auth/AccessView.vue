@@ -39,7 +39,7 @@ async function enter(): Promise<void> {
   const me = await form.submit((data) => api<{ data: Me }>('POST', `/auth/access/${token}`, changePassword.value ? data : {}));
   if (me) {
     session.apply(me.data);
-    await router.replace('/');
+    await router.replace(session.landing());
   } else if (form.error('token')) {
     invalid.value = form.error('token') ?? null;
   }

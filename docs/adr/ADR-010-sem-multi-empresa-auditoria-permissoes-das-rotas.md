@@ -1,6 +1,6 @@
 # ADR-010 — Sem multi-empresa, com auditoria, permissões vindas das rotas
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 04. Revoga o ADR-002 e revê os ADR-003, 007, 008 e 009.
+**Status:** ACEITA; Horizon, Pulse e auditoria passaram a ser do super administrador (ADR-019) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 04. Revoga o ADR-002 e revê os ADR-003, 007, 008 e 009.
 Resolve a OD-11 e a OD-12.
 
 ## Sem multi-empresa

@@ -8,6 +8,8 @@ Resolvidas:
 - OD-03, OD-08 a OD-10 → ADR-009;
 - OD-11, OD-12 → ADR-010;
 - OD-13 → ADR-011;
-- OD-14 a OD-16 → ADR-012.
+- OD-14 a OD-16 → ADR-012;
+- OD-17 → ADR-019 (painel do super admin = área "Sistema" no `apps/web`).
 
-Dúvida nova que aparecer na construção entra aqui como OD-17 em diante.
+| OD | Assunto | Pergunta | Bloqueia |
+|---|---|---|---|

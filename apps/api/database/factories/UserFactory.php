@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,12 @@ class UserFactory extends Factory
     public function withoutPassword(): static
     {
         return $this->state(fn () => ['password' => null]);
+    }
+
+    /** Com o perfil Administrador (pode tudo). */
+    public function administrator(): static
+    {
+        return $this->state(fn () => ['role_id' => Role::administrator()->id]);
     }
 
     public function inactive(): static
