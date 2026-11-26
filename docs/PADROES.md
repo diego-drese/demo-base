@@ -15,6 +15,24 @@ funcionar como está escrita, corrija a receita no mesmo PR.
 2. `make up`: sobe o NPM local, a API, o Horizon, o agendador, os fronts, MySQL, Redis e Mailpit, e cadastra os endereços.
 3. Abrir http://demo-base.localhost (equipe), http://portal.demo-base.localhost e http://mail.demo-base.localhost.
 
+## Entrar pela primeira vez no ambiente
+1. `make admin-create EMAIL=voce@empresa.com`. O link de primeiro acesso aparece no terminal e chega em
+   http://mail.demo-base.localhost (vale 24 horas).
+2. Abra o link, escolha a senha e pronto.
+Esqueceu a senha? Na tela de entrar: "Esqueci a senha ou quero entrar sem senha". O link chega no Mailpit.
+
+## Proteger uma tela do app
+- Toda rota do app exige login, exceto as marcadas com `meta: { public: true }` em `apps/web/src/router.ts`.
+- Exigir uma permissão: `meta: { permission: 'contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:
+  a tela só esconde.
+- Mostrar ou esconder um botão: `useSessionStore().can('contacts.manage')`.
+
+## Mandar um e-mail
+1. Uma classe em `app/Domain/<Modulo>/Mail/` que estende `Mailable` e **implementa `ShouldQueue`**.
+2. O texto em `resources/views/mail/<nome>.blade.php`, com `@extends('mail.layout')` (logo, cartão, rodapé).
+3. Enviar sempre com `Mail::to($email)->queue(new ...)`. Nunca `send()`: o `MailIsQueuedTest` falha.
+4. No teste: `Mail::fake()` e `Mail::assertQueued(...)`.
+
 ## Criar um endereço novo no dev (ex.: um terceiro front)
 1. Serviço no `compose.yaml`, na rede `public` com um nome único (`aliases: [demo-base-<nome>]`).
 2. Uma linha em `infra/proxy-hosts.json` (endereço → nome:porta).

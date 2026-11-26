@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Panel;
 
+use App\Domain\Identity\Models\User;
 use App\Http\Panel\Action;
 use App\Http\Panel\Field;
 use App\Http\Panel\Filter;
 use App\Http\Panel\Outcome;
 use App\Http\Panel\Resource;
-use App\Models\User;
 use DomainException;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

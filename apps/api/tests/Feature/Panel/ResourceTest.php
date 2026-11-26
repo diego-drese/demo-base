@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Panel;
 
-use App\Models\User;
+use App\Domain\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\Fixtures\Panel\PeopleOptions;

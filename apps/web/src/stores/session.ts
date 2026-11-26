@@ -1,0 +1,69 @@
+import { defineStore } from 'pinia';
+import { api, ApiError } from '@demo-base/api-client';
+
+export interface SessionUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface Me {
+  user: SessionUser;
+  permissions: string[];
+  product: { name: string };
+}
+
+/**
+ * Quem está logado (GET /auth/me). A tela pergunta `session.can('users.manage')` para mostrar ou esconder; quem barra de
+ * verdade é a API.
+ */
+export const useSessionStore = defineStore('session', {
+  state: () => ({
+    user: null as SessionUser | null,
+    permissions: [] as string[],
+    productName: 'Demo Base',
+    loaded: false,
+  }),
+
+  getters: {
+    loggedIn: (state) => state.user !== null,
+  },
+
+  actions: {
+    can(permission: string | undefined): boolean {
+      return permission === undefined || this.permissions.includes(permission);
+    },
+
+    apply(me: Me): void {
+      this.user = me.user;
+      this.permissions = me.permissions;
+      this.productName = me.product.name;
+      this.loaded = true;
+    },
+
+    clear(): void {
+      this.user = null;
+      this.permissions = [];
+      this.loaded = true;
+    },
+
+    /** Carrega a sessão uma vez (no primeiro acesso a uma rota). 401 = ninguém logado. */
+    async load(): Promise<void> {
+      try {
+        this.apply((await api<{ data: Me }>('GET', '/auth/me')).data);
+      } catch (failure) {
+        if (failure instanceof ApiError && failure.status === 401) this.clear();
+        else throw failure;
+      }
+    },
+
+    async login(email: string, password: string): Promise<void> {
+      this.apply((await api<{ data: Me }>('POST', '/auth/login', { email, password })).data);
+    },
+
+    async logout(): Promise<void> {
+      await api('POST', '/auth/logout').catch(() => undefined);
+      this.clear();
+    },
+  },
+});

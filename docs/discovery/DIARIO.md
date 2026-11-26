@@ -175,3 +175,34 @@ equipe, `packages/api-client`) não depende dela e pode começar.
   verdade é Usuários, no bloco 5.
 
 **Próximo passo:** bloco 4 (entrar e sair), que leva o `User` para `Domain/Identity`.
+
+## 2026-11-26 — Bloco 4 (entrar e sair)
+
+- O PR #3 entrou na `homolog` por squash merge. O bloco 4 está na branch `bloco-4`.
+- **API** (ADR-017, no modelo do seadv2):
+  - módulo `Identity`, para onde o `User` foi (`App\Models` deixou de existir);
+  - login com senha;
+  - link de uso único para primeiro acesso, esqueci a senha e entrar sem senha (só o hash no banco, 15 min, consumo atômico);
+  - regra de senha configurável;
+  - respostas que não revelam quem existe; limites de tentativa;
+  - desativado sai na próxima requisição;
+  - `make admin-create` com link de 24 h;
+  - e-mail pela fila, com `MailIsQueuedTest`;
+  - traduções `lang/pt_BR` do seadv2.
+- **Front:**
+  - store `session`;
+  - telas Entrar (senha ou pedir link) e Acesso (`/acesso/:token`);
+  - `AppLayout` com o `UiAppShell` e o `nav.ts`;
+  - guarda de rotas (`meta.public`, `meta.permission`, `?voltar=`);
+  - sessão encerrada volta para Entrar.
+  - O Catálogo agora fica dentro da moldura.
+- Conferido:
+  - 36 testes da API; 6 testes do login no front (117 no total);
+  - no Chrome, pelo NPM local:
+    - `make admin-create`, o e-mail passando pela fila do Horizon e chegando no Mailpit;
+    - o link aberto, senha curta recusada em português, senha válida e entrada;
+    - F5 mantendo a sessão, Sair, o mesmo link recusado na segunda vez;
+    - entrar com senha voltando para a página pedida.
+  - Sem erro no console.
+
+**Próximo passo:** bloco 5 (Usuários, como tela Resource).

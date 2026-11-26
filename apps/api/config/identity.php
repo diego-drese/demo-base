@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Módulo Identity (ADR-008, ADR-016).
+ */
+return [
+    'password' => [
+        'min_length' => (int) env('PASSWORD_MIN_LENGTH', 8),
+        // Recusa senha que já vazou (haveibeenpwned). Ligado em produção; desligado nos testes (consulta a internet).
+        'uncompromised' => (bool) env('PASSWORD_UNCOMPROMISED', env('APP_ENV') === 'production'),
+    ],
+
+    // Validade do link de acesso (primeiro acesso, esqueci a senha, entrar sem senha), em minutos.
+    'access_link_minutes' => (int) env('ACCESS_LINK_MINUTES', 15),
+
+    // Validade do link criado pelo `make admin-create` (a pessoa pode demorar a abrir o e-mail).
+    'first_admin_link_minutes' => 60 * 24,
+
+    // Tentativas de login por minuto, por e-mail + IP.
+    'login_attempts_per_minute' => 5,
+];

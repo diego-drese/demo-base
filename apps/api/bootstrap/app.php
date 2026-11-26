@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Os fronts falam com a API na mesma origem (o Caddy/Vite de cada um encaminha /api): sessão por cookie + XSRF (ADR-004/008).
         $middleware->statefulApi();
+        // Quem foi desativado sai na próxima requisição (401 session_ended).
+        $middleware->api(append: [EnsureUserIsActive::class]);
         // O IP real vem do X-Forwarded-For dos proxies da rede privada (Caddy, Vite no dev). TRUSTED_PROXIES sobrescreve.
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'))));
     })

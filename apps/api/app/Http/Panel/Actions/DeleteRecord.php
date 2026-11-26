@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Panel\Actions;
 
+use App\Domain\Identity\Models\User;
 use App\Http\Panel\Action;
 use App\Http\Panel\Outcome;
 use App\Http\Panel\Resource;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 

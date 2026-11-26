@@ -28,7 +28,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - **API por domínios** (ADR-016): `app/Domain/<Modulo>`, `make module`, `ModuleBoundaryTest`, primeiro módulo `System`.
 - O `Wizard` ficou de fora (o rodaro tem pronto).
 
-## 4. Entrar e sair — oka6: Auth
+## 4. Entrar e sair — oka6: Auth — FEITO (2026-11-26, ADR-017)
 - Login, logout, esqueci/redefinir senha.
 - Link de acesso por e-mail (também é o primeiro acesso).
 - Regra de senha configurável.

@@ -1,0 +1,141 @@
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
+
+const calls: { method: string; path: string; body?: unknown }[] = [];
+let handler: (method: string, path: string, body?: unknown) => unknown;
+
+vi.mock('@demo-base/api-client', async (original) => {
+  const real = await original<typeof import('@demo-base/api-client')>();
+
+  return {
+    ...real,
+    api: vi.fn(async (method: string, path: string, body?: unknown) => {
+      calls.push({ method, path, body });
+
+      return handler(method, path, body);
+    }),
+  };
+});
+
+const { ApiError } = await import('@demo-base/api-client');
+const { routes, installGuards } = await import('./router');
+const { default: App } = await import('./App.vue');
+
+const me = { user: { id: 1, name: 'Ana', email: 'ana@empresa.com' }, permissions: [], product: { name: 'Demo Base' } };
+
+async function boot(path: string) {
+  const pinia = createPinia();
+  setActivePinia(pinia);
+  const router = createRouter({ history: createMemoryHistory(), routes });
+  installGuards(router);
+  await router.push(path);
+  const wrapper = mount(App, { global: { plugins: [pinia, router] }, attachTo: document.body });
+  await flushPromises();
+
+  return { wrapper, router };
+}
+
+describe('login e sessão', () => {
+  beforeEach(() => {
+    calls.length = 0;
+    document.body.innerHTML = '';
+    handler = (method, path) => {
+      if (path === '/auth/me') throw new ApiError(401, 'Não autenticado.');
+      if (path === '/auth/login') return { data: me };
+      if (path === '/auth/access-link') return { data: { sent: true, minutes: 15 } };
+      if (path.startsWith('/auth/access/')) {
+        if (method === 'GET') return { data: { name: 'Novo', email: 'novo@empresa.com', first_access: true, password_hint: 'Pelo menos 8 caracteres.' } };
+
+        return { data: { ...me, user: { id: 2, name: 'Novo', email: 'novo@empresa.com' } } };
+      }
+
+      return {};
+    };
+  });
+
+  it('quem não entrou vai para /entrar e volta para onde queria depois do login', async () => {
+    const { wrapper, router } = await boot('/dev/componentes');
+    expect(router.currentRoute.value.fullPath).toBe('/entrar?voltar=/dev/componentes');
+
+    await wrapper.get('input[type="email"]').setValue('ana@empresa.com');
+    await wrapper.get('input[type="password"]').setValue('senha-forte-1');
+    await wrapper.get('[data-test="login-form"]').trigger('submit');
+    await flushPromises();
+
+    expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({ email: 'ana@empresa.com', password: 'senha-forte-1' });
+    // A página do Catálogo é carregada sob demanda (e é pesada): espera a navegação terminar.
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/dev/componentes'), { timeout: 5000 });
+    wrapper.unmount();
+  });
+
+  it('senha errada mostra o erro no campo e fica na tela', async () => {
+    handler = (_method, path) => {
+      if (path === '/auth/me') throw new ApiError(401, 'Não autenticado.');
+      throw new ApiError(422, 'E-mail ou senha incorretos.', { email: ['E-mail ou senha incorretos.'] });
+    };
+    const { wrapper, router } = await boot('/entrar');
+
+    await wrapper.get('[data-test="login-form"]').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('E-mail ou senha incorretos.');
+    expect(router.currentRoute.value.path).toBe('/entrar');
+    wrapper.unmount();
+  });
+
+  it('esqueci a senha manda o link e avisa sem dizer se o e-mail existe', async () => {
+    const { wrapper } = await boot('/entrar');
+
+    await wrapper.get('[data-test="use-link"]').trigger('click');
+    await wrapper.get('[data-test="link-form"] input').setValue('ana@empresa.com');
+    await wrapper.get('[data-test="link-form"]').trigger('submit');
+    await flushPromises();
+
+    expect(calls.find((call) => call.path === '/auth/access-link')?.body).toEqual({ email: 'ana@empresa.com' });
+    expect(wrapper.get('[data-test="link-sent"]').text()).toContain('Se o e-mail estiver cadastrado');
+    wrapper.unmount();
+  });
+
+  it('o link de primeiro acesso pede a senha e já entra', async () => {
+    const { wrapper, router } = await boot('/acesso/abc123');
+
+    expect(wrapper.text()).toContain('Bem-vindo, Novo');
+    const [password, confirmation] = wrapper.findAll('input[type="password"]');
+    await password!.setValue('senha-boa-123');
+    await confirmation!.setValue('senha-boa-123');
+    await wrapper.get('[data-test="access-form"]').trigger('submit');
+    await flushPromises();
+
+    expect(calls.find((call) => call.method === 'POST')).toEqual({ method: 'POST', path: '/auth/access/abc123', body: { password: 'senha-boa-123', password_confirmation: 'senha-boa-123' } });
+    expect(router.currentRoute.value.path).toBe('/');
+    expect(wrapper.get('[data-test="home-email"]').text()).toContain('novo@empresa.com');
+    wrapper.unmount();
+  });
+
+  it('logado: /entrar leva ao Início, o menu mostra a pessoa e o Sair encerra', async () => {
+    handler = (_method, path) => (path === '/auth/me' ? { data: me } : {});
+    const { wrapper, router } = await boot('/entrar');
+
+    expect(router.currentRoute.value.path).toBe('/');
+    expect(wrapper.get('[data-test="profile-link"]').text()).toContain('Ana');
+
+    await wrapper.get('[data-test="logout"]').trigger('click');
+    await flushPromises();
+    expect(calls.some((call) => call.path === '/auth/logout')).toBe(true);
+    expect(router.currentRoute.value.path).toBe('/entrar');
+    wrapper.unmount();
+  });
+
+  it('sessão encerrada no meio do uso volta para Entrar', async () => {
+    handler = (_method, path) => (path === '/auth/me' ? { data: me } : {});
+    const { wrapper, router } = await boot('/');
+
+    window.dispatchEvent(new CustomEvent('demo:session-ended'));
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/entrar');
+    wrapper.unmount();
+  });
+});

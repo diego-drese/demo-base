@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import {
-  type NavGroup,
   type Select2Page,
   type SelectOption,
   type TableColumn,
   type TableRow,
   UiAlert,
-  UiAppShell,
   UiBadge,
   UiButton,
   UiCard,
@@ -45,11 +43,6 @@ import {
  * Os dados são de mentira; estados e cidades de verdade chegam no bloco 9 (IBGE).
  */
 const toasts = useToasts();
-
-const nav: NavGroup[] = [
-  { label: 'Desenvolvimento', items: [{ label: 'Catálogo de componentes', to: '/dev/componentes' }, { label: 'Início', to: '/' }] },
-  { label: 'Exemplo de permissão', items: [{ label: 'Escondido (sem permissão)', to: '/dev/escondido', permission: 'exemplo.sem-permissao' }] },
-];
 
 // ---------- Formulário
 const form = reactive({
@@ -164,8 +157,8 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
 </script>
 
 <template>
-  <UiAppShell product-name="Demo Base" :nav="nav" :can="() => false" user-name="Pessoa de exemplo" @logout="toasts.info('O Sair chega com o login (bloco 4).')">
-    <UiPageHeader title="Catálogo de componentes" description="Tudo o que o @demo-base/ui oferece, funcionando. Copie o trecho de cada um.">
+  <div>
+    <UiPageHeader title="Catálogo de componentes" description="Tudo o que o @demo-base/ui oferece, funcionando. Copie o trecho de cada um. A moldura em volta (menu, pessoa, Sair) é o UiAppShell.">
       <UiBadge tone="info">só em desenvolvimento</UiBadge>
     </UiPageHeader>
 
@@ -317,5 +310,5 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
         <div class="mt-4 w-24"><UiSpinner /></div>
       </UiCard>
     </div>
-  </UiAppShell>
+  </div>
 </template>
