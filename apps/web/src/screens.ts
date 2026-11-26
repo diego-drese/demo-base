@@ -52,7 +52,7 @@ export const SCREENS: Screen[] = [
     permission: 'portal_users.view',
   },
   {
-    path: '/sistema/auditoria',
+    path: '/plataforma/auditoria',
     resource: 'auditoria',
     title: 'Auditoria',
     description: 'Quem fez o quê, quando e de onde. Só o super administrador vê.',

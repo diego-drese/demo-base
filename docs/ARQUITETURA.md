@@ -117,8 +117,13 @@ docs/         Esta documentação.
   - MFA obrigatório (bloco 7).
   - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
 
-## Painel do sistema (módulo System, ADR-024)
-- Menu **Sistema**, só para super administrador:
+## Área da plataforma (módulo System, ADR-024/027)
+- **Uma área com menu próprio**, como no seadv2:
+  - no menu do sistema, só o atalho **Plataforma** no rodapé, e só para super administrador;
+  - em `/plataforma/...` o menu troca inteiro e ganha no topo o botão **Voltar para o sistema**;
+  - o texto e o destino do botão ficam em `PLATFORM.back`, no `apps/web/src/nav.ts`. Cada projeto ajusta (Prospek:
+    "Voltar para a empresa"; seadv2: "Voltar ao escritório").
+- **As telas da plataforma:**
   - **Saúde**: banco, Redis, fila, tarefas com erro, agendador, disco e backup, com OK / Atenção / Problema; as
     informações da instalação; os atalhos para o Horizon e o Pulse.
   - **Backups**: lista, baixar e fazer agora.
@@ -135,7 +140,7 @@ docs/         Esta documentação.
 - Fontes do select2: `states` e `cities` (dependente de `states`, busca sem acento).
 
 ## Auditoria (ADR-022)
-- Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Sistema → Auditoria** e o
+- Quem fez o quê, quando, de onde, antes → depois. Só o super administrador vê: **Plataforma → Auditoria** e o
   **Histórico** na ficha de cada registro auditado.
 - Entram: acessos (entrar, tentativa recusada, sair, senha, MFA, sessões), mudanças nos models com `use Audited`
   (hoje usuário e perfil) e exportações. Senha, segredos e tokens nunca.

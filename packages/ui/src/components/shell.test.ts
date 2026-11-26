@@ -48,6 +48,24 @@ describe('UiAppShell', () => {
     await wrapper.get('[data-test="logout"]').trigger('click');
     expect(wrapper.emitted('logout')).toHaveLength(1);
   });
+
+  it('atalho no rodapé só para quem pode; na outra área, o botão de voltar no topo', async () => {
+    const router = routerAt('/');
+    await router.isReady();
+    const shortcuts = [{ label: 'Plataforma', to: '/plataforma', permission: 'system.panel' }];
+    const common = { productName: 'Demo', nav, userName: 'Ana', shortcuts };
+
+    const team = mount(UiAppShell, { props: { ...common, can: () => false }, global: { plugins: [router] } });
+    expect(team.find('[data-test="shortcut-/plataforma"]').exists()).toBe(false);
+    const superadmin = mount(UiAppShell, { props: { ...common, can: () => true }, global: { plugins: [router] } });
+    expect(superadmin.get('[data-test="shortcut-/plataforma"]').text()).toBe('Plataforma');
+    expect(superadmin.find('[data-test="nav-back"]').exists()).toBe(false);
+
+    const platform = mount(UiAppShell, { props: { ...common, shortcuts: [], back: { label: 'Voltar ao escritório', to: '/' }, note: 'Área da plataforma.' }, global: { plugins: [router] } });
+    expect(platform.get('[data-test="nav-back"]').text()).toBe('Voltar ao escritório');
+    expect(platform.get('[data-test="nav-back"]').attributes('href')).toBe('/');
+    expect(platform.get('[data-test="nav-note"]').text()).toBe('Área da plataforma.');
+  });
 });
 
 describe('UiChart', () => {

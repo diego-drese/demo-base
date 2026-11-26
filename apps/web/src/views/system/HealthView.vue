@@ -4,7 +4,7 @@ import { api, ApiError } from '@demo-base/api-client';
 import { UiAlert, UiBadge, UiButton, UiCard, UiPageHeader, UiSpinner, formatDateTime } from '@demo-base/ui';
 
 /**
- * Sistema → Saúde (ADR-019/024): o que está rodando e o que parou (banco, Redis, fila, agendador, disco, backup), as
+ * Plataforma → Saúde (ADR-019/024): o que está rodando e o que parou (banco, Redis, fila, agendador, disco, backup), as
  * informações da instalação e os atalhos para o Horizon e o Pulse. Só super administrador.
  */
 type Tone = 'success' | 'warning' | 'danger';
@@ -63,8 +63,8 @@ onMounted(load);
             <li v-for="link in status.links" :key="link.url">
               <a :href="link.url" target="_blank" rel="noopener" class="font-semibold text-action hover:underline">{{ link.label }} ↗</a>
             </li>
-            <li><RouterLink to="/sistema/backups" class="font-semibold text-action hover:underline">Backups →</RouterLink></li>
-            <li><RouterLink to="/sistema/auditoria" class="font-semibold text-action hover:underline">Auditoria →</RouterLink></li>
+            <li><RouterLink to="/plataforma/backups" class="font-semibold text-action hover:underline">Backups →</RouterLink></li>
+            <li><RouterLink to="/plataforma/auditoria" class="font-semibold text-action hover:underline">Auditoria →</RouterLink></li>
           </ul>
         </UiCard>
       </div>

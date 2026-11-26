@@ -408,3 +408,13 @@ que exige, e sessões por dispositivo).
     Catarina e Florianópolis; salvo e listado.
 
 **Próximo passo:** bloco 13 (consolidar a documentação, `make docs-bundle` final e testar `make new-project`).
+
+### 2026-11-26 — Ajuste: área da plataforma com menu próprio (ADR-027)
+- Pedido do Diego: a área do super admin como no seadv2, separada do menu do sistema.
+- **No menu do sistema:** só o atalho "Plataforma" no rodapé, para super admin.
+- **Em `/plataforma/...`:** o menu da plataforma (Operação: Saúde, Backups; Segurança: Auditoria) e o botão "Voltar para
+  o sistema". O texto e o destino do botão ficam no `nav.ts` de cada projeto.
+- Os endereços passaram de `/sistema/...` para `/plataforma/...`.
+- O `UiAppShell` ganhou `back`, `note` e `shortcuts`.
+- Corrigido um teste instável (`UiConfirmButton`: conferia antes da ação assíncrona terminar).
+- Conferido no Chrome: atalho → Saúde com o menu da plataforma → Auditoria → Voltar para o sistema.

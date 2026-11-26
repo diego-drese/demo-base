@@ -4,7 +4,7 @@ import { api, ApiError } from '@demo-base/api-client';
 import { UiAlert, UiButton, UiCard, UiEmpty, UiPageHeader, UiSpinner, formatDateTime, useToasts } from '@demo-base/ui';
 
 /**
- * Sistema → Backups (ADR-024; base: rodaro): os backups guardados, baixar e "Fazer backup agora". O diário roda sozinho;
+ * Plataforma → Backups (ADR-024; base: rodaro): os backups guardados, baixar e "Fazer backup agora". O diário roda sozinho;
  * os antigos saem pela política de retenção, nunca à mão. Restaurar: docs/PADROES.md. Só super administrador.
  */
 interface BackupRow {

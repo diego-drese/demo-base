@@ -1,4 +1,4 @@
-import { mount, RouterLinkStub } from '@vue/test-utils';
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import UiChips from './UiChips.vue';
@@ -81,6 +81,8 @@ describe('UiConfirmButton', () => {
     expect(wrapper.get('[data-test="confirm"]').text()).toContain('Tem certeza?');
 
     await wrapper.findAll('button').find((b) => b.text() === 'Sim, confirmar')!.trigger('click');
+    // A ação roda assíncrona (o botão mostra "carregando"): espera terminar antes de conferir.
+    await flushPromises();
     expect(action).toHaveBeenCalledOnce();
   });
 });

@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Sistema → Backups (só super administrador; base: rodaro): listar, fazer agora e baixar. Baixar fica na auditoria. */
+/** Plataforma → Backups (só super administrador; base: rodaro): listar, fazer agora e baixar. Baixar fica na auditoria. */
 final class BackupsController
 {
     public function __construct(private readonly Backups $backups) {}

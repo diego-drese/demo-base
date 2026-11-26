@@ -108,7 +108,7 @@ final class AuditTest extends TestCase
             ->assertJsonPath('data.history', ['type' => 'role', 'id' => (string) $role->id]);
         $this->actingAs($this->super)->getJson('/api/v1/audit/history/role/'.$role->id)->assertOk()
             ->assertJsonPath('data.0.action', 'Perfil: criação')
-            ->assertJsonPath('all', '/sistema/auditoria?situacao=todos&tipo=role&registro='.$role->id);
+            ->assertJsonPath('all', '/plataforma/auditoria?situacao=todos&tipo=role&registro='.$role->id);
 
         // Não é permissão de perfil: não aparece no catálogo.
         $this->assertNotContains('system.panel', Permission::query()->pluck('name')->all());

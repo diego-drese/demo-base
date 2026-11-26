@@ -290,9 +290,15 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 ## Trocar as cores do projeto
 Editar `packages/brand/tokens.css`. Mais nada.
 
+## Pôr uma tela na área da plataforma (super administrador)
+1. A tela (`.vue` ou Resource) num endereço que começa com `/plataforma/` e com a permissão `system.panel`.
+2. O item no `PLATFORM.nav` do `apps/web/src/nav.ts`. O menu da plataforma aparece sozinho em todo `/plataforma/...`.
+3. A API: rota com `can:system.panel`, ou Resource com `permission(): 'system.panel'`. Nem o Administrador passa.
+4. O botão de voltar: `PLATFORM.back` no mesmo arquivo (ex.: `{ label: 'Voltar ao escritório', to: '/inicio' }`).
+
 ## Fazer e restaurar um backup
-- Fazer agora: Sistema → Backups → **Fazer backup agora**, ou `make backup`. O diário roda sozinho de madrugada.
-- Baixar: Sistema → Backups → **Baixar**. O zip tem `db-dumps/` (o banco, em gzip) e `private/` + `public/` (fotos e
+- Fazer agora: Plataforma → Backups → **Fazer backup agora**, ou `make backup`. O diário roda sozinho de madrugada.
+- Baixar: Plataforma → Backups → **Baixar**. O zip tem `db-dumps/` (o banco, em gzip) e `private/` + `public/` (fotos e
   arquivos enviados).
 - **Restaurar no dev:** `make restore-db F=~/Downloads/2026-11-26-02-10-00.zip`. Pede para digitar "sim" e troca o
   banco de dev pelo do backup.
