@@ -40,6 +40,26 @@ docs/         Esta documentação.
 - Cada front tem o seu cookie (o seu domínio). Por isso a sessão da equipe e a do portal não se misturam.
 - O cookie XSRF vem de `/api/sanctum/csrf-cookie` (prefixo trocado em `config/sanctum.php` para ficar dentro de `/api`).
 
+## Entrar e sair (módulo Identity)
+- **E-mail + senha**, ou **um link de uso único por e-mail** (15 minutos, uma vez só). O mesmo link serve para o primeiro
+  acesso, o "esqueci a senha" e o "entrar sem senha".
+- Quem foi cadastrado nasce **sem senha** e a escolhe pelo link. O primeiro Administrador vem de `make admin-create EMAIL=...`.
+- Respostas iguais para senha errada, e-mail desconhecido e pessoa inativa (não revela quem existe). Login limitado a 5
+  tentativas por minuto.
+- Quem é desativado sai na próxima requisição. O app trata o `session_ended` e volta para Entrar.
+- **E-mail sempre pela fila** (o `MailIsQueuedTest` barra o envio direto). No dev, os e-mails aparecem em
+  http://mail.demo-base.localhost.
+- No app: a store `session` (`GET /auth/me`) diz quem está logado e o que pode (`session.can(...)`). Rota sem
+  `meta.public` exige login: quem não está logado vai para `/entrar?voltar=...` e volta para lá depois do login.
+
+| API | Para quê |
+|---|---|
+| `POST /api/v1/auth/login` | entrar com e-mail e senha |
+| `POST /api/v1/auth/logout` | sair |
+| `GET /api/v1/auth/me` | quem sou eu: pessoa, permissões, produto |
+| `POST /api/v1/auth/access-link` | pedir o link por e-mail |
+| `GET`/`POST /api/v1/auth/access/{token}` | ver de quem é o link / usar o link (com senha nova, se for o caso) |
+
 ## API: construída por domínios
 Toda regra de negócio mora num **módulo de domínio** (`app/Domain/<Modulo>`). HTTP, telas, comandos e jobs só recebem,
 validam o formato e **chamam o domínio**. É o padrão do rodaro e do seadv2.

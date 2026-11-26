@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Panel;
 
+use App\Domain\Identity\Models\User;
 use App\Http\Panel\Action;
 use App\Http\Panel\ActionInput;
 use App\Http\Panel\ListQuery;
 use App\Http\Panel\Resource;
 use App\Http\Panel\Screens;
-use App\Models\User;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;

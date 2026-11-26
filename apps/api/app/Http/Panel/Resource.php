@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Panel;
 
+use App\Domain\Identity\Models\User;
 use App\Http\Panel\Actions\CreateRecord;
 use App\Http\Panel\Actions\DeleteRecord;
 use App\Http\Panel\Actions\UpdateRecord;
-use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

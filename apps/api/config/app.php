@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Endereços dos fronts: links dos e-mails (acesso, senha) levam para cá (ADR-008/014).
+    'frontend_url' => env('FRONTEND_URL', env('APP_URL', 'http://localhost')),
+    'portal_url' => env('PORTAL_URL', env('APP_URL', 'http://localhost')),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

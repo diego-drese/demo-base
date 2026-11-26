@@ -1,0 +1,10 @@
+/**
+ * O menu do app da equipe. Item com `permission` só aparece para quem tem (a API barra de novo).
+ * As telas de lista/cadastro (screens.ts) entram aqui pelo grupo que o projeto escolher.
+ */
+import type { NavGroup } from '@demo-base/ui';
+
+export const NAV: NavGroup[] = [
+  { label: 'Geral', items: [{ label: 'Início', to: '/' }] },
+  ...(import.meta.env.DEV ? [{ label: 'Desenvolvimento', items: [{ label: 'Catálogo de componentes', to: '/dev/componentes' }] }] : []),
+];
