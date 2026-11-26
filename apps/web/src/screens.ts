@@ -26,6 +26,13 @@ export const SCREENS: Screen[] = [
     empty: 'Ninguém com esse filtro.',
     permission: 'users.view',
   },
+  {
+    path: '/administracao/perfis',
+    resource: 'perfis',
+    title: 'Perfis',
+    description: 'O que cada perfil pode ver e fazer. Permissão nova aparece aqui sozinha.',
+    permission: 'roles.view',
+  },
 ];
 
 export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {

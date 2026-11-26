@@ -79,7 +79,7 @@ final class UsersScreen extends Resource
     public function row(Model $record): array
     {
         return [
-            'name' => ['text' => $record->name, 'sub' => $record->email],
+            'name' => ['text' => $record->name, 'sub' => $record->email.($record->is_superadmin ? ' · super administrador' : '')],
             'role' => $record->role?->name ?? '—',
             'status' => $this->status($record),
             'last_login_at' => self::dateTime($record->last_login_at),
@@ -137,6 +137,7 @@ final class UsersScreen extends Resource
                 self::item('Foto', AvatarController::url($record), 'image'),
                 self::item('E-mail', $record->email, copy: true),
                 self::item('Perfil', $record->role?->name),
+                self::item('Super administrador', $record->is_superadmin ? 'Sim' : 'Não'),
                 self::item('Página inicial', self::homeOptions()[$record->home_path ?? '/'] ?? $record->home_path),
                 self::item('Situação', $this->status($record)['text']),
                 self::item('Último acesso', self::dateTime($record->last_login_at), 'datetime'),
@@ -155,6 +156,8 @@ final class UsersScreen extends Resource
             $record === null ? null : Field::boolean('active', 'Ativo')->help('Desativado não entra mais e sai na próxima ação. Nada é apagado.'),
             Field::file('avatar', 'Foto', 'image/jpeg,image/png,image/webp', 5120)->help('JPG, PNG ou WEBP, até 5 MB. O sistema recorta em quadrado.'),
             $record?->avatar_updated_at === null ? null : Field::boolean('remove_avatar', 'Tirar a foto atual'),
+            // Só um super administrador vê e muda este campo (ADR-019). A Action confere de novo.
+            $user->is_superadmin ? Field::boolean('is_superadmin', 'Super administrador')->help('Passa em todas as permissões e vê o painel do sistema. MFA obrigatório.') : null,
         ]));
     }
 
@@ -168,6 +171,7 @@ final class UsersScreen extends Resource
             'active' => $record->active,
             'avatar' => null,
             'remove_avatar' => false,
+            ...($user->is_superadmin ? ['is_superadmin' => $record->is_superadmin] : []),
         ];
     }
 

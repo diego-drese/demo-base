@@ -38,7 +38,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Enviar e reenviar acesso, desativar/reativar. (Encerrar sessões → bloco 7.)
 - Trouxe do bloco 6 o mínimo de perfis: a tabela, o Administrador e o vínculo da pessoa.
 
-## 6. Perfis e permissões (Resource) — oka6: Profiles + Resources
+## 6. Perfis e permissões (Resource) — oka6: Profiles + Resources — FEITO (2026-11-26, ADR-020)
 - **Super administrador (ADR-019):** flag `is_superadmin`, `make superadmin NAME= EMAIL=`, campo na tela de Usuários só para super admin.
 - Permissões agrupadas, sincronizadas das rotas (`permissions:sync`).
 - "Exige MFA" por perfil. O Administrador é perfil de sistema.

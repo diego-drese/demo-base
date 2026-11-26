@@ -30,8 +30,8 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     protected function gate(): void
     {
         Gate::define('viewHorizon', function ($user = null) {
-            // Só quem tem a permissão (ADR-012). No ambiente local o Horizon já libera sozinho.
-            return $user?->can('operations.horizon') ?? false;
+            // Só super administrador (ADR-019). No ambiente local o Horizon já libera sozinho.
+            return $user?->can('system.panel') ?? false;
         });
     }
 }

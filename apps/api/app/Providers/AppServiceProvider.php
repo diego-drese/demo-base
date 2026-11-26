@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\Events\DiagnosingHealth;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -21,6 +24,20 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Uma rota declara a permissão que exige, com grupo e rótulo para a tela de perfis (ADR-010):
+        //   Route::get(...)->permission('reports.view', 'Relatórios', 'Ver relatórios');
+        // Aplica o `can:` e registra no catálogo (permissions:sync).
+        Route::macro('permission', function (string $name, string $group, string $label): Route {
+            /** @var Route $this */
+            $this->middleware('can:'.$name);
+            $this->action['permission'] = ['name' => $name, 'group' => $group, 'label' => $label];
+
+            return $this;
+        });
+
+        // O catálogo de permissões se atualiza sozinho no fim de toda migration (dev, testes e deploy).
+        Event::listen(MigrationsEnded::class, fn () => Artisan::call('permissions:sync'));
+
         // /up só responde 200 com o MySQL e o Redis acessíveis.
         Event::listen(DiagnosingHealth::class, function (): void {
             DB::connection()->select('select 1');
@@ -37,7 +54,7 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // Pulse: só quem tem a permissão (ADR-012). As permissões chegam no bloco 6; até lá, só no ambiente local.
-        Gate::define('viewPulse', fn ($user = null): bool => app()->environment('local') || ($user?->can('operations.pulse') ?? false));
+        // Pulse: só super administrador (ADR-019); no ambiente local, liberado.
+        Gate::define('viewPulse', fn ($user = null): bool => app()->environment('local') || ($user?->can('system.panel') ?? false));
     }
 }

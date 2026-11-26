@@ -11,7 +11,9 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 - `make up` sobe tudo atrás do NPM local (porta 80): app em http://demo-base.localhost, portal em
   http://portal.demo-base.localhost, e-mails em http://mail.demo-base.localhost. Não publique portas novas (ADR-014).
 - Testes: `make test` (API contra MySQL real + Vitest). Estilo: `make lint`. Não use `optimize`/`config:cache` no dev.
-- Primeiro acesso no dev: `make admin-create EMAIL=...` (o link aparece no terminal e em http://mail.demo-base.localhost).
+- Primeiro acesso no dev: `make admin-create EMAIL=...` ou `make superadmin NAME=... EMAIL=...` (o link aparece no terminal e em
+  http://mail.demo-base.localhost).
+- Permissão nova: na rota (`->permission(...)`) ou no Resource; o catálogo se atualiza sozinho no `make migrate` (ADR-020).
 - E-mail sempre pela fila (`->queue()`, Mailable com `ShouldQueue`); o `MailIsQueuedTest` barra o resto.
 
 ## Convenções
@@ -35,7 +37,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 <!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
-- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-019).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-020).
 - Fontes de código para reaproveitar (ler antes de escrever):
   - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
   - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;

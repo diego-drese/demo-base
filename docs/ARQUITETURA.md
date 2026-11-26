@@ -69,7 +69,20 @@ docs/         Esta documentação.
 - **Perfil** = um nome + a lista de permissões que ele concede. O **Administrador** é perfil de sistema e pode tudo.
   Sempre sobra pelo menos um Administrador ativo, e ninguém tira o perfil de si mesmo.
 - **Permissões** são textos `recurso.acao` (`users.view`, `users.manage`), conferidas com `$user->can(...)` na API e
-  `session.can(...)` no app (que só esconde). O Administrador recebe `["*"]`.
+  `session.can(...)` no app (que só esconde). Super administrador e Administrador recebem `["*"]`.
+- **Catálogo de permissões:** ninguém cadastra à mão.
+  - O `permissions:sync` lê as rotas com `->permission(...)`, as telas de `config/screens.php` e o
+    `config/permissions.php`.
+  - Roda sozinho no fim de toda migration. Rota ou tela nova aparece sozinha em Administração → Perfis.
+  - Um teste barra rota com login que não declara permissão.
+- **Perfis** (Administração → Perfis): permissões em grupos, "exige MFA". O Administrador não se edita nem se apaga;
+  perfil em uso não se apaga.
+- **Super administrador** (`make superadmin`):
+  - passa em tudo;
+  - só ele vê o painel do sistema (`system.panel`: Horizon, Pulse e, nos próximos blocos, saúde, auditoria e backups);
+  - só ele cria outro;
+  - MFA obrigatório (bloco 7).
+  - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê o painel.
 
 ## API: construída por domínios
 Toda regra de negócio mora num **módulo de domínio** (`app/Domain/<Modulo>`). HTTP, telas, comandos e jobs só recebem,

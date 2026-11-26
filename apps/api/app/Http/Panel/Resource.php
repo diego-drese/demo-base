@@ -189,6 +189,16 @@ abstract class Resource
     }
 
     /**
+     * Se o botão Editar aparece para este registro (ex.: um perfil de sistema não se edita). O domínio confere de novo.
+     *
+     * @param  TModel  $record
+     */
+    public function editable(User $user, Model $record): bool
+    {
+        return true;
+    }
+
+    /**
      * @param  array<string, mixed>  $data  já validado
      * @return TModel
      */

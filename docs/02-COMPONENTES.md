@@ -26,6 +26,7 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 | `UiSelect2` | **Busca no servidor**: única ou `multiple`, traz 10 por vez ("mostrando 10 de 5.570, continue digitando"), espera 250 ms entre teclas, **dependente** (`params`: estados → cidades; tirar o estado tira as cidades) | novo, sobre o `UiSelect` |
 | `UiRichText` | **Editor de texto** (Tiptap): negrito, itálico, sublinhado, títulos, listas, citação, linha. O servidor limpa o HTML de novo | rodaro |
 | `UiDateRange` | Período "de … até" com atalhos (hoje, ontem, 7 dias, 30 dias, este mês, mês passado) | novo |
+| `UiCheckboxGroups` | Vários itens marcados em grupos, com "marcar o grupo todo", contagem e busca (ex.: as permissões de um perfil) | novo |
 | `UiDropzone` | Arquivos: arrastar e soltar, vários, progresso e erro por arquivo, limite de tamanho | seadv2 |
 
 ## Listagem

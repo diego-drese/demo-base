@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import UiCheckboxGroups from '../components/UiCheckboxGroups.vue';
 import UiField from '../components/UiField.vue';
 import UiFormGroup from '../components/UiFormGroup.vue';
 import UiMoneyInput from '../components/UiMoneyInput.vue';
@@ -91,6 +92,7 @@ function onFile(event: Event): void {
       :waiting-text="waiting"
       :data-test="`field-${field.key}`"
     />
+    <UiCheckboxGroups v-else-if="field.type === 'checkbox_groups'" :id="id" v-model="model as string[]" :groups="field.groups ?? []" :disabled="field.readonly" :data-test="`field-${field.key}`" />
     <input v-else-if="field.type === 'file'" :id="id" type="file" class="ui-control" :accept="field.accept" :data-test="`field-${field.key}`" @change="onFile" />
   </UiFormGroup>
 </template>

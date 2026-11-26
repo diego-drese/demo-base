@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import UiCheckboxGroups from './UiCheckboxGroups.vue';
 import UiDateRange from './UiDateRange.vue';
 import UiField from './UiField.vue';
 import UiFormGroup from './UiFormGroup.vue';
@@ -103,5 +104,31 @@ describe('UiRichText', () => {
     expect(wrapper.get('[role="toolbar"]').findAll('button').length).toBeGreaterThan(5);
     expect(wrapper.html()).toContain('<strong>mundo</strong>');
     wrapper.unmount();
+  });
+});
+
+describe('UiCheckboxGroups', () => {
+  const groups = [
+    { label: 'Cadastros', options: [{ value: 'a.view', label: 'Ver A' }, { value: 'a.manage', label: 'Alterar A' }] },
+    { label: 'Admin', options: [{ value: 'u.view', label: 'Ver usuários' }] },
+  ];
+
+  it('marca um item, o grupo todo e mostra o grupo meio marcado', async () => {
+    const wrapper = mount(UiCheckboxGroups, { props: { groups, modelValue: ['a.view'] } });
+
+    expect(wrapper.get('[data-test="checkbox-count"]').text()).toBe('1 de 3 marcadas');
+    const toggle = wrapper.get('[data-test="group-Cadastros"] [data-test="group-toggle"]');
+    expect((toggle.element as HTMLInputElement).indeterminate).toBe(true);
+
+    await toggle.trigger('change');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['a.view', 'a.manage']]);
+
+    await wrapper.setProps({ modelValue: ['a.view', 'a.manage'] });
+    await wrapper.get('[data-test="group-Cadastros"] [data-test="group-toggle"]').trigger('change');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
+
+    // O grupo acabou de ser desmarcado (lista vazia): marcar um item de outro grupo deixa só ele.
+    await wrapper.get('[data-test="option-u.view"]').trigger('change');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['u.view']]);
   });
 });
