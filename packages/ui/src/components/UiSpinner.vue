@@ -1,3 +1,7 @@
+<script setup lang="ts">
+/** Carregando: o círculo girando, centralizado. */
+</script>
+
 <template>
   <div class="flex justify-center py-12" role="status" aria-label="Carregando">
     <svg class="size-6 animate-spin text-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true">

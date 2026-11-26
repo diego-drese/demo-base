@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** Cartão com título, descrição e ações no cabeçalho (slot `actions`). É o bloco básico das telas. */
 defineProps<{ title?: string; description?: string }>();
 </script>
 

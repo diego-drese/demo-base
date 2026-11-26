@@ -1,6 +1,8 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { flushPromises, mount as baseMount, RouterLinkStub } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import HomeView from './views/HomeView.vue';
+
+const mount = (component: typeof HomeView) => baseMount(component, { global: { stubs: { RouterLink: RouterLinkStub } } });
 
 describe('HomeView', () => {
   afterEach(() => vi.unstubAllGlobals());

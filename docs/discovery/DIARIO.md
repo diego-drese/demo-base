@@ -125,3 +125,23 @@ equipe, `packages/api-client`) não depende dela e pode começar.
   - projeto de teste gerado com `loja-joao.localhost`.
 
 **Próximo passo:** bloco 2 (componentes e Catálogo).
+
+## 2026-11-26 — Bloco 2 (componentes e Catálogo)
+
+- O PR #1 entrou na `homolog` por squash merge (sem a senha antiga no histórico). O bloco 2 está na branch `bloco-2`.
+- `@demo-base/ui` com os componentes dos quatro projetos (versão mais completa de cada) e os novos:
+  - `UiSelect2`: busca no servidor, 10 por vez, dependente;
+  - `UiChart` (Chart.js), `UiDateRange`;
+  - `UiField` com máscara (CPF, CNPJ, telefone, CEP) e aviso de documento inválido;
+  - `UiMoneyInput` em centavos, `UiAppShell` com menu por permissão.
+  - Regras: tudo começa com `Ui`; só cores semânticas; dinheiro em centavos; documentos só com dígitos.
+- Ficaram de fora, de propósito: `UiMultiSelect` e `UiPicker` (o `UiSelect`/`UiSelect2` fazem o mesmo) e o componente
+  próprio de data (o `UiField type="date"` resolve). Foto com recorte, histórico e exportar chegam com a API.
+- Catálogo em `/dev/componentes` (só no dev). Teste `catalog.test.ts`: todo componente exportado precisa de exemplo no
+  Catálogo e de linha no `02-COMPONENTES.md`.
+- Conferido:
+  - 36 testes no `ui`, 108 no front todo, typecheck limpo;
+  - no Chrome: máscara + aviso de CPF, CEP pelo ViaCEP, select2 dependente (tirar SC tirou Florianópolis), tabela,
+    painel lateral com Esc, gráficos com as cores do tema, sem erro no console.
+
+**Próximo passo:** bloco 3 (Resource: o padrão de lista/cadastro na API, fontes de opções e exportar).
