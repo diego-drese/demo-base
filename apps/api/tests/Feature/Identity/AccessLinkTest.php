@@ -8,6 +8,7 @@ use App\Domain\Identity\Mail\AccessLinkMail;
 use App\Domain\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /** Bloco 4: o link de uso único serve a primeiro acesso, esqueci a senha e entrar sem senha. */
@@ -19,7 +20,11 @@ final class AccessLinkTest extends TestCase
     {
         parent::setUp();
         Mail::fake();
+        $this->pw = Str::password(16);
     }
+
+    /** Senha de teste gerada na hora: nada que pareça senha fica escrito no repositório. */
+    private string $pw;
 
     private function tokenSentTo(string $email): string
     {
@@ -66,10 +71,10 @@ final class AccessLinkTest extends TestCase
             ->assertJsonPath('data', ['name' => 'Novo', 'email' => 'novo@empresa.com', 'first_access' => true, 'password_hint' => 'Pelo menos 8 caracteres.']);
 
         $this->postJson("/api/v1/auth/access/{$token}", [])->assertUnprocessable()->assertJsonValidationErrors('password');
-        $this->postJson("/api/v1/auth/access/{$token}", ['password' => 'curta', 'password_confirmation' => 'curta'])->assertUnprocessable()->assertJsonValidationErrors('password');
-        $this->postJson("/api/v1/auth/access/{$token}", ['password' => 'senha-boa-123', 'password_confirmation' => 'outra'])->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->postJson("/api/v1/auth/access/{$token}", ['password' => 'abc', 'password_confirmation' => 'abc'])->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->postJson("/api/v1/auth/access/{$token}", ['password' => $this->pw, 'password_confirmation' => Str::password(16)])->assertUnprocessable()->assertJsonValidationErrors('password');
 
-        $this->postJson("/api/v1/auth/access/{$token}", ['password' => 'senha-boa-123', 'password_confirmation' => 'senha-boa-123'])
+        $this->postJson("/api/v1/auth/access/{$token}", ['password' => $this->pw, 'password_confirmation' => $this->pw])
             ->assertOk()->assertJsonPath('data.user.email', 'novo@empresa.com');
         $this->assertAuthenticatedAs($user);
         $this->assertTrue($user->fresh()?->hasPassword());
@@ -77,7 +82,7 @@ final class AccessLinkTest extends TestCase
 
     public function test_the_link_works_once_and_without_changing_the_password_when_one_exists(): void
     {
-        $user = User::factory()->create(['email' => 'ana@empresa.com', 'password' => 'senha-antiga-1']);
+        $user = User::factory()->create(['email' => 'ana@empresa.com', 'password' => $this->pw]);
         $this->postJson('/api/v1/auth/access-link', ['email' => 'ana@empresa.com']);
         $token = $this->tokenSentTo('ana@empresa.com');
 

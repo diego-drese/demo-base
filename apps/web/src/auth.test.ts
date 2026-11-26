@@ -60,11 +60,11 @@ describe('login e sessão', () => {
     expect(router.currentRoute.value.fullPath).toBe('/entrar?voltar=/dev/componentes');
 
     await wrapper.get('input[type="email"]').setValue('ana@empresa.com');
-    await wrapper.get('input[type="password"]').setValue('senha-forte-1');
+    await wrapper.get('input[type="password"]').setValue('s3nh4-d3-t3st3');
     await wrapper.get('[data-test="login-form"]').trigger('submit');
     await flushPromises();
 
-    expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({ email: 'ana@empresa.com', password: 'senha-forte-1' });
+    expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({ email: 'ana@empresa.com', password: 's3nh4-d3-t3st3' });
     // A página do Catálogo é carregada sob demanda (e é pesada): espera a navegação terminar.
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/dev/componentes'), { timeout: 5000 });
     wrapper.unmount();
@@ -103,12 +103,12 @@ describe('login e sessão', () => {
 
     expect(wrapper.text()).toContain('Bem-vindo, Novo');
     const [password, confirmation] = wrapper.findAll('input[type="password"]');
-    await password!.setValue('senha-boa-123');
-    await confirmation!.setValue('senha-boa-123');
+    await password!.setValue('n0v4-s3nh4-t3st3');
+    await confirmation!.setValue('n0v4-s3nh4-t3st3');
     await wrapper.get('[data-test="access-form"]').trigger('submit');
     await flushPromises();
 
-    expect(calls.find((call) => call.method === 'POST')).toEqual({ method: 'POST', path: '/auth/access/abc123', body: { password: 'senha-boa-123', password_confirmation: 'senha-boa-123' } });
+    expect(calls.find((call) => call.method === 'POST')).toEqual({ method: 'POST', path: '/auth/access/abc123', body: { password: 'n0v4-s3nh4-t3st3', password_confirmation: 'n0v4-s3nh4-t3st3' } });
     expect(router.currentRoute.value.path).toBe('/');
     expect(wrapper.get('[data-test="home-email"]').text()).toContain('novo@empresa.com');
     wrapper.unmount();

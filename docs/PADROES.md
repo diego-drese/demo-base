@@ -7,6 +7,8 @@ funcionar como está escrita, corrija a receita no mesmo PR.
 - Tudo roda em Docker. Use `make <comando>`, nunca PHP/Composer/Node no host. `make help` lista os comandos.
 - Código e nomes em inglês. Textos de tela, mensagens de erro, documentação e commits em português.
 - Toda regra nova tem teste. A API testa contra MySQL real (`make test-api`).
+- Nada que pareça senha ou chave escrito no repositório, nem em teste: gere na hora (`Str::password(16)`). O GitGuardian
+  do GitHub acusa até senha de teste.
 - Antes de abrir um PR: `make lint` e `make test`.
 - Branch de trabalho → PR para a `homolog` → PR da `homolog` para a `main`.
 
