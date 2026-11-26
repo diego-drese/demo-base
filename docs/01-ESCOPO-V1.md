@@ -44,7 +44,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - "Exige MFA" por perfil. O Administrador é perfil de sistema.
 - Menu por permissão, páginas 403 e 404.
 
-## 7. Meu perfil (Vue) — oka6: authProfile
+## 7. Meu perfil (Vue) — oka6: authProfile — FEITO (2026-11-26, ADR-021)
 - MFA **obrigatório** para super administrador, configurado já no primeiro acesso (ADR-019).
 - Nome, foto, senha.
 - MFA opcional/obrigatório, com códigos de recuperação.

@@ -42,7 +42,7 @@ final class UsersScreenTest extends TestCase
         $this->actingAs($viewer)->postJson('/api/v1/resources/usuarios/actions/novo', ['name' => 'X', 'email' => 'x@x.com', 'role_id' => $this->staff->id])->assertForbidden();
 
         $adminActions = array_column($this->actingAs($this->admin)->getJson('/api/v1/resources/usuarios')->json('meta.actions'), 'key');
-        $this->assertSame(['novo', 'reenviar-acesso', 'desativar', 'reativar'], $adminActions);
+        $this->assertSame(['novo', 'reenviar-acesso', 'encerrar-sessoes', 'desativar', 'reativar'], $adminActions);
     }
 
     public function test_the_list_shows_role_status_and_the_situations(): void

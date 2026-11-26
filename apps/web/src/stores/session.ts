@@ -17,6 +17,8 @@ export interface Me {
   role: { key: string; name: string } | null;
   /** "*" = Administrador (pode tudo). */
   permissions: string[];
+  /** Verificação em duas etapas: exigida (super admin, perfil), ligada e se já passou pelo código nesta sessão. */
+  mfa: { required: boolean; enabled: boolean; passed: boolean };
   product: { name: string };
 }
 
@@ -29,11 +31,14 @@ export const useSessionStore = defineStore('session', {
     user: null as SessionUser | null,
     permissions: [] as string[],
     productName: 'Demo Base',
+    mfa: { required: false, enabled: false, passed: true },
     loaded: false,
   }),
 
   getters: {
     loggedIn: (state) => state.user !== null,
+    /** Precisa passar pelo código (ou configurar o MFA) antes de usar o sistema. */
+    needsMfa: (state) => state.user !== null && (state.mfa.required || state.mfa.enabled) && !state.mfa.passed,
   },
 
   actions: {
@@ -51,6 +56,7 @@ export const useSessionStore = defineStore('session', {
     apply(me: Me): void {
       this.user = me.user;
       this.permissions = me.permissions;
+      this.mfa = me.mfa;
       this.productName = me.product.name;
       this.loaded = true;
     },
@@ -58,6 +64,7 @@ export const useSessionStore = defineStore('session', {
     clear(): void {
       this.user = null;
       this.permissions = [];
+      this.mfa = { required: false, enabled: false, passed: true };
       this.loaded = true;
     },
 
@@ -69,6 +76,11 @@ export const useSessionStore = defineStore('session', {
         if (failure instanceof ApiError && failure.status === 401) this.clear();
         else throw failure;
       }
+    },
+
+    /** Recarrega "quem sou eu" (depois de mudar a foto, o nome ou o MFA). */
+    async refresh(): Promise<void> {
+      await this.load();
     },
 
     async login(email: string, password: string): Promise<void> {

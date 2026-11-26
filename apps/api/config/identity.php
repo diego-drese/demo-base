@@ -18,6 +18,9 @@ return [
     // Validade do link criado pelo `make admin-create` (a pessoa pode demorar a abrir o e-mail).
     'first_admin_link_minutes' => 60 * 24,
 
+    // Quanto dura a sessão de um aparelho, em dias (bloco 7). O SESSION_LIFETIME do Laravel precisa ser pelo menos isso.
+    'session_days' => (int) env('SESSION_DAYS', 30),
+
     // Disco da foto das pessoas (ADR-005): local no dev, S3 em produção.
     'avatars_disk' => env('AVATARS_DISK', 'local'),
 

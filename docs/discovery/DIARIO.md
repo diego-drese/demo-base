@@ -263,3 +263,29 @@ equipe, `packages/api-client`) não depende dela e pode começar.
 
 **Próximo passo:** bloco 7 (Meu perfil: foto com recorte, senha, MFA, que é obrigatório para super admin e para perfil
 que exige, e sessões por dispositivo).
+
+## 2026-11-26 — Bloco 7 (Meu perfil, MFA e sessões por aparelho)
+
+- O PR #6 entrou na `homolog` por squash merge. O bloco 7 está na branch `bloco-7`.
+- **MFA** (ADR-021, base: seadv2):
+  - TOTP com o segredo cifrado e 8 códigos de recuperação só em hash;
+  - obrigatório para super admin e perfil que exige;
+  - `EnsureMfaCompleted` (`mfa_required` / `mfa_setup_required`) e a tela `/verificacao`;
+  - "Zerar MFA" só para super admin.
+- **Sessões por aparelho:**
+  - `device_sessions` + cookie do aparelho; `EnforceDeviceSession`;
+  - duração única `SESSION_DAYS` (30), mais simples que o seadv2;
+  - encerrar um ou os outros em "Meu perfil", "Encerrar sessões" do administrador;
+  - troca de senha e desativação encerram;
+  - e-mail de aparelho novo com "Não fui eu" (avisa super admins e Administradores).
+- **Meu perfil:** nome e foto com recorte (`UiAvatarUpload`, componente novo), senha, MFA, aparelhos.
+- Conferido:
+  - 64 testes da API (os de MFA e sessões passaram de primeira); 128 do front;
+  - no Chrome, o super admin:
+    - abriu o link de primeiro acesso, definiu a senha e caiu direto na configuração obrigatória do MFA;
+    - leu o QR (o código foi calculado como o celular faz) e recebeu os 8 códigos de recuperação;
+    - em "Meu perfil": MFA "obrigatória", o aparelho atual, a foto recortada e salva;
+    - saiu e entrou com a senha, e o código foi pedido antes de qualquer tela.
+  - Sem erro no console.
+
+**Próximo passo:** bloco 8 (auditoria, dentro do painel do super administrador).

@@ -10,6 +10,7 @@ import {
   UiButton,
   UiCard,
   UiChart,
+  UiAvatarUpload,
   UiCheckboxGroups,
   UiChips,
   UiConfirmButton,
@@ -229,6 +230,10 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
         <pre class="mt-3 overflow-x-auto rounded-md bg-elevated p-3 text-xs">&lt;UiSelect2 v-model="form.data.city_ids" :search="cities.search" :resolve="cities.resolve"
   :params="{ states: form.data.states }" multiple
   :waiting-text="form.data.states.length ? undefined : 'Escolha um estado primeiro.'" /&gt;</pre>
+      </UiCard>
+
+      <UiCard title="Foto com recorte" description="UiAvatarUpload: escolher, arrastar para enquadrar e zoom. Entrega um arquivo quadrado de 512 px.">
+        <UiAvatarUpload name="Ana Souza" @change="(file: File) => toasts.success(`Foto pronta: ${Math.round(file.size / 1024)} kB, quadrada.`)" />
       </UiCard>
 
       <UiCard title="Vários em grupos" description="UiCheckboxGroups: marcar o grupo todo, contagem e busca. É o das permissões na tela de perfis.">

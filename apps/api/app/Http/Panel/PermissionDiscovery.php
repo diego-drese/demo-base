@@ -45,7 +45,8 @@ final class PermissionDiscovery
                 $add($manage, $class::group(), 'Cadastrar e alterar '.mb_strtolower($class::label()));
             }
             foreach ($screen->actions() as $action) {
-                if ($action->permission() !== null) {
+                // system.* é do super administrador, não é permissão de perfil.
+                if ($action->permission() !== null && ! str_starts_with($action->permission(), 'system.')) {
                     $add($action->permission(), $class::group(), $class::label().': '.mb_strtolower($action->label()));
                 }
             }

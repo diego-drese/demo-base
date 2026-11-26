@@ -47,6 +47,14 @@ docs/         Esta documentação.
 - Respostas iguais para senha errada, e-mail desconhecido e pessoa inativa (não revela quem existe). Login limitado a 5
   tentativas por minuto.
 - Quem é desativado sai na próxima requisição. O app trata o `session_ended` e volta para Entrar.
+- **Verificação em duas etapas** (TOTP, ADR-021):
+  - obrigatória para super administrador e para perfil com "exige MFA"; opcional para os outros, em "Meu perfil";
+  - sem passar pelo código, a API responde `mfa_required` ou `mfa_setup_required` e o app leva para `/verificacao`.
+- **Sessões por aparelho:**
+  - duram `SESSION_DAYS` (30);
+  - a pessoa vê e encerra os aparelhos em "Meu perfil", e o administrador encerra as de alguém;
+  - troca de senha e desativação encerram as sessões;
+  - aparelho novo manda e-mail com "Não fui eu".
 - **E-mail sempre pela fila** (o `MailIsQueuedTest` barra o envio direto). No dev, os e-mails aparecem em
   http://mail.demo-base.localhost.
 - No app: a store `session` (`GET /auth/me`) diz quem está logado e o que pode (`session.can(...)`). Rota sem
@@ -59,6 +67,10 @@ docs/         Esta documentação.
 | `GET /api/v1/auth/me` | quem sou eu: pessoa, permissões, produto |
 | `POST /api/v1/auth/access-link` | pedir o link por e-mail |
 | `GET`/`POST /api/v1/auth/access/{token}` | ver de quem é o link / usar o link (com senha nova, se for o caso) |
+| `POST /api/v1/auth/mfa/setup`, `confirm`, `verify`, `disable` | configurar, confirmar, informar e desligar o código |
+| `GET`/`POST /api/v1/auth/not-me/{token}` | "Não fui eu": ver o acesso / encerrar (sem login) |
+| `POST /api/v1/me/profile`, `PUT /api/v1/me/password` | nome e foto; trocar a senha |
+| `GET`/`DELETE /api/v1/me/sessions`, `DELETE /api/v1/me/sessions/{id}` | aparelhos: listar, encerrar os outros, encerrar um |
 
 ## Usuários e perfis
 - **Usuários** (Administração → Usuários) é uma tela Resource:

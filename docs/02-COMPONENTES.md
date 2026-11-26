@@ -27,6 +27,7 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 | `UiRichText` | **Editor de texto** (Tiptap): negrito, itálico, sublinhado, títulos, listas, citação, linha. O servidor limpa o HTML de novo | rodaro |
 | `UiDateRange` | Período "de … até" com atalhos (hoje, ontem, 7 dias, 30 dias, este mês, mês passado) | novo |
 | `UiCheckboxGroups` | Vários itens marcados em grupos, com "marcar o grupo todo", contagem e busca (ex.: as permissões de um perfil) | novo |
+| `UiAvatarUpload` | **Foto com recorte**: escolher, arrastar para enquadrar, zoom; entrega um arquivo quadrado (o servidor reduz de novo) | novo (ADR-005) |
 | `UiDropzone` | Arquivos: arrastar e soltar, vários, progresso e erro por arquivo, limite de tamanho | seadv2 |
 
 ## Listagem
@@ -88,5 +89,4 @@ Normalmente não se usa nenhum deles direto: uma linha em `apps/web/src/screens.
 - `UiMultiSelect` (seadv2) e `UiPicker` (prospek): o `UiSelect` com `multiple` e o `UiSelect2` fazem o mesmo. Ter dois
   jeitos de escolher vários itens é o que deixa os projetos diferentes.
 - Componente próprio de data: o campo nativo (`UiField type="date"`) já resolve, e o celular mostra o seletor dele.
-- **Chegam com a API:** foto com recorte (`UiAvatarUpload`, bloco 7); histórico da auditoria (`AuditHistory`/`AuditChanges`,
-  bloco 8); exportar CSV/XLSX (bloco 3, no Resource).
+- **Chega com a API:** histórico da auditoria (`AuditHistory`/`AuditChanges`, bloco 8).

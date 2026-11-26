@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 final class LoginLinks
 {
     /** @return array{0: string, 1: LoginLink} o token em claro (vai só no link) e o registro */
-    public function issue(User $account, string $purpose, int $minutes): array
+    public function issue(User $account, string $purpose, int $minutes, ?int $subjectId = null): array
     {
         $token = Str::random(64);
 
@@ -25,6 +25,7 @@ final class LoginLinks
             'user_id' => $account->id,
             'token_hash' => hash('sha256', $token),
             'purpose' => $purpose,
+            'subject_id' => $subjectId,
             'expires_at' => CarbonImmutable::now()->addMinutes($minutes),
             'ip' => request()->ip(),
             'user_agent' => mb_substr((string) request()->userAgent(), 0, 500),
