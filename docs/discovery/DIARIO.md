@@ -82,3 +82,29 @@ equipe, `packages/api-client`) não depende dela e pode começar.
 - Diego: "com isso teremos uma casca para iniciar". Escopo da v1 em 12 blocos, sem decisões em aberto.
 
 **Próximo passo:** construir o bloco 1 (esqueleto) numa branch de trabalho, com PR para a `homolog`.
+
+## 2026-11-26 — Bloco 1 (esqueleto) e ADR-013
+
+- Feito:
+  - Docker de desenvolvimento a partir do allux/seadv2: api, worker (Horizon), scheduler, mysql 8.4, redis, mailpit, node.
+    Portas da faixa 6: 8060, 8061, 8062, 8068, 33360, 63360.
+  - Laravel 13 em `apps/api`: Sanctum, Horizon e Pulse (fechados fora do local; gates por permissão), rotas por módulo em
+    `routes/modules/*.php`, `/up` com MySQL e Redis, batimentos para os healthchecks. O cookie XSRF fica em
+    `/api/sanctum/csrf-cookie`.
+  - Workspace pnpm: `packages/api-client` (o `http.ts`), `packages/ui` (UiButton, UiCard, UiSpinner),
+    `packages/brand` (tokens + theme), `apps/web` e `apps/portal`, com uma tela provisória que conversa com a API.
+  - CI só de testes.
+- Conferido: 5 testes da API (MySQL real), 9 do JS, typecheck, build. Todos os containers saudáveis. O app em :8061 fala
+  com a API pelo proxy; o cookie XSRF chega.
+- Diego, no meio do bloco:
+  - sem imagens no Docker Hub;
+  - instruções para o próximo agente;
+  - perguntas e histórico não vão para os projetos novos;
+  - um documento para o ChatGPT.
+
+  Viraram o ADR-013, com:
+  - `ARQUITETURA.md` e `PADROES.md` (a documentação viva, que vai para os projetos);
+  - `NOVO-PROJETO.md`, `CHATGPT.md`;
+  - `make new-project` (testado numa cópia: nomes, acentos e portas trocados; sem histórico) e `make docs-bundle`.
+
+**Próximo passo:** bloco 2 (componentes e Catálogo).

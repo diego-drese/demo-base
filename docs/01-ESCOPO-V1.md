@@ -7,12 +7,13 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - a receita em `docs/PADROES.md`;
 - funcionando no `make up`.
 
-## 1. Esqueleto
-- Monorepo pnpm, Docker (api, worker, mysql 8.4, redis, mailpit).
+## 1. Esqueleto — FEITO (2026-11-26)
+- Monorepo pnpm, Docker (api, worker, scheduler, mysql 8.4, redis, mailpit).
 - Makefile: `setup`, `up`, `test`, `lint`, `web`, `portal`, `admin-create`, `remove-example`.
 - `apps/api`: Laravel 13 / PHP 8.4, `/api/v1`, módulos em `app/Domain/<Dominio>`, rotas por módulo, Horizon e Pulse.
 - `packages/api-client` (o `http.ts`), `packages/ui`, `packages/brand`.
-- CI no GitHub (homolog → main) e proteção das branches.
+- CI no GitHub (homolog → main), só testes: sem imagens no Docker Hub (ADR-013). Proteção das branches.
+- `make new-project` e `make docs-bundle` (ADR-013).
 
 ## 2. Componentes e Catálogo
 - Todos de `docs/02-COMPONENTES.md`, mais `UiSelect2`, `UiChart`, `UiDateRange` (ADR-012).
@@ -65,6 +66,10 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Painel com gráficos.
 - `make remove-example`.
 
+## 13. Consolidar
+- Conferir que toda decisão vigente está em `ARQUITETURA.md`/`PADROES.md` (o que vai para os projetos novos).
+- Gerar o `make docs-bundle` final para o ChatGPT. Criar um projeto de teste com `make new-project` e rodar `make test` nele.
+
 ## Fica para quando um projeto precisar
-Multi-empresa/revenda (ADR-002, revogado) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
+Multi-empresa/revenda (ADR-002, revogado) · imagens de produção (ADR-013) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
 login social para a equipe (nunca).

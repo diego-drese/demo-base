@@ -1,0 +1,101 @@
+# Ambiente de desenvolvimento do demo-base. Não usar em produção.
+# Portas: API 8060, web 8061, portal 8062, Mailpit 8068, MySQL 33360, Redis 63360.
+name: demo-base
+
+x-php: &php
+  build:
+    context: infra/docker/php
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  volumes:
+    - ./apps/api:/var/www/api
+    - ./infra/docker/healthcheck.sh:/usr/local/bin/demo-healthcheck:ro
+  environment:
+    COMPOSER_HOME: /tmp/composer
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *php
+    ports:
+      - "${API_PORT:-8060}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      retries: 5
+
+  # Filas pelo Horizon (painel em /horizon, permissão operations.horizon).
+  worker:
+    <<: *php
+    command: ["php", "artisan", "horizon"]
+    healthcheck:
+      test: ["CMD", "demo-healthcheck"]
+      interval: 30s
+      start_period: 90s
+      retries: 3
+    restart: unless-stopped
+
+  scheduler:
+    <<: *php
+    command: ["sh", "-c", "php artisan schedule:clear-cache; exec php artisan schedule:work"]
+    healthcheck:
+      test: ["CMD", "demo-healthcheck"]
+      interval: 30s
+      start_period: 90s
+      retries: 3
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: demo_base
+      MYSQL_USER: demo_base
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "${MYSQL_PORT:-33360}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-testing.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-63360}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAILPIT_UI_PORT:-8068}:8025"
+      - "${MAILPIT_SMTP_PORT:-1068}:1025"
+
+  # Ferramentas JS (pnpm, Vite, Vitest). Os servidores Vite sobem por `make web` e `make portal`.
+  node:
+    build:
+      context: infra/docker/node
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+      npm_config_store_dir: /workspace/.pnpm-store
+      DEMO_API_URL: http://api:8000
+    volumes:
+      - ./:/workspace
+    profiles: ["tools"]
+
+volumes:
+  mysql-data:

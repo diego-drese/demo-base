@@ -1,0 +1,17 @@
+{
+  "name": "@demo-base/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A única forma de os fronts falarem com a API (sessão por cookie + XSRF). Base: http.ts do seadv2/prospek/rodaro.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^30.1.2"
+  }
+}

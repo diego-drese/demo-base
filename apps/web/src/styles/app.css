@@ -1,0 +1,4 @@
+@import '@demo-base/brand/theme.css';
+
+/* O Tailwind só gera as classes que encontra: inclui os componentes do pacote ui. */
+@source '../../../../packages/ui/src';

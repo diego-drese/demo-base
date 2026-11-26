@@ -1,0 +1,23 @@
+/*
+ * Cores da instalação. É o ÚNICO arquivo que um projeto novo troca para ter a sua identidade.
+ * Os componentes nunca usam cor concreta (bg-blue-600): só estes tokens, pelos nomes de theme.css
+ * (bg-surface, text-primary, bg-action text-on-action...). Mesmos nomes de token do prospek e do seadv2.
+ */
+:where(:root) {
+  --brand-primary: #1f5fae;
+  --brand-secondary: #4b5563;
+  --brand-accent: #0e7490;
+  --bg-page: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef1f5;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --border-default: #dde3ea;
+  --action-primary: #1f5fae;
+  --action-primary-text: #ffffff;
+  --status-success: #047857;
+  --status-warning: #b45309;
+  --status-danger: #dc2626;
+  --status-info: #2563eb;
+}
