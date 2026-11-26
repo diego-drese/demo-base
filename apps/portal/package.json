@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@demo-base/api-client": "workspace:*",
+    "@demo-base/auth": "workspace:*",
     "@demo-base/brand": "workspace:*",
     "@demo-base/ui": "workspace:*",
     "pinia": "^3.0.4",

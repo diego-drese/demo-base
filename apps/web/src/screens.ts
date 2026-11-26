@@ -34,6 +34,14 @@ export const SCREENS: Screen[] = [
     permission: 'roles.view',
   },
   {
+    path: '/administracao/clientes-do-portal',
+    resource: 'clientes-portal',
+    title: 'Clientes do portal',
+    description: 'Quem entra no portal do cliente. Ao cadastrar, o cliente recebe por e-mail o link para o primeiro acesso.',
+    empty: 'Nenhum cliente com esse filtro.',
+    permission: 'portal_users.view',
+  },
+  {
     path: '/sistema/auditoria',
     resource: 'auditoria',
     title: 'Auditoria',

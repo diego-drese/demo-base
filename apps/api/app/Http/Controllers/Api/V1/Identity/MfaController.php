@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Identity;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\Mfa;
-use App\Domain\Identity\Models\User;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,10 +60,10 @@ final class MfaController
         return response()->json(['data' => ['enabled' => false]]);
     }
 
-    private function user(Request $request): User
+    private function user(Request $request): Account
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $request->hasSession(), 403);
+        abort_unless($user instanceof Account && $request->hasSession(), 403);
 
         return $user;
     }

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@demo-base/api-client';
 import { UiAlert, UiButton, UiField, UiPasswordInput, useForm } from '@demo-base/ui';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import { useSessionStore } from '@/stores/session';
+import AuthLayout from '../AuthLayout.vue';
+import { useSessionStore } from '../session';
 
 /**
  * Entrar. Dois jeitos na mesma tela: e-mail + senha, ou "esqueci a senha / entrar sem senha", que manda o link de uso
  * único por e-mail. O link também é o primeiro acesso de quem foi cadastrado.
+ * No portal, se o servidor ligar (PORTAL_GOOGLE_ENABLED), aparece "Entrar com o Google"; a volta com erro chega em ?erro=.
  */
 const session = useSessionStore();
 const route = useRoute();
@@ -18,6 +19,14 @@ const sentMinutes = ref<number | null>(null);
 
 const login = useForm({ email: '', password: '' });
 const link = useForm({ email: '' });
+const google = ref<string | null>(null);
+const failure = typeof route.query.erro === 'string' ? route.query.erro : null;
+
+onMounted(async () => {
+  const options = await api<{ data: { google: string | null; product: { name: string } } }>('GET', '/auth/options').catch(() => null);
+  google.value = options?.data?.google ?? null;
+  if (options?.data?.product) session.productName = options.data.product.name;
+});
 
 async function enter(): Promise<void> {
   const ok = await login.submit(async (data) => {
@@ -43,11 +52,16 @@ function useLink(): void {
 <template>
   <AuthLayout v-if="mode === 'password'" title="Entrar" description="Use o seu e-mail e a sua senha.">
     <form class="space-y-4" data-test="login-form" @submit.prevent="enter">
-      <UiAlert v-if="login.message" tone="danger">{{ login.message }}</UiAlert>
+      <UiAlert v-if="login.message || failure" tone="danger" data-test="login-error">{{ login.message || failure }}</UiAlert>
       <UiField v-model="login.data.email" label="E-mail" type="email" autocomplete="username" :error="login.error('email')" required />
       <UiPasswordInput v-model="login.data.password" label="Senha" autocomplete="current-password" :error="login.error('password')" required />
       <UiButton type="submit" block :loading="login.processing" data-test="login-submit">Entrar</UiButton>
     </form>
+    <div v-if="google" class="mt-4">
+      <a :href="google" class="flex w-full items-center justify-center gap-2 rounded-md border border-default bg-surface px-4 py-2 text-sm font-semibold hover:bg-elevated" data-test="login-google">
+        <span aria-hidden="true" class="font-extrabold">G</span> Entrar com o Google
+      </a>
+    </div>
     <p class="mt-6 text-center text-sm">
       <button type="button" class="font-semibold text-action hover:underline" data-test="use-link" @click="useLink">Esqueci a senha ou quero entrar sem senha</button>
     </p>

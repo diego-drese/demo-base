@@ -17,12 +17,12 @@ import {
   useForm,
   useToasts,
 } from '@demo-base/ui';
-import MfaSetup from '@/components/MfaSetup.vue';
-import { useSessionStore, type Me } from '@/stores/session';
+import MfaSetup from '../MfaSetup.vue';
+import { useSessionStore, type Me } from '../session';
 
 /**
  * Meu perfil (oka6: authProfile): nome e foto, senha, verificação em duas etapas e os aparelhos com sessão aberta.
- * E-mail, perfil e situação só o administrador muda (Administração → Usuários).
+ * E-mail, perfil e situação só a empresa muda (equipe: Administração → Usuários; cliente: Clientes do portal).
  */
 interface DeviceInfo {
   id: number;
@@ -115,7 +115,7 @@ onMounted(loadDevices);
   <UiPageHeader title="Meu perfil" :description="session.user?.email" />
 
   <div class="grid gap-6 xl:grid-cols-2">
-    <UiCard title="Dados" description="O e-mail e o perfil só o administrador muda.">
+    <UiCard title="Dados" description="O e-mail só a empresa muda.">
       <form class="space-y-4" data-test="profile-form" @submit.prevent="saveProfile">
         <UiAvatarUpload
           :name="profile.data.name"

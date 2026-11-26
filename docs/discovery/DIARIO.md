@@ -359,3 +359,30 @@ que exige, e sessões por dispositivo).
     (94 kB), Horizon e Pulse abriram (200).
 
 **Próximo passo:** bloco 11 (portal do cliente: `portal_users`, login, perfil, tela "Clientes do portal", Google desligado).
+
+## 2026-11-26 — Bloco 11 (Portal do cliente)
+
+- O PR #10 entrou na `homolog` por squash merge. O bloco 11 está na branch `bloco-11`.
+- **Portal** (ADR-025):
+  - `portal_users` + guard `portal` + API em `/api/v1/portal/*`, com os mesmos caminhos e controllers da equipe;
+  - contrato `Account` (User e PortalUser): link, senha, MFA (opcional no portal), sessões, "não fui eu", foto e
+    auditoria servem aos dois;
+  - um nunca passa no login do outro; o link de acesso só vale do lado dele.
+- **Pacote novo `@demo-base/auth`:** as telas de entrar, link, MFA, "não fui eu" e "Meu perfil" saíram do `apps/web`
+  e servem aos dois apps. O portal só chama `setApiBase('/api/v1/portal')` (novo no `api-client`).
+- **Portal:** moldura (Início, Meu perfil), página inicial vazia, "Meu perfil".
+- **Equipe:** Administração → Clientes do portal (Resource) com cadastrar (manda o link), bloquear, reenviar acesso,
+  encerrar sessões, zerar MFA; permissões `portal_users.view`/`manage`.
+- **Google** (Socialite): desligado por padrão; só para quem já é cliente; liga a conta pelo e-mail verificado; rotas
+  em `routes/web.php`.
+- **Corrigido:**
+  - horas 3 h adiantadas nas sessões por aparelho (bloco 7): datas preenchidas pelo MySQL em UTC; agora a conexão usa
+    o fuso do Laravel. Há um teste.
+  - Desativar em lote não entrava na auditoria; agora salva um por um.
+- Conferido:
+  - 93 testes da API e 141 do front;
+  - no Chrome: a equipe cadastrou "Carla Cliente"; o link do Mailpit abriu no portal; ela escolheu a senha e caiu no
+    início; "Meu perfil" com o aparelho; sair e entrar com senha;
+  - no mesmo navegador, a sessão do portal recebe 401 nas rotas da equipe; o app da equipe seguiu normal.
+
+**Próximo passo:** bloco 12 (exemplo "Contatos", `make remove-example` e painel com gráficos).

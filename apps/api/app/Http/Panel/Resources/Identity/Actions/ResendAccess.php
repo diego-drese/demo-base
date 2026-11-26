@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Panel\Resources\Identity\Actions;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\Actions\SendAccessLink;
 use App\Domain\Identity\Models\User;
 use App\Http\Panel\Action;
@@ -18,6 +19,9 @@ use Illuminate\Support\Collection;
  */
 final class ResendAccess extends Action
 {
+    /** A mesma ação serve à tela de Usuários e à de Clientes do portal, cada uma com a sua permissão. */
+    public function __construct(private readonly string $permission = 'users.manage') {}
+
     public bool $bulk = true;
 
     public function key(): string
@@ -42,7 +46,7 @@ final class ResendAccess extends Action
 
     public function permission(): ?string
     {
-        return 'users.manage';
+        return $this->permission;
     }
 
     public function visible(User $user, ?Model $record): bool
@@ -53,7 +57,7 @@ final class ResendAccess extends Action
     public function run(User $user, Collection $records, array $data): Outcome
     {
         $send = app(SendAccessLink::class);
-        $records->each(fn (User $one) => $send->send($one, (int) config('identity.first_admin_link_minutes')));
+        $records->each(fn (Account $one) => $send->send($one, (int) config('identity.first_admin_link_minutes')));
 
         return Outcome::done($records->count() === 1 ? 'Link enviado para '.$records->first()->email.'.' : 'Links enviados para '.$records->count().' pessoas.');
     }

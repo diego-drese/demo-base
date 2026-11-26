@@ -37,7 +37,13 @@ final class AuditPresenter
 
     public function actor(AuditEvent $event): string
     {
-        return $event->actor_type === 'system' ? 'Sistema' : ($event->actor_name ?? '#'.$event->actor_id);
+        $name = $event->actor_name ?? '#'.$event->actor_id;
+
+        return match ($event->actor_type) {
+            'system' => 'Sistema',
+            'user' => $name,
+            default => $name.' ('.mb_strtolower($this->type($event->actor_type)).')',
+        };
     }
 
     public function origin(AuditEvent $event): string

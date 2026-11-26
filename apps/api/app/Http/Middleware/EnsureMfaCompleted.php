@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Identity\Accounts;
 use App\Domain\Identity\Mfa;
-use App\Domain\Identity\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,8 +23,10 @@ final class EnsureMfaCompleted
 
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-        if (! $user instanceof User || ! $request->hasSession() || in_array($request->route()?->getName(), self::ALLOWED, true)) {
+        $user = Accounts::current();
+        // As rotas do portal têm os mesmos nomes com "portal." na frente.
+        $route = preg_replace('/^portal\./', '', (string) $request->route()?->getName());
+        if ($user === null || ! $request->hasSession() || in_array($route, self::ALLOWED, true)) {
             return $next($request);
         }
 

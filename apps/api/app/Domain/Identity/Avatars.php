@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity;
 
-use App\Domain\Identity\Models\User;
 use DomainException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
@@ -20,7 +19,7 @@ final class Avatars
 
     private const array TYPES = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
 
-    public function store(User $user, UploadedFile $file): void
+    public function store(Account $user, UploadedFile $file): void
     {
         $info = @getimagesize($file->getRealPath());
         if ($info === false || ! in_array($info[2], self::TYPES, true)) {
@@ -49,7 +48,7 @@ final class Avatars
         $user->forceFill(['avatar_updated_at' => now()])->save();
     }
 
-    public function remove(User $user): void
+    public function remove(Account $user): void
     {
         foreach (self::SIZES as $size) {
             $this->disk()->delete($this->path($user, $size));
@@ -57,9 +56,12 @@ final class Avatars
         $user->forceFill(['avatar_updated_at' => null])->save();
     }
 
-    public function path(User $user, int $size): string
+    public function path(Account $user, int $size): string
     {
-        return "avatars/{$user->id}/{$size}.webp";
+        // A equipe fica em avatars/{id}; os outros tipos, numa pasta com o tipo (avatars/portal_user/{id}).
+        $folder = $user->accountType() === 'user' ? 'avatars' : 'avatars/'.$user->accountType();
+
+        return "{$folder}/{$user->getAuthIdentifier()}/{$size}.webp";
     }
 
     public function disk(): Filesystem

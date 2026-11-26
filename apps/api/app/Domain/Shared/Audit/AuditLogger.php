@@ -38,13 +38,14 @@ final class AuditLogger
     public function record(string $action, ?Model $resource = null, array $changes = [], array $metadata = [], Authenticatable|false|null $actor = null): ?AuditEvent
     {
         try {
-            $actor = $actor === false ? null : ($actor ?? Auth::guard('web')->user());
+            $actor = $actor === false ? null : ($actor ?? self::loggedIn());
             // Requisição HTTP de verdade (com rota); comando e job não têm.
             $request = app()->bound('request') && request()->route() !== null ? request() : null;
 
             return AuditEvent::query()->create([
                 'occurred_at' => Carbon::now(),
-                'actor_type' => $actor === null ? 'system' : 'user',
+                // "user" (equipe), "portal_user" (cliente do portal) ou "system".
+                'actor_type' => $actor === null ? 'system' : (method_exists($actor, 'accountType') ? $actor->accountType() : 'user'),
                 'actor_id' => $actor?->getAuthIdentifier(),
                 'actor_name' => $actor === null ? null : Str::limit((string) ($actor->name ?? ''), 250),
                 'action' => $action,
@@ -120,6 +121,19 @@ final class AuditLogger
         }
 
         return $data;
+    }
+
+    /** Quem está logado, em qualquer guard (equipe, portal). */
+    private static function loggedIn(): ?Authenticatable
+    {
+        foreach (array_keys((array) config('auth.guards')) as $guard) {
+            $user = Auth::guard($guard)->user();
+            if ($user !== null) {
+                return $user;
+            }
+        }
+
+        return null;
     }
 
     private static function inQueue(): bool

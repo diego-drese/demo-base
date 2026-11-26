@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity;
 
+use App\Domain\Identity\Models\PortalUser;
 use App\Domain\Identity\Models\User;
 use App\Support\Modules\Module;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -23,7 +24,7 @@ final class IdentityModule extends Module
     public function boot(): void
     {
         // Tipo curto nas tabelas polimórficas (login_links), nunca o nome da classe (que muda se a classe mudar de lugar).
-        Relation::morphMap(['user' => User::class]);
+        Relation::morphMap(['user' => User::class, 'portal_user' => PortalUser::class]);
 
         // Toda permissão é uma ability do Gate: `$user->can('users.manage')`, `can:` nas rotas. Super administrador e
         // Administrador podem tudo; os outros, o que o perfil concede (catálogo: `permissions:sync`, ADR-010/019).

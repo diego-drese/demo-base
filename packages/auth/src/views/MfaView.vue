@@ -2,9 +2,9 @@
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@demo-base/api-client';
 import { UiButton, UiField, useForm } from '@demo-base/ui';
-import MfaSetup from '@/components/MfaSetup.vue';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import { useSessionStore } from '@/stores/session';
+import MfaSetup from '../MfaSetup.vue';
+import AuthLayout from '../AuthLayout.vue';
+import { useSessionStore } from '../session';
 
 /**
  * Verificação em duas etapas antes de usar o sistema (/verificacao). Quem já ligou: o código do aplicativo (ou um código

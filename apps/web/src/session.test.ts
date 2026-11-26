@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NAV } from './nav';
-import { useSessionStore } from './stores/session';
+import { useSessionStore } from '@demo-base/auth';
 
 const base = { role: null, mfa: { required: false, enabled: false, passed: true }, product: { name: 'Demo Base' } };
 const user = (superadmin: boolean) => ({ id: 1, name: 'Ana', email: 'ana@empresa.com', avatar: null, home_path: null, is_superadmin: superadmin });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Identity;
 
+use App\Domain\Identity\Account;
 use App\Domain\Identity\Actions\LogInWithPassword;
 use App\Domain\Identity\Actions\LogOut;
 use App\Domain\Identity\Exceptions\InvalidCredentials;
@@ -28,7 +29,7 @@ final class SessionController
         ]);
 
         try {
-            $user = $logIn($data['email'], $data['password'], $request);
+            $user = $logIn($data['email'], $data['password'], $request, AccountType::of($request));
         } catch (InvalidCredentials $refusal) {
             throw ValidationException::withMessages(['email' => $refusal->getMessage()]);
         }
@@ -36,10 +37,21 @@ final class SessionController
         return $this->me($user);
     }
 
+    /** O que a tela de entrar oferece além da senha e do link (só o portal pode ter Google). */
+    public function options(Request $request): JsonResponse
+    {
+        $portal = AccountType::of($request) === 'portal_user';
+
+        return response()->json(['data' => [
+            'google' => $portal && GoogleLoginController::enabled() ? '/api/v1/portal/auth/google/redirect' : null,
+            'product' => ['name' => config('app.name')],
+        ]]);
+    }
+
     public function show(Request $request): JsonResponse
     {
-        /** @var User $user */
-        $user = $request->user();
+        $user = AccountType::user($request);
+        abort_if($user === null, 401);
 
         return $this->me($user);
     }
@@ -51,9 +63,13 @@ final class SessionController
         return response()->noContent();
     }
 
-    private function me(User $user): JsonResponse
+    private function me(Account $user): JsonResponse
     {
-        $user->loadMissing('role');
+        // O cliente do portal não tem perfil nem permissões: só o que é dele.
+        $team = $user instanceof User;
+        if ($team) {
+            $user->loadMissing('role');
+        }
         $mfa = app(Mfa::class);
         $request = request();
 
@@ -63,12 +79,12 @@ final class SessionController
                 'name' => $user->name,
                 'email' => $user->email,
                 'avatar' => AvatarController::url($user, 64),
-                'home_path' => $user->home_path,
-                'is_superadmin' => $user->is_superadmin,
+                'home_path' => $team ? $user->home_path : null,
+                'is_superadmin' => $team && $user->is_superadmin,
             ],
-            'role' => $user->role === null ? null : ['key' => $user->role->key, 'name' => $user->role->name],
+            'role' => ! $team || $user->role === null ? null : ['key' => $user->role->key, 'name' => $user->role->name],
             // Super administrador e Administrador podem tudo ("*"); os outros, o que o perfil concede. O front só esconde.
-            'permissions' => $user->canEverything() ? ['*'] : array_values($user->role->permissions ?? []),
+            'permissions' => ! $team ? [] : ($user->canEverything() ? ['*'] : array_values($user->role->permissions ?? [])),
             // O app leva para a tela do código (ou de configurar) enquanto `passed` for falso e for exigido ou estiver ligado.
             'mfa' => [
                 'required' => $mfa->required($user),

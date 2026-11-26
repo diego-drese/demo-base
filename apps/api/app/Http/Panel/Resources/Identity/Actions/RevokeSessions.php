@@ -18,6 +18,9 @@ use Illuminate\Support\Collection;
  */
 final class RevokeSessions extends Action
 {
+    /** A mesma ação serve à tela de Usuários e à de Clientes do portal, cada uma com a sua permissão. */
+    public function __construct(private readonly string $permission = 'users.manage') {}
+
     public bool $bulk = true;
 
     public function key(): string
@@ -37,7 +40,7 @@ final class RevokeSessions extends Action
 
     public function permission(): ?string
     {
-        return 'users.manage';
+        return $this->permission;
     }
 
     public function run(User $user, Collection $records, array $data): Outcome

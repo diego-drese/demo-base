@@ -63,7 +63,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Horizon e Pulse por permissão.
 - Backup diário + tela Backups.
 
-## 11. Portal (`apps/portal`)
+## 11. Portal (`apps/portal`) — FEITO (2026-11-26, ADR-025)
 - Login (senha ou link), esqueci a senha.
 - Meu perfil, como o item 7.
 - Página inicial vazia.

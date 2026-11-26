@@ -40,4 +40,13 @@ return [
         'municipalities_url' => env('IBGE_MUNICIPALITIES_URL', 'https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado'),
     ],
 
+    // Entrar no portal com o Google (ADR-025). Desligado por padrão; nunca vale para a equipe.
+    // Endereço de retorno para cadastrar no Google: {PORTAL_URL}/api/v1/portal/auth/google/callback
+    'google' => [
+        'enabled' => (bool) env('PORTAL_GOOGLE_ENABLED', false),
+        'client_id' => env('GOOGLE_CLIENT_ID', ''),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET', ''),
+        'redirect' => rtrim((string) env('PORTAL_URL', 'http://localhost'), '/').'/api/v1/portal/auth/google/callback',
+    ],
+
 ];

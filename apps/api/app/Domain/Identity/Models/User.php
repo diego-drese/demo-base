@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Domain\Identity\Account;
 use App\Domain\Shared\Audit\Audited;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
@@ -31,7 +32,7 @@ use Illuminate\Notifications\Notifiable;
  * @property ?CarbonImmutable $two_factor_confirmed_at
  * @property-read ?Role $role
  */
-class User extends Authenticatable
+class User extends Authenticatable implements Account
 {
     /** @use HasFactory<UserFactory> */
     use Audited, HasFactory, Notifiable;
@@ -96,6 +97,22 @@ class User extends Authenticatable
     public function accountType(): string
     {
         return 'user';
+    }
+
+    public function guardName(): string
+    {
+        return 'web';
+    }
+
+    public function appUrl(): string
+    {
+        return rtrim((string) config('app.frontend_url'), '/');
+    }
+
+    /** Super administrador sempre; os outros, se o perfil exige (ADR-019/021). */
+    public function requiresMfa(): bool
+    {
+        return $this->is_superadmin || $this->role?->requires_mfa === true;
     }
 
     protected static function newFactory(): UserFactory

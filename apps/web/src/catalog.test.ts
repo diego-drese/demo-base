@@ -19,7 +19,7 @@ describe('Catálogo de componentes', () => {
   });
 
   it.each(exported)('%s aparece no Catálogo', (name) => {
-    const catalog = ['views/dev/CatalogView.vue', 'App.vue', 'layouts/AppLayout.vue', 'layouts/AuthLayout.vue'].map((file) => read(`apps/web/src/${file}`)).join('');
+    const catalog = ['views/dev/CatalogView.vue', 'App.vue', 'layouts/AppLayout.vue'].map((file) => read(`apps/web/src/${file}`)).concat(read('packages/auth/src/AuthLayout.vue')).join('');
 
     expect(indirect.includes(name) || catalog.includes(`<${name}`), `${name} sem exemplo em CatalogView.vue`).toBe(true);
   });

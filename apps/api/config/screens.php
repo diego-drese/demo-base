@@ -10,6 +10,7 @@ use App\Http\Options\CitiesOptions;
 use App\Http\Options\StatesOptions;
 use App\Http\Options\UsersOptions;
 use App\Http\Panel\Resources\Audit\AuditScreen;
+use App\Http\Panel\Resources\Identity\PortalUsersScreen;
 use App\Http\Panel\Resources\Identity\RolesScreen;
 use App\Http\Panel\Resources\Identity\UsersScreen;
 
@@ -17,6 +18,7 @@ return [
     'resources' => [
         UsersScreen::class,
         RolesScreen::class,
+        PortalUsersScreen::class,
         AuditScreen::class,
     ],
 

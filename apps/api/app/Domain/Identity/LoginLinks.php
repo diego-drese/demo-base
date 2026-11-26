@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Identity;
 
 use App\Domain\Identity\Models\LoginLink;
-use App\Domain\Identity\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
@@ -16,7 +15,7 @@ use Illuminate\Support\Str;
 final class LoginLinks
 {
     /** @return array{0: string, 1: LoginLink} o token em claro (vai só no link) e o registro */
-    public function issue(User $account, string $purpose, int $minutes, ?int $subjectId = null): array
+    public function issue(Account $account, string $purpose, int $minutes, ?int $subjectId = null): array
     {
         $token = Str::random(64);
 

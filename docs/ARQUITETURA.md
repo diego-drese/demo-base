@@ -23,10 +23,11 @@ Uma API Laravel e dois fronts Vue que falam com ela pelo mesmo endereço. A inst
 apps/
   api/        Laravel: só API em /api/v1 (JSON). Sem telas, exceto Horizon e Pulse.
   web/        App da equipe (usuários da tabela users).
-  portal/     Portal do cliente (tabela e login próprios, a partir do bloco 11).
+  portal/     Portal do cliente (tabela portal_users, guard portal, API em /api/v1/portal).
 packages/
   api-client/ http.ts: a única forma de um front falar com a API.
   ui/         Componentes padrão (Ui*), usados pelos dois apps.
+  auth/       Entrar, link, MFA, "não fui eu", Meu perfil e a sessão: as mesmas telas nos dois apps.
   brand/      Tema: tokens.css (as cores) e theme.css (Tailwind).
 infra/docker/ Imagens de desenvolvimento (php, node) e o banco de teste.
 docs/         Esta documentação.
@@ -71,6 +72,18 @@ docs/         Esta documentação.
 | `GET`/`POST /api/v1/auth/not-me/{token}` | "Não fui eu": ver o acesso / encerrar (sem login) |
 | `POST /api/v1/me/profile`, `PUT /api/v1/me/password` | nome e foto; trocar a senha |
 | `GET`/`DELETE /api/v1/me/sessions`, `DELETE /api/v1/me/sessions/{id}` | aparelhos: listar, encerrar os outros, encerrar um |
+
+## Portal do cliente (ADR-025)
+- **Quem é quem:**
+  - cliente: `portal_users`, guard `portal`, app `apps/portal`, API em `/api/v1/portal/*`;
+  - equipe: `users`, guard `web`, `/api/v1/*`.
+  - Um nunca passa no login do outro.
+- **O mesmo molde de login:** link, senha, MFA (opcional no portal), sessões por aparelho, "não fui eu" e foto. Os dois
+  são `Account`.
+- **As telas de entrar são as mesmas** (`@demo-base/auth`); o portal só chama `setApiBase('/api/v1/portal')`.
+- **A equipe cuida dos clientes** em Administração → Clientes do portal: cadastra (manda o link), bloqueia, reenvia o
+  acesso, encerra sessões e zera o MFA. Não há cadastro público.
+- **Google:** desligado por padrão (`PORTAL_GOOGLE_ENABLED`). Só para quem já é cliente.
 
 ## Usuários e perfis
 - **Usuários** (Administração → Usuários) é uma tela Resource:
