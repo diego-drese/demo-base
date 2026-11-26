@@ -140,4 +140,30 @@ describe('ResourceScreen', () => {
     expect((document.querySelector('[data-test="action-form-editar"] input') as HTMLInputElement).value).toBe('Ana');
     wrapper.unmount();
   });
+
+  it('registro auditado: o Histórico carrega ao abrir e leva para a Auditoria', async () => {
+    const audited: Detail = { ...detail, history: { type: 'contact', id: '1' } };
+    const entries = [{ id: 9, when: '2026-11-26T14:32:00-03:00', actor: 'Ana Souza', action: 'Contato: alteração', changes: [{ field: 'Nome', before: 'Ana', after: 'Ana Lima' }], details: [] }];
+    const previous = handler;
+    handler = (method, path) => (path.startsWith('/audit/history/') ? { data: entries, more: false, all: '/sistema/auditoria?tipo=contact&registro=1' } : path.endsWith('/1') ? { data: audited } : previous(method, path));
+    const { wrapper } = await screen('/contatos?abrir=1');
+
+    expect(calls.some((call) => call.path.startsWith('/audit/'))).toBe(false);
+    (document.querySelector('[data-test="detail-history"] button') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(calls.some((call) => call.path === '/audit/history/contact/1')).toBe(true);
+    const text = document.querySelector('[data-test="detail-history"]')?.textContent ?? '';
+    expect(text).toContain('Ana Souza');
+    expect(text).toContain('Ana Lima');
+    expect(document.querySelector('[data-test="detail-history"] a')?.getAttribute('href')).toBe('/sistema/auditoria?tipo=contact&registro=1');
+    handler = previous;
+    wrapper.unmount();
+  });
+
+  it('sem history (não é super administrador) não há Histórico', async () => {
+    const { wrapper } = await screen('/contatos?abrir=1');
+    expect(document.querySelector('[data-test="record-detail"]')).not.toBeNull();
+    expect(document.querySelector('[data-test="detail-history"]')).toBeNull();
+    wrapper.unmount();
+  });
 });

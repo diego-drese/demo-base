@@ -289,3 +289,27 @@ que exige, e sessões por dispositivo).
   - Sem erro no console.
 
 **Próximo passo:** bloco 8 (auditoria, dentro do painel do super administrador).
+
+## 2026-11-26 — Bloco 8 (Auditoria)
+
+- O PR #7 entrou na `homolog` por squash merge. O bloco 8 está na branch `bloco-8`.
+- **Auditoria** (ADR-022, base: seadv2, simplificada):
+  - tabela `audit_events`, só inclusão, `model:prune` diário (`AUDIT_RETENTION_DAYS`, 365);
+  - `AuditLogger` + trait `Audited` em `app/Domain/Shared/Audit`; módulo `Audit` para a leitura; rótulos em `config/audit.php`;
+  - usuário e perfil auditados (perfil mostra as permissões que saíram e entraram);
+  - acessos: entrar, tentativa recusada, sair (Action `LogOut` nova), senha, MFA, sessões, "não fui eu";
+  - exportar lista vira evento.
+- **Telas (só super administrador):**
+  - Sistema → Auditoria (Resource): pílulas, filtros, ficha com antes → depois;
+  - Histórico na ficha dos registros auditados (`UiAuditHistory`, componente novo).
+  - O front trata `system.*` como só do super admin, como a API. Fonte de opções `users` nova.
+- **Corrigido do bloco 7:** um login novo não pedia o código do MFA quando o navegador já tinha passado por ele numa
+  sessão anterior. Achei na conferência no Chrome; agora o login limpa a marca, e há um teste.
+- O `migrate:fresh` no dev apagou as contas de teste. Recriei o admin e o super admin.
+- Conferido:
+  - 72 testes da API e 134 do front;
+  - no Chrome, o super admin entrou com senha + código, criou e alterou um perfil, viu o Histórico na ficha, abriu a
+    Auditoria filtrada, as pílulas e a ficha de um login;
+  - sem erro no console.
+
+**Próximo passo:** bloco 9 (estados e cidades do IBGE, fontes `states` e `cities`).

@@ -39,13 +39,16 @@ final class PermissionDiscovery
         foreach (config('screens.resources', []) as $class) {
             /** @var resource<Model> $screen */
             $screen = app($class);
+            // system.* é do super administrador (ADR-019), não é permissão de perfil.
+            if (str_starts_with($screen->permission(), 'system.')) {
+                continue;
+            }
             $add($screen->permission(), $class::group(), 'Ver '.mb_strtolower($class::label()));
             $manage = $screen->managePermission();
             if ($manage !== null) {
                 $add($manage, $class::group(), 'Cadastrar e alterar '.mb_strtolower($class::label()));
             }
             foreach ($screen->actions() as $action) {
-                // system.* é do super administrador, não é permissão de perfil.
                 if ($action->permission() !== null && ! str_starts_with($action->permission(), 'system.')) {
                     $add($action->permission(), $class::group(), $class::label().': '.mb_strtolower($action->label()));
                 }

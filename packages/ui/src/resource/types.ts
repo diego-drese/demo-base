@@ -103,6 +103,8 @@ export interface Detail {
   subtitle: string | null;
   sections: DetailSection[];
   actions: ActionInfo[];
+  /** Registro auditado e quem vê a auditoria (super administrador): a ficha mostra o Histórico. */
+  history?: { type: string; id: string } | null;
 }
 
 /** Colunas de tabela da ficha podem vir no atalho do PHP (chave => rótulo | [rótulo, tipo, alinhamento]). */

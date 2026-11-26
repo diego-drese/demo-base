@@ -13,5 +13,7 @@ export const NAV: NavGroup[] = [
       { label: 'Perfis', to: '/administracao/perfis', permission: 'roles.view' },
     ],
   },
+  // Painel do sistema: só super administrador (ADR-019). Saúde, Horizon, Pulse e backups chegam no bloco 10.
+  { label: 'Sistema', items: [{ label: 'Auditoria', to: '/sistema/auditoria', permission: 'system.panel' }] },
   ...(import.meta.env.DEV ? [{ label: 'Desenvolvimento', items: [{ label: 'Catálogo de componentes', to: '/dev/componentes' }] }] : []),
 ];

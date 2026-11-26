@@ -50,7 +50,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - MFA opcional/obrigatório, com códigos de recuperação.
 - Meus dispositivos, aviso de dispositivo novo, "não fui eu".
 
-## 8. Auditoria
+## 8. Auditoria — FEITO (2026-11-26, ADR-022)
 - Trait `Audited`, eventos de acesso.
 - Tela Auditoria (Resource), Histórico na ficha.
 

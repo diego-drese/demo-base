@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Shared\Audit\AuditLogger;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -22,7 +23,7 @@ final class Mfa
 {
     public const string SESSION_PASSED = 'mfa_passed_at';
 
-    public function __construct(private readonly Google2FA $totp) {}
+    public function __construct(private readonly Google2FA $totp, private readonly AuditLogger $audit) {}
 
     public function required(User $user): bool
     {
@@ -55,6 +56,7 @@ final class Mfa
 
         $codes = array_map(fn () => Str::upper(Str::random(5).'-'.Str::random(5)), range(1, 8));
         $user->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => array_map(fn ($one) => hash('sha256', $one), $codes)])->save();
+        $this->audit->record('auth.mfa_enabled', $user);
 
         return $codes;
     }
@@ -73,6 +75,7 @@ final class Mfa
         $hash = hash('sha256', Str::upper(trim($code)));
         if (in_array($hash, $hashes, true)) {
             $user->forceFill(['two_factor_recovery_codes' => array_values(array_diff($hashes, [$hash]))])->save();
+            $this->audit->record('auth.mfa_recovery_used', $user, metadata: ['remaining' => count($hashes) - 1]);
 
             return true;
         }
@@ -91,12 +94,14 @@ final class Mfa
         }
 
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+        $this->audit->record('auth.mfa_disabled', $user);
     }
 
     /** Para o super administrador destravar alguém que perdeu o celular e os códigos (a pessoa configura de novo). */
     public function reset(User $user): void
     {
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+        $this->audit->record('auth.mfa_reset', $user);
     }
 
     private static function digits(string $code): string

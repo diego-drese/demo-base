@@ -8,6 +8,7 @@ use App\Domain\Identity\Exceptions\InvalidAccessLink;
 use App\Domain\Identity\LoginLinks;
 use App\Domain\Identity\Models\LoginLink;
 use App\Domain\Identity\Models\User;
+use App\Domain\Shared\Audit\AuditLogger;
 use Illuminate\Http\Request;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Http\Request;
  */
 final class CompleteAccess
 {
-    public function __construct(private readonly LoginLinks $links, private readonly LogIn $logIn) {}
+    public function __construct(private readonly LoginLinks $links, private readonly LogIn $logIn, private readonly AuditLogger $audit) {}
 
     public function __invoke(string $token, ?string $password, Request $request): User
     {
@@ -32,9 +33,10 @@ final class CompleteAccess
 
         if ($password !== null && $password !== '') {
             $user->forceFill(['password' => $password])->save();
+            $this->audit->record('auth.password_changed', $user, metadata: ['method' => 'link'], actor: $user);
         }
 
-        ($this->logIn)($user, $request);
+        ($this->logIn)($user, $request, 'link');
 
         return $user;
     }

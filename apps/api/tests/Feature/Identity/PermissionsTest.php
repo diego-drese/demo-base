@@ -59,7 +59,9 @@ final class PermissionsTest extends TestCase
             if (! $needsLogin || str_starts_with($route->uri(), 'horizon') || str_starts_with($route->uri(), 'pulse')) {
                 continue;
             }
-            if ($route->getAction('permission') === null && ! in_array($route->getName(), self::ONLY_LOGGED_IN, true)) {
+            // Do super administrador (ADR-019): a habilidade system.panel, fora do catálogo de perfis.
+            $superadmin = in_array('can:system.panel', $middleware, true);
+            if ($route->getAction('permission') === null && ! $superadmin && ! in_array($route->getName(), self::ONLY_LOGGED_IN, true)) {
                 $offenders[] = $route->methods()[0].' '.$route->uri();
             }
         }

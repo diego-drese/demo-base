@@ -43,7 +43,11 @@ export const useSessionStore = defineStore('session', {
 
   actions: {
     can(permission: string | undefined): boolean {
-      return permission === undefined || this.permissions.includes('*') || this.permissions.includes(permission);
+      if (permission === undefined) return true;
+      // system.* é do super administrador (ADR-019): nem o Administrador ("*") passa, como na API.
+      if (permission.startsWith('system.')) return this.user?.is_superadmin === true;
+
+      return this.permissions.includes('*') || this.permissions.includes(permission);
     },
 
     /** Para onde a pessoa vai ao entrar: a página que pediu (?voltar=), a página inicial dela ou o Início. */

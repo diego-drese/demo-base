@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Panel;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Shared\Audit\Audited;
+use App\Domain\Shared\Audit\AuditLogger;
 use App\Http\Panel\Action;
 use App\Http\Panel\ActionInput;
 use App\Http\Panel\ListQuery;
@@ -59,6 +61,10 @@ final class ResourceController
             'subtitle' => $screen->subtitle($record),
             'sections' => $screen->detail($record, $user),
             'actions' => $this->describe($screen, $user, $record),
+            // Histórico na ficha: registro auditado e quem vê a auditoria (super administrador, ADR-022).
+            'history' => in_array(Audited::class, class_uses_recursive($record), true) && $user->can('system.panel')
+                ? ['type' => AuditLogger::typeOf($record), 'id' => (string) $record->getKey()]
+                : null,
         ]]);
     }
 

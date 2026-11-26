@@ -33,6 +33,14 @@ export const SCREENS: Screen[] = [
     description: 'O que cada perfil pode ver e fazer. Permissão nova aparece aqui sozinha.',
     permission: 'roles.view',
   },
+  {
+    path: '/sistema/auditoria',
+    resource: 'auditoria',
+    title: 'Auditoria',
+    description: 'Quem fez o quê, quando e de onde. Só o super administrador vê.',
+    empty: 'Nada registrado com esse filtro.',
+    permission: 'system.panel',
+  },
 ];
 
 export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {

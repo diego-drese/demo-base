@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import {
+  type AuditEntry,
   type Select2Page,
   type SelectOption,
   type TableColumn,
   type TableRow,
   UiAlert,
+  UiAuditHistory,
   UiBadge,
   UiButton,
   UiCard,
@@ -70,6 +72,21 @@ const permissionGroups = [
   { label: 'Administração', options: [{ value: 'users.view', label: 'Ver usuários' }, { value: 'users.manage', label: 'Cadastrar e alterar usuários' }, { value: 'roles.view', label: 'Ver perfis' }] },
 ];
 const chosenPermissions = ref<string[]>(['contacts.view']);
+
+const auditEntries: AuditEntry[] = [
+  {
+    id: 2,
+    when: '2026-11-26T14:32:00-03:00',
+    actor: 'Ana Souza',
+    action: 'Usuário: alteração',
+    changes: [
+      { field: 'Nome', before: 'Bia', after: 'Bia Lima' },
+      { field: 'Perfil', before: 'Vendas', after: 'Suporte' },
+    ],
+    details: [],
+  },
+  { id: 1, when: '2026-11-26T09:05:00-03:00', actor: 'Bia Lima', action: 'Entrou', changes: [], details: [{ label: 'Forma de entrar', value: 'senha' }, { label: 'Aparelho', value: 'Chrome no macOS' }] },
+];
 
 const kinds: SelectOption[] = [
   { value: 'person', label: 'Pessoa física', hint: 'CPF' },
@@ -239,6 +256,10 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
       <UiCard title="Vários em grupos" description="UiCheckboxGroups: marcar o grupo todo, contagem e busca. É o das permissões na tela de perfis.">
         <UiCheckboxGroups v-model="chosenPermissions" :groups="permissionGroups" />
         <p class="mt-3 text-sm text-secondary">Valor: <code>{{ JSON.stringify(chosenPermissions) }}</code></p>
+      </UiCard>
+
+      <UiCard title="Histórico" description="UiAuditHistory: quem fez o quê e quando, com o antes → depois. Na ficha de um Resource auditado ele aparece sozinho para o super administrador.">
+        <UiAuditHistory :entries="auditEntries" />
       </UiCard>
 
       <!-- Editor -->

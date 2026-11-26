@@ -51,11 +51,26 @@ outro.
 2. Se não tem: um super administrador abre a ficha da pessoa em Administração → Usuários → **Zerar MFA**. Ela sai de
    todos os aparelhos e, ao entrar, configura de novo (se for obrigatória para ela).
 
+## Auditar um model
+1. `use Audited;` no model (`App\Domain\Shared\Audit\Audited`). Criar, alterar e apagar passam a ser gravados, com o
+   antes → depois.
+2. Opcional, no model:
+   - `protected array $auditIgnored = ['views'];` para colunas que mudam sozinhas;
+   - `protected array $auditRelations = ['city_id' => City::class];` para gravar o nome, não o número;
+   - `auditLabel(): string` para o nome do registro (padrão: `name`, `title`, `email`...).
+3. Em `config/audit.php`: o tipo em `types` (ex.: `'contact' => 'Contato'`) e os campos em `fields`.
+4. Pronto: a ficha da tela Resource ganha o **Histórico** para o super administrador.
+
+Algo com sentido próprio (aprovou, enviou, baixou): na Action,
+`app(AuditLogger::class)->record('contact.approved', $contact, metadata: ['motivo' => ...]);` e o rótulo em
+`config/audit.php` (`actions`). Nunca ponha senha, token ou documento inteiro em `metadata`.
+
 ## Proteger uma tela do app
 - Toda rota do app exige login, exceto as marcadas com `meta: { public: true }` em `apps/web/src/router.ts`.
 - Exigir uma permissão: `meta: { permission: 'contacts.view' }` na rota. Quem não tem vai para o Início. A API barra de novo:
   a tela só esconde.
 - Mostrar ou esconder um botão: `useSessionStore().can('contacts.manage')`.
+- Tela só do super administrador: `permission: 'system.panel'` (nem o Administrador passa).
 
 ## Mandar um e-mail
 1. Uma classe em `app/Domain/<Modulo>/Mail/` que estende `Mailable` e **implementa `ShouldQueue`**.
