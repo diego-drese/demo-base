@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Territory;
 
 use App\Domain\Territory\Ports\IbgeSource;
+use App\Domain\Territory\Ports\PlaceNames;
 use App\Infrastructure\Ibge\IbgeHttpSource;
 use App\Support\Modules\Module;
 
@@ -21,6 +22,6 @@ final class TerritoryModule extends Module
 
     public function bindings(): array
     {
-        return [IbgeSource::class => IbgeHttpSource::class];
+        return [IbgeSource::class => IbgeHttpSource::class, PlaceNames::class => EloquentPlaceNames::class];
     }
 }

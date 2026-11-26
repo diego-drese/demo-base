@@ -30,9 +30,15 @@ jobs:
             exit 1
           fi
 
+  # Cada job roda duas vezes: com o exemplo Contatos e sem ele (make remove-example), para provar que a casca não
+  # depende do exemplo (ADR-026). O nome do "com" é o que as regras das branches exigem.
   api:
-    name: API (PHP 8.4 · MySQL 8.4 · Redis 7)
+    name: ${{ matrix.exemplo == 'com' && 'API (PHP 8.4 · MySQL 8.4 · Redis 7)' || 'API sem o exemplo' }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        exemplo: [com, sem]
     defaults:
       run:
         working-directory: apps/api
@@ -68,6 +74,11 @@ jobs:
           extensions: pdo_mysql, redis, intl, zip, bcmath, pcntl, gd, exif
           coverage: none
 
+      - name: Tirar o exemplo
+        if: matrix.exemplo == 'sem'
+        working-directory: .
+        run: infra/scripts/remove-example.sh --sim
+
       - name: Composer install
         run: composer install --prefer-dist --no-interaction --no-progress
 
@@ -81,12 +92,20 @@ jobs:
         run: php artisan test
 
   js:
-    name: Fronts e pacotes (Node 22 · pnpm)
+    name: ${{ matrix.exemplo == 'com' && 'Fronts e pacotes (Node 22 · pnpm)' || 'Fronts sem o exemplo' }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        exemplo: [com, sem]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Tirar o exemplo
+        if: matrix.exemplo == 'sem'
+        run: infra/scripts/remove-example.sh --sim
 
       - uses: pnpm/action-setup@v6
 

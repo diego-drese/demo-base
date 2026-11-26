@@ -73,6 +73,14 @@ docs/         Esta documentação.
 | `POST /api/v1/me/profile`, `PUT /api/v1/me/password` | nome e foto; trocar a senha |
 | `GET`/`DELETE /api/v1/me/sessions`, `DELETE /api/v1/me/sessions/{id}` | aparelhos: listar, encerrar os outros, encerrar um |
 
+## Exemplo Contatos (módulo Example, ADR-026)
+- Um cadastro completo para copiar:
+  - módulo `Example` com a regra (`SaveContact`: CPF/CNPJ válido e sem repetir, HTML limpo, foto privada);
+  - a tela Resource "Contatos", com todos os tipos de campo, e o "Painel de contatos" com números e gráficos;
+  - os testes.
+- Estado e cidade vêm do Territory pela porta `PlaceNames` (um módulo não usa os models do outro).
+- `make seed-example` cria 60 contatos no dev; `make remove-example` tira tudo. O CI testa a casca com e sem o exemplo.
+
 ## Portal do cliente (ADR-025)
 - **Quem é quem:**
   - cliente: `portal_users`, guard `portal`, app `apps/portal`, API em `/api/v1/portal/*`;

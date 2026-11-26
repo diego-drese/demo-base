@@ -19,6 +19,8 @@ return [
         UsersScreen::class,
         RolesScreen::class,
         PortalUsersScreen::class,
+        // Exemplo (ADR-026): nome em texto para o make remove-example tirar a linha inteira.
+        'App\Http\Panel\Resources\Example\ContactsScreen', // [exemplo]
         AuditScreen::class,
     ],
 

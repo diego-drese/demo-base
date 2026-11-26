@@ -15,4 +15,5 @@ return [
     IdentityModule::class,
     AuditModule::class,
     TerritoryModule::class,
+    'App\Domain\Example\ExampleModule', // [exemplo] (nome em texto: o make remove-example tira a linha)
 ];

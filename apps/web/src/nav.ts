@@ -6,6 +6,15 @@ import type { NavGroup } from '@demo-base/ui';
 
 export const NAV: NavGroup[] = [
   { label: 'Geral', items: [{ label: 'Início', to: '/' }] },
+  // [exemplo:inicio]
+  {
+    label: 'Cadastros',
+    items: [
+      { label: 'Contatos', to: '/cadastros/contatos', permission: 'example.contacts.view' },
+      { label: 'Painel de contatos', to: '/cadastros/painel-de-contatos', permission: 'example.contacts.view' },
+    ],
+  },
+  // [exemplo:fim]
   {
     label: 'Administração',
     items: [

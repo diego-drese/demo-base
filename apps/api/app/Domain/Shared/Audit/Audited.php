@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * O model pode declarar:
  * - `protected array $auditIgnored = ['views']`: colunas que mudam sozinhas e não interessam;
  * - `protected array $auditRelations = ['role_id' => Role::class]`: grava o nome do registro ligado, não o número;
- * - `auditLabel(): string`: o nome do registro na auditoria (padrão: name, title, email...).
+ * - `auditLabel(): string`: o nome do registro na auditoria (padrão: name, title, email...);
+ * - `auditValue(string $key, mixed $value): mixed`: o valor como a pessoa entende (código da cidade → nome).
  * Senha, segredos e tokens nunca entram (AuditLogger::sensitive).
  *
  * @mixin Model
@@ -82,6 +83,10 @@ trait Audited
                 continue;
             }
             $current = $value($key);
+            // O model pode traduzir um valor (ex.: o código da cidade vira o nome, por uma porta de outro módulo).
+            if (method_exists($this, 'auditValue')) {
+                $current = $this->auditValue($key, $current);
+            }
             if (isset($relations[$key]) && $current !== null) {
                 $related = $relations[$key]::query()->find($current);
                 $current = $related === null ? '#'.$current : (AuditLogger::labelOf($related) ?? '#'.$current);

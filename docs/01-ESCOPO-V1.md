@@ -70,7 +70,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - No `apps/web`, a tela Clientes do portal (Resource).
 - Google desligado por padrão.
 
-## 12. Exemplo "Contatos"
+## 12. Exemplo "Contatos" — FEITO (2026-11-26, ADR-026)
 - Resource com todos os campos.
 - Painel com gráficos.
 - `make remove-example`.

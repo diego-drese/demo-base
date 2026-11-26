@@ -386,3 +386,25 @@ que exige, e sessões por dispositivo).
   - no mesmo navegador, a sessão do portal recebe 401 nas rotas da equipe; o app da equipe seguiu normal.
 
 **Próximo passo:** bloco 12 (exemplo "Contatos", `make remove-example` e painel com gráficos).
+
+## 2026-11-26 — Bloco 12 (Exemplo Contatos)
+
+- O PR #11 entrou na `homolog` por squash merge. O bloco 12 está na branch `bloco-12`.
+- **Exemplo Contatos** (ADR-026):
+  - módulo `Example` (model, enum, CPF/CNPJ, `SaveContact`, `ContactsSummary`);
+  - tela Resource "Contatos" com todos os tipos de campo;
+  - "Painel de contatos" com `UiStatCard` e `UiChart`; `make seed-example`.
+- **Porta nova `Territory\Ports\PlaceNames`** e o gancho `auditValue()` do `Audited`: o histórico mostra o nome da
+  cidade, não o código.
+- **`make remove-example`** + CI com e sem o exemplo.
+  - Testado de verdade: depois da remoção, 93 testes da API, 136 do front, lint e build passaram.
+  - Na primeira tentativa, a remoção quebrou o `config/screens.php`: o Pint tinha levado o comentário `// [exemplo]`
+    para outro `use`. Agora esses registros usam o nome da classe em texto.
+- Receitas novas/revistas em `docs/PADROES.md`: tela Resource (agora aponta para o Contatos), painel com gráficos,
+  tirar o exemplo.
+- Conferido:
+  - 99 testes da API e 142 do front;
+  - no Chrome: o painel com os 4 números e os 3 gráficos; Novo contato com CEP 88010-000 preencheu rua, bairro, Santa
+    Catarina e Florianópolis; salvo e listado.
+
+**Próximo passo:** bloco 13 (consolidar a documentação, `make docs-bundle` final e testar `make new-project`).
