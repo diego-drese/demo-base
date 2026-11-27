@@ -11,6 +11,7 @@ use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\LoginLink;
 use App\Domain\Notifications\Ports\Notifier;
 use App\Domain\Shared\Audit\AuditLogger;
+use App\Support\Time\LocalTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -42,7 +43,7 @@ final class LogIn
             // Aparelho novo para quem já tinha entrado de outro: aviso no sino, por e-mail e no push, com "Não fui eu"
             // (link de uso único, 7 dias). ADR-021/029.
             [$token] = $this->links->issue($user, LoginLink::REVOKE_SESSION, 60 * 24 * 7, $session->id);
-            $when = now()->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i');
+            $when = app(LocalTime::class)->format(now());
             app(Notifier::class)->notify(
                 'security.new_device',
                 [$user],

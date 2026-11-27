@@ -39,6 +39,8 @@ make admin-create EMAIL=fulano@empresa.com.br
 
 ## 5. Começar o negócio
 - Trocar as cores em `packages/brand/tokens.css`.
+- **Fuso:** escolher o `APP_DISPLAY_TIMEZONE` do `apps/api/.env` (ex.: `America/Mexico_City`). O banco continua em
+  UTC; não há o que configurar no MySQL (ADR-033).
 - Se o projeto não usar o portal do cliente:
   - apagar `apps/portal`;
   - tirar o serviço `portal` do `compose.yaml` e o `portal.<slug>.localhost` do `infra/proxy-hosts.json`;

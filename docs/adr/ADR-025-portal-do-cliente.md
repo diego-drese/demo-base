@@ -59,6 +59,7 @@ próprios), ADR-009 (o que o portal traz, Google) e ADR-010 (Google só pelo `.e
 - **Horas 3 h adiantadas** (do bloco 7): as datas que o MySQL preenchia sozinho (`CURRENT_TIMESTAMP`) saíam em UTC; as
   do Laravel, no horário de Brasília.
   - Agora a conexão com o MySQL usa o mesmo fuso do Laravel (`config/database.php`, `timezone`).
+  - **Substituído pelo ADR-033:** o Laravel e a conexão passaram a ser sempre UTC.
   - As sessões por aparelho gravam as datas pelo Laravel.
   - Há um teste.
 - **Desativar em lote não entrava na auditoria** (era um update direto no banco). Agora salva um por um.

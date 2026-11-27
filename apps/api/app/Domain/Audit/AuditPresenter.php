@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Audit;
 
 use App\Domain\Shared\Audit\AuditEvent;
+use App\Support\Time\LocalTime;
 use Illuminate\Support\Carbon;
 
 /**
@@ -122,7 +123,7 @@ final class AuditPresenter
             is_bool($value) => $value ? 'Sim' : 'Não',
             is_array($value) && array_is_list($value) => implode(', ', array_map(fn ($one) => $this->value($one), $value)),
             is_array($value) => (string) json_encode($value, JSON_UNESCAPED_UNICODE),
-            is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/', $value) === 1 => Carbon::parse($value)->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i'),
+            is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/', $value) === 1 => app(LocalTime::class)->format(Carbon::parse($value)),
             default => (string) $value,
         };
     }

@@ -17,6 +17,7 @@ use App\Http\Panel\Resources\Terms\Actions\DiscardDraftAction;
 use App\Http\Panel\Resources\Terms\Actions\EditDraft;
 use App\Http\Panel\Resources\Terms\Actions\PublishDraft;
 use App\Http\Panel\Resources\Terms\Actions\ViewAcceptances;
+use App\Support\Time\LocalTime;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -106,7 +107,7 @@ final class TermsScreen extends Resource
             'mandatory' => $record->mandatory ? self::badge('Obrigatório', 'warning') : self::badge('Informativo'),
             'current' => $current === null
                 ? ['text' => 'Nenhuma', 'sub' => 'Só rascunho']
-                : ['text' => 'Versão '.$current->number, 'sub' => $current->published_at?->setTimezone((string) config('app.timezone'))->format('d/m/Y').($record->draft !== null ? ' · com rascunho' : '')],
+                : ['text' => 'Versão '.$current->number, 'sub' => app(LocalTime::class)->format($current->published_at, 'd/m/Y').($record->draft !== null ? ' · com rascunho' : '')],
             'accepted' => $current === null ? '—' : $this->acceptedText($record, $current),
         ];
     }

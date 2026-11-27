@@ -283,6 +283,28 @@ Toda tela tem a sua; o teste barra a que não tem (ADR-032).
    `config/help.php` → `pages`.
 5. **Portal:** o mesmo, em `resources/manual/portal/`.
 
+## Datas e fusos (gravar, mostrar, filtrar)
+O banco e o Laravel são UTC; a pessoa vê e digita no fuso dela (ADR-033). Passe sempre pelo `LocalTime`:
+```php
+use App\Support\Time\LocalTime;
+
+$time = app(LocalTime::class);
+$model->starts_at = Field::moment($data['starts_at']);   // hora digitada (local) → UTC
+$time->format($model->starts_at);                        // "24/11/2026 14:30" no fuso de quem vê
+$time->now()->startOfMonth()->utc();                     // "este mês" é o mês local; compare em UTC
+$query->where('created_at', '>=', $time->dayStart('2026-11-24'));
+```
+- **Nunca grave um Carbon em fuso local.** O Eloquent não converte, só formata. Termine com `->utc()`.
+- **Na API, mande o instante em UTC** (`Resource::dateTime()`, ISO). O front mostra com `formatDateTime()`, no fuso
+  que veio do `/me`.
+- **Data sem hora** (nascimento, vencimento): coluna `date`, `Field::date`, sem conversão nenhuma.
+- **Tarefa agendada com hora marcada:** `->dailyAt('02:00')->timezone($local)` no `routes/console.php`.
+- **Fuso por pessoa ou por cliente:**
+  - crie uma classe que estende `LocalTime` e troca o `zone()` (ex.: o fuso do perfil da pessoa);
+  - faça o bind dela no `AppServiceProvider`.
+  - O `/me` já manda o fuso para o app.
+- O fuso da instalação é o `APP_DISPLAY_TIMEZONE` no `.env`. Não existe `APP_TIMEZONE`: o Laravel é sempre UTC.
+
 ## Pôr uma tela no menu
 O menu vem da API (ADR-031); não existe mais lista de menu no front.
 1. **Tela Resource:** já entra sozinha. Ajuste no Resource:

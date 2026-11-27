@@ -9,6 +9,7 @@ import UiSelect from '../components/UiSelect.vue';
 import UiSelect2 from '../components/UiSelect2.vue';
 import UiTextarea from '../components/UiTextarea.vue';
 import UiIconPicker from '../components/UiIconPicker.vue';
+import { toLocalInput } from '../utils/dates';
 import { optionsSource } from './optionsSource';
 import type { FieldInfo } from './types';
 
@@ -38,7 +39,13 @@ const waiting = computed(() => {
 });
 
 const text = computed({
-  get: () => (model.value === null || model.value === undefined ? '' : (model.value as string | number)),
+  get: () => {
+    if (model.value === null || model.value === undefined) return '';
+    // Data e hora: a API manda o instante em UTC; o campo mostra a hora local da pessoa (ADR-033).
+    if (props.field.type === 'datetime' && typeof model.value === 'string' && /[zZ]|[+-]\d{2}:?\d{2}$/.test(model.value)) return toLocalInput(model.value);
+
+    return model.value as string | number;
+  },
   set: (value: string | number | null | undefined) => (model.value = value),
 });
 const htmlType = computed(() => ({ email: 'email', date: 'date', datetime: 'datetime-local', number: 'number' })[props.field.type as string] ?? 'text');
