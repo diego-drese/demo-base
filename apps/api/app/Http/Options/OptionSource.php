@@ -22,6 +22,16 @@ abstract class OptionSource
     /** Chave na API e no Field::select2(..., 'chave'). Ex.: "cities". */
     abstract public static function key(): string;
 
+    /**
+     * Grupo de cache (config/app_cache.php) para as respostas desta fonte, ou null (sem cache). Só para listas que são
+     * iguais para todo mundo e quase nunca mudam (ex.: estados e cidades): a resposta é guardada pelos parâmetros e pela
+     * busca, sem olhar quem pediu (ADR-035).
+     */
+    public function cacheGroup(): ?string
+    {
+        return null;
+    }
+
     /** Permissão para usar a fonte. Null = qualquer pessoa logada. */
     public function permission(): ?string
     {

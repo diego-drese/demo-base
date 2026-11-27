@@ -27,6 +27,12 @@ final class CitiesOptions extends OptionSource
         return ['states'];
     }
 
+    /** Lista do IBGE, igual para todos: fica no cache (o ibge:sync limpa). */
+    public function cacheGroup(): ?string
+    {
+        return 'territorio';
+    }
+
     public function query(User $user, array $params): Builder
     {
         return City::query()->with('state')

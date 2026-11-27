@@ -636,3 +636,29 @@ entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
   - a coluna "Situação" não dizia de onde vinha a permissão. Entrou a coluna **Origem** (rota, tela, módulo ou config),
     com filtro, nas telas Permissões e Menus.
 
+
+## 2026-11-27 — Blocos 19, 20 e 21 (datas em UTC, instalar como app, cache)
+- **Bloco 19, rodada 10 → ADR-033:**
+  - banco e Laravel sempre em UTC; o fuso de exibição é o `APP_DISPLAY_TIMEZONE`;
+  - toda conversão passa pelo `LocalTime`, e a API manda em UTC com o fuso no `/me`;
+  - **defeito achado pelo teste:** o horário comercial das notificações gravava a hora local como UTC (o Eloquent não
+    converte o fuso ao gravar).
+- **Bloco 20, rodada 11 → ADR-034:**
+  - manifesto e ícones do app gerados pela API a partir da aparência (PNG de 4 a 10 KB, gerados uma vez por versão);
+  - convite no rodapé ("Agora não" por 7 dias), cartão em Meu perfil, tela "Sem conexão" e a ajuda "Instalar como
+    app";
+  - no Chrome, o navegador reconheceu o app como instalável.
+- **Bloco 21, pedido direto → ADR-035:** cache sempre no Redis.
+  - Medido antes: na tela Usuários, a lista de perfis saía 7 vezes por requisição; o perfil da pessoa ia ao banco em
+    toda conferência de permissão.
+  - 9 grupos com versão na chave, limpos sozinhos quando o dado muda (depois do commit) e por todo `migrate`.
+  - Plataforma → Cache para o super administrador, e `make cache-clear`.
+  - Tirados os stores de arquivo e de banco, e a tabela `cache`.
+- **Merges:**
+  - o #28 tinha entrado na `main` por squash, e a `homolog` → `main` passou a conflitar no diário;
+  - o #35 trouxe a `main` para a `homolog` (merge commit, sem mudar arquivo);
+  - o #33 levou os blocos 17 a 20 para a `main`.
+- **Demonstração:** recebeu os blocos 19 e 20; o banco recomeçou do zero (UTC).
+
+**Próximo passo:** levar o bloco 21 para o Demonstração e testar lá a tela de Cache; depois, o primeiro projeto de
+verdade.

@@ -55,6 +55,7 @@ final class NotificationsController
     {
         $me = $this->me($request);
         Notification::query()->of($me->accountType(), $me->getAuthIdentifier())->whereKey($id)->whereNull('read_at')->update(['read_at' => now()]);
+        Notification::forgetUnread($me->accountType(), $me->getAuthIdentifier());
 
         return response()->json(['data' => ['unread' => $this->unread($me)]]);
     }
@@ -63,6 +64,7 @@ final class NotificationsController
     {
         $me = $this->me($request);
         Notification::query()->of($me->accountType(), $me->getAuthIdentifier())->whereNull('read_at')->update(['read_at' => now()]);
+        Notification::forgetUnread($me->accountType(), $me->getAuthIdentifier());
 
         return response()->json(['data' => ['unread' => 0]]);
     }
@@ -141,6 +143,6 @@ final class NotificationsController
 
     private function unread(Recipient $me): int
     {
-        return Notification::query()->of($me->accountType(), $me->getAuthIdentifier())->whereNull('read_at')->count();
+        return Notification::unreadCount($me->accountType(), $me->getAuthIdentifier());
     }
 }

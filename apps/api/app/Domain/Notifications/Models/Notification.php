@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Models;
 
+use App\Support\Cache\AppCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -48,6 +49,25 @@ final class Notification extends Model
      * @param  Builder<self>  $query
      * @return Builder<self>
      */
+    /** Quantas a pessoa ainda não leu, do cache (o sino pergunta a cada 30 s; grupo "notificacoes", ADR-035). */
+    public static function unreadCount(string $type, int|string $id): int
+    {
+        return (int) AppCache::remember('notificacoes', "unread:{$type}:{$id}", static fn (): int => self::query()->of($type, $id)->whereNull('read_at')->count());
+    }
+
+    /** Chegou, foi lida ou saiu uma notificação da pessoa: o número do sino é contado de novo. */
+    public static function forgetUnread(string $type, int|string $id): void
+    {
+        AppCache::forget('notificacoes', "unread:{$type}:{$id}");
+    }
+
+    protected static function booted(): void
+    {
+        self::created(static fn (self $notification) => self::forgetUnread($notification->recipient_type, $notification->recipient_id));
+        self::updated(static fn (self $notification) => self::forgetUnread($notification->recipient_type, $notification->recipient_id));
+        self::deleted(static fn (self $notification) => self::forgetUnread($notification->recipient_type, $notification->recipient_id));
+    }
+
     public function scopeOf(Builder $query, string $type, int|string $id): Builder
     {
         return $query->where('recipient_type', $type)->where('recipient_id', $id);

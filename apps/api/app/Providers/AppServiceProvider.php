@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Support\Cache\AppCache;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Routing\Route;
@@ -25,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Cache sempre no Redis (ADR-035): arquivo ou banco não sobem. Os testes usam o "array" (memória).
+        $store = (string) config('cache.default');
+        if ($store !== 'redis' && ! ($store === 'array' && $this->app->runningUnitTests())) {
+            throw new \RuntimeException("CACHE_STORE={$store}: o cache deste sistema é sempre o Redis (ADR-035).");
+        }
+
         // Uma rota declara a permissão que exige, com grupo e rótulo para a tela de perfis (ADR-010):
         //   Route::get(...)->permission('reports.view', 'Relatórios', 'Ver relatórios');
         // Aplica o `can:` e registra no catálogo (permissions:sync).
@@ -36,8 +43,12 @@ class AppServiceProvider extends ServiceProvider
             return $this;
         });
 
-        // O catálogo de permissões se atualiza sozinho no fim de toda migration (dev, testes e deploy).
-        Event::listen(MigrationsEnded::class, fn () => Artisan::call('permissions:sync'));
+        // O catálogo de permissões se atualiza sozinho no fim de toda migration (dev, testes e deploy). O cache da aplicação
+        // é limpo junto: código novo pode guardar os dados de outro jeito (ADR-035).
+        Event::listen(MigrationsEnded::class, function (): void {
+            Artisan::call('permissions:sync');
+            AppCache::forgetAll();
+        });
 
         // /up só responde 200 com o MySQL e o Redis acessíveis.
         Event::listen(DiagnosingHealth::class, function (): void {

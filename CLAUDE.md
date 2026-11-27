@@ -29,6 +29,8 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
   menu no front. Permissão sem rota vai no `permissions()` do módulo.
 - Datas (ADR-033): banco e Laravel sempre em UTC; o fuso de quem usa só entra pelo `App\Support\Time\LocalTime`
   (ler o que se digita, mostrar, filtrar por dia). Nunca grave um Carbon em fuso local.
+- Cache sempre no Redis, pelo `AppCache` e um grupo em `config/app_cache.php` (ADR-035), limpo onde o dado muda.
+  Nunca em arquivo ou banco; nunca a pessoa logada.
 - Toda tela tem a sua ajuda (`resources/manual/<app>/telas/<chave>.md`, ADR-032): tela nova = texto novo.
 - `declare(strict_types=1)` em `app/`. Recusa do domínio é `DomainException` com a mensagem para a pessoa.
 - Front fala com a API só pelo `@demo-base/api-client`. Componentes só de `@demo-base/ui`. Só cores semânticas.
@@ -45,7 +47,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 <!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
-- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-034).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-035).
 - Fontes de código para reaproveitar (ler antes de escrever):
   - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
   - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;
