@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
  * Um campo de formulário de uma ação ou do cadastro de um Resource (base: rodaro). O servidor descreve e valida; a
  * tela só desenha (FieldInput.vue, com os componentes de @demo-base/ui). Cada tipo vira um componente:
  *
- *   text/email → UiField · mask → UiField com máscara (só dígitos) · textarea → UiTextarea · richtext → UiRichText
+ *   text/email → UiField · mask → UiField com máscara (só dígitos) · textarea/markdown → UiTextarea · richtext → UiRichText
  *   date/datetime → UiField de data · money → UiMoneyInput (CENTAVOS) · number · select → UiSelect
  *   select2 → UiSelect2 (busca no servidor, /api/v1/options/{fonte}) · boolean · file · note (só texto)
  */
@@ -68,6 +68,16 @@ final class Field
     }
 
     /** Texto formatado (UiRichText). Limpe com App\Support\SafeHtml::clean() antes de salvar. */
+    /**
+     * Texto em Markdown (UiTextarea grande, letra de código): para textos longos com formatação mínima, como os termos.
+     * Quem mostra converte com Str::markdown e limpa com SafeHtml (veja Domain/Terms/TermsText).
+     */
+    public static function markdown(string $key, string $label, int $max = 200000): self
+    {
+        return (new self($key, $label, 'textarea'))->rules(['string', 'max:'.$max])->with(['rows' => 18, 'monospace' => true])
+            ->help('# Título · ## Subtítulo · **negrito** · _itálico_ · "- " no começo da linha faz uma lista, "1. " uma lista numerada · "> " citação · linha em branco separa os parágrafos.');
+    }
+
     public static function richtext(string $key, string $label, int $max = 1000000): self
     {
         return (new self($key, $label, 'richtext'))->rules(['string', 'max:'.$max]);

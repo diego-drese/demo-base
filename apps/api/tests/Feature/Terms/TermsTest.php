@@ -74,7 +74,7 @@ final class TermsTest extends TestCase
             $this->actingAs($this->super)->postJson('/api/v1/resources/termos/actions/novo', ['name' => $name, 'audience' => $audience, 'mandatory' => $mandatory])->assertOk();
             $document = TermDocument::query()->where('name', $name)->firstOrFail();
         }
-        $this->actingAs($this->super)->postJson('/api/v1/resources/termos/actions/rascunho', ['ids' => [$document->id], 'body' => '<p>Texto de '.$name.' '.Str::random(6).'</p><script>alert(1)</script>', 'summary' => $summary])->assertOk();
+        $this->actingAs($this->super)->postJson('/api/v1/resources/termos/actions/rascunho', ['ids' => [$document->id], 'body' => "Texto de {$name} **importante** ".Str::random(6)."\n\n<script>alert(1)</script>", 'summary' => $summary])->assertOk();
         $this->actingAs($this->super)->postJson('/api/v1/resources/termos/actions/publicar', ['ids' => [$document->id], 'channels' => $channels])->assertOk();
 
         return $document->fresh();
@@ -104,6 +104,7 @@ final class TermsTest extends TestCase
     {
         $this->assertSame(['Política de privacidade', 'Termos de uso'], TermDocument::query()->orderBy('name')->pluck('name')->all());
         $this->assertSame(2, TermVersion::query()->whereNull('number')->count());
+        $this->assertStringStartsWith('# Termos de uso', TermVersion::query()->whereNull('number')->orderBy('id')->firstOrFail()->body);
 
         $ana = User::factory()->create();
         $this->loggedIn($ana);
@@ -124,7 +125,7 @@ final class TermsTest extends TestCase
         $document = $this->publish('Contrato do portal', 'portal_user', summary: 'Primeira versão.');
         $first = $document->currentVersion;
         $this->assertSame(1, $first->number);
-        $this->assertStringNotContainsString('<script>', $first->body, 'O HTML do editor é limpo.');
+        $this->assertStringStartsWith('Texto de Contrato do portal **importante**', $first->body, 'A versão guarda o Markdown.');
         $this->assertSame('contrato-do-portal', $document->slug);
 
         $this->assertThrows(fn () => $first->forceFill(['body' => '<p>outro</p>'])->save(), LogicException::class, 'Uma versão publicada não muda');
@@ -138,6 +139,9 @@ final class TermsTest extends TestCase
         $this->getJson('/api/v1/terms/contrato-do-portal')->assertNotFound();
         $this->getJson('/api/v1/portal/terms/contrato-do-portal')->assertOk()
             ->assertJsonPath('data.version.number', 2)->assertJsonPath('data.current', true)->assertJsonCount(2, 'data.versions');
+        $html = $this->getJson('/api/v1/portal/terms/contrato-do-portal')->json('data.version.body');
+        $this->assertStringContainsString('<strong>importante</strong>', $html, 'O Markdown vira HTML com formatação mínima.');
+        $this->assertStringNotContainsString('<script>', $html, 'HTML digitado no Markdown vira texto.');
         $this->getJson('/api/v1/portal/terms/contrato-do-portal/1')->assertOk()
             ->assertJsonPath('data.version.summary', 'Primeira versão.')->assertJsonPath('data.current', false);
 
@@ -208,7 +212,7 @@ final class TermsTest extends TestCase
             $this->accept($who, $document);
         }
 
-        $this->actingAs($this->super)->postJson('/api/v1/resources/termos/actions/rascunho', ['ids' => [$document->id], 'body' => '<p>Nova política</p>', 'summary' => 'Agora guardamos o IP.'])->assertOk();
+        $this->actingAs($this->super)->postJson('/api/v1/resources/termos/actions/rascunho', ['ids' => [$document->id], 'body' => 'Nova política', 'summary' => 'Agora guardamos o IP.'])->assertOk();
         $detail = $this->actingAs($this->super)->getJson('/api/v1/resources/termos/'.$document->id)->assertOk();
         $publish = collect($detail->json('data.actions'))->firstWhere('key', 'publicar');
         $labels = array_column($publish['fields'], 'label');

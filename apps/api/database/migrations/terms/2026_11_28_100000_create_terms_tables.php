@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 /*
  * Central de termos e políticas (ADR-030).
  * - term_documents: cada documento ("Termos de uso"), para qual front vale e se o aceite é obrigatório;
- * - term_versions: o texto de cada versão. `number` nulo = rascunho; publicada não muda mais;
+ * - term_versions: o texto de cada versão, em Markdown. `number` nulo = rascunho; publicada não muda mais;
  * - term_acceptances: a prova do aceite (quem, qual versão, quando, IP, aparelho). Nada se apaga. Quem aceitou é
  *   guardado como tipo + id, com o nome e o e-mail do momento, sem chave estrangeira para as tabelas do Identity.
  *
@@ -75,7 +75,7 @@ return new class extends Migration
             ]);
             DB::table('term_versions')->insert([
                 'document_id' => $id,
-                'body' => "<h2>{$name}</h2><p>Escreva aqui o texto. Este é um rascunho: só passa a valer depois de publicado em Plataforma → Termos e políticas.</p>",
+                'body' => "# {$name}\n\nEscreva aqui o texto, em Markdown. Este é um rascunho: só passa a valer depois de publicado em Plataforma → Termos e políticas.",
                 'created_at' => $now, 'updated_at' => $now,
             ]);
         }

@@ -10,6 +10,7 @@ use App\Domain\Terms\Enums\Audience;
 use App\Domain\Terms\Models\TermDocument;
 use App\Domain\Terms\Models\TermVersion;
 use App\Domain\Terms\Ports\PendingTerms;
+use App\Domain\Terms\TermsText;
 use App\Http\Controllers\Api\V1\Identity\AccountType;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -69,7 +70,7 @@ final class TermsController
         $pending = $terms->pending($user->accountType(), (int) $user->getAuthIdentifier());
         $bodies = TermVersion::query()->whereKey(array_column($pending, 'version_id'))->pluck('body', 'id');
 
-        return response()->json(['data' => array_map(static fn (array $term) => [...$term, 'body' => $bodies[$term['version_id']] ?? ''], $pending)]);
+        return response()->json(['data' => array_map(static fn (array $term) => [...$term, 'body' => TermsText::html((string) ($bodies[$term['version_id']] ?? '')), 'markdown' => $bodies[$term['version_id']] ?? ''], $pending)]);
     }
 
     public function accept(Request $request, int $version, AcceptVersion $accept): JsonResponse
@@ -104,7 +105,8 @@ final class TermsController
             'number' => $version->number,
             'summary' => $version->summary,
             'published_at' => $version->published_at?->toIso8601String(),
-            ...($withBody ? ['body' => $version->body] : []),
+            // `body` é o HTML pronto para mostrar; `markdown`, o texto original (para um app que renderiza o próprio).
+            ...($withBody ? ['body' => TermsText::html($version->body), 'markdown' => $version->body] : []),
         ];
     }
 }
