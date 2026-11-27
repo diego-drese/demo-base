@@ -82,6 +82,20 @@ watch(
   { immediate: true },
 );
 watch([page, pageSize], () => void load());
+// O app usa este mesmo componente em todas as telas Resource: ao ir de uma para outra (Documentos → Aceites), o Vue o
+// reaproveita e só troca o `resource`. Começa do zero e carrega a lista da tela nova.
+watch(
+  () => props.resource,
+  () => {
+    rows.value = [];
+    meta.value = null;
+    selected.value = [];
+    running.value = null;
+    outcome.value = null;
+    if (page.value !== 1) page.value = 1;
+    else void load();
+  },
+);
 
 const situation = computed({
   get: () => query.value.situacao ?? meta.value?.situation ?? '',
