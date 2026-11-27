@@ -11,6 +11,8 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Notifications\Enums\Channel;
 use App\Domain\Notifications\Models\Delivery;
 use App\Domain\Notifications\Models\Notification;
+use App\Domain\Notifications\Models\PushSubscription;
+use App\Domain\Notifications\Ports\PushSender;
 use App\Domain\Terms\Acceptors;
 use App\Domain\Terms\Actions\AcceptVersion;
 use App\Domain\Terms\Jobs\AnnounceVersionBatchJob;
@@ -39,6 +41,24 @@ final class TermsTest extends TestCase
         parent::setUp();
         Mail::fake();
         Cache::flush();
+        // Push ligado na instalação (a CI não tem chaves VAPID): os canais oferecidos são e-mail e push.
+        $this->app->instance(PushSender::class, new class implements PushSender
+        {
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function publicKey(): ?string
+            {
+                return 'chave-publica';
+            }
+
+            public function send(PushSubscription $subscription, array $payload): string
+            {
+                return 'sent';
+            }
+        });
         $this->super = User::factory()->create(['name' => 'Técnico']);
         $this->super->forceFill(['is_superadmin' => true])->save();
     }
