@@ -20,9 +20,9 @@ export const useMenuStore = defineStore('menu', {
     /** Carrega o menu da pessoa (de novo só se trocou de pessoa ou se `force`). */
     async load(userId: number, force = false): Promise<void> {
       if (!force && this.loadedFor === userId) return;
-      const menu = (await api<{ data: Menu }>('GET', '/me/menu')).data;
-      this.main = menu.main;
-      this.platform = menu.platform;
+      const menu = (await api<{ data?: Partial<Menu> }>('GET', '/me/menu')).data;
+      this.main = menu?.main ?? [];
+      this.platform = menu?.platform ?? [];
       this.loadedFor = userId;
     },
 

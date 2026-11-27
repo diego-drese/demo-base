@@ -168,7 +168,6 @@ final class MenuTest extends TestCase
         $this->actingAs($this->super)->postJson('/api/v1/resources/permissoes/actions/editar', ['ids' => [$permission->id], 'label' => 'Ver a equipe', 'group' => 'Pessoas'])->assertOk();
         $this->assertSame(['Ver a equipe', 'Pessoas', 'users.view'], [$permission->fresh()->effectiveLabel(), $permission->fresh()->effectiveGroup(), $permission->name]);
 
-        $roles = $this->actingAs($this->super)->getJson('/api/v1/resources/perfis/actions/novo')->json();
         $form = $this->actingAs($this->super)->getJson('/api/v1/resources/perfis')->json('meta.actions');
         $groups = collect($form)->firstWhere('key', 'novo')['fields'];
         $catalog = collect($groups)->firstWhere('type', 'checkbox_groups')['groups'];
@@ -188,6 +187,8 @@ final class MenuTest extends TestCase
         $admin = User::factory()->create(['role_id' => Role::administrator()->id]);
         $this->actingAs($admin)->getJson('/api/v1/resources/menus')->assertForbidden();
         $this->actingAs($admin)->getJson('/api/v1/resources/permissoes')->assertForbidden();
-        $this->actingAs($this->super)->getJson('/api/v1/resources/menus')->assertOk()->assertJsonMissingPath('meta.actions.0.key');
+        // Menus e permissões vêm do código: a tela edita, não cria.
+        $actions = $this->actingAs($this->super)->getJson('/api/v1/resources/menus')->assertOk()->json('meta.actions');
+        $this->assertNotContains('novo', array_column($actions, 'key'));
     }
 }

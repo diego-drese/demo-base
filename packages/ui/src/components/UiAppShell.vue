@@ -200,7 +200,10 @@ const activeTo = computed(() => {
             </span>
           </RouterLink>
           <div class="flex gap-1" :class="collapsed ? 'lg:flex-col' : ''">
-            <button type="button" class="flex-1 rounded-md px-3 py-2 text-left text-sm font-semibold text-secondary hover:bg-elevated hover:text-primary" data-test="logout" @click="emit('logout')">Sair</button>
+            <button type="button" class="flex-1 rounded-md px-3 py-2 text-left text-sm font-semibold text-secondary hover:bg-elevated hover:text-primary" data-test="logout" title="Sair" @click="emit('logout')">
+              <svg v-if="collapsed" viewBox="0 0 24 24" class="hidden size-4 lg:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>
+              <span :class="hideWhenCollapsed">Sair</span>
+            </button>
             <button
               v-if="theme"
               type="button"
