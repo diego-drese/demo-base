@@ -23,40 +23,40 @@ final class MenuDiscovery
     public function __construct(private readonly ModuleRegistry $modules) {}
 
     /**
-     * @return list<array{app: string, kind: string, key: string, area: string, label: string, group: ?string, icon: string, order: int, permission: ?string}>
+     * @return list<array{app: string, kind: string, key: string, area: string, label: string, group: ?string, icon: string, order: int, permission: ?string, source: string}>
      */
     public function all(): array
     {
-        /** @var array<string, array{entry: MenuEntry, from: string}> $items */
+        /** @var array<string, array{entry: MenuEntry, from: string, where: string}> $items */
         $items = [];
-        $add = function (MenuEntry $entry, string $from) use (&$items): void {
+        $add = function (MenuEntry $entry, string $from, string $where) use (&$items): void {
             $key = $entry->app.' '.$entry->path;
             if (isset($items[$key])) {
                 throw new LogicException("Menu: o endereço {$entry->path} (app {$entry->app}) aparece em {$items[$key]['from']} e em {$from}. Cada endereço é único.");
             }
-            $items[$key] = ['entry' => $entry, 'from' => $from];
+            $items[$key] = ['entry' => $entry, 'from' => $from, 'where' => $where];
         };
 
         foreach ((array) config('menu.items') as $item) {
-            $add(MenuEntry::fromArray($item), 'config/menu.php');
+            $add(MenuEntry::fromArray($item), 'config/menu.php', 'config/menu.php');
         }
         foreach ($this->modules->all() as $module) {
             foreach ($module->menu() as $entry) {
-                $add($entry, $module::class);
+                $add($entry, $module::class, 'Módulo '.$module->name().' (menu())');
             }
         }
         foreach ((array) config('screens.resources') as $class) {
             /** @var class-string<resource<Model>> $class */
             if ($class::inMenu()) {
-                $add(MenuEntry::make($class::path(), $class::menuLabel(), $class::menuGroup(), $class::icon(), app($class)->permission(), $class::menuOrder()), $class);
+                $add(MenuEntry::make($class::path(), $class::menuLabel(), $class::menuGroup(), $class::icon(), app($class)->permission(), $class::menuOrder()), $class, 'Tela '.$class::label().' ('.class_basename($class).')');
             }
         }
 
         $rows = [];
         $groups = [];
-        foreach ($items as ['entry' => $entry]) {
+        foreach ($items as ['entry' => $entry, 'where' => $where]) {
             $area = self::area($entry->path);
-            $rows[] = ['app' => $entry->app, 'kind' => 'item', 'key' => $entry->path, 'area' => $area, 'label' => $entry->label, 'group' => $entry->group, 'icon' => $entry->icon, 'order' => $entry->order, 'permission' => $entry->permission];
+            $rows[] = ['app' => $entry->app, 'kind' => 'item', 'key' => $entry->path, 'area' => $area, 'label' => $entry->label, 'group' => $entry->group, 'icon' => $entry->icon, 'order' => $entry->order, 'permission' => $entry->permission, 'source' => $where];
             $groups[$entry->app.' '.$entry->group] ??= ['app' => $entry->app, 'label' => $entry->group, 'area' => $area];
         }
         foreach ($groups as $group) {
@@ -64,6 +64,7 @@ final class MenuDiscovery
             $rows[] = [
                 'app' => $group['app'], 'kind' => 'group', 'key' => 'grupo:'.$group['label'], 'area' => $group['area'], 'label' => $group['label'],
                 'group' => null, 'icon' => (string) ($declared['icon'] ?? 'folder'), 'order' => (int) ($declared['order'] ?? 100), 'permission' => null,
+                'source' => $declared === [] ? 'Grupo dos itens (sem ícone em config/menu.php)' : 'config/menu.php (groups)',
             ];
         }
 

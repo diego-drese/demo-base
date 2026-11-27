@@ -631,4 +631,8 @@ entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
 - **Exemplo de permissão:** "Ver os gráficos de contatos no Início" (`example.dashboard.view`): com ela, o Início mostra
   os gráficos; sem ela, só as boas-vindas.
 - Conferido: 140 testes da API e 165 do front; no Chrome, o "?" de Usuários e a central de ajuda.
+- **Teste do Diego no projeto Demonstração:**
+  - a dúvida "onde edito o ícone de uma permissão?" se resolveu: ícone é do menu (Plataforma → Menus);
+  - a coluna "Situação" não dizia de onde vinha a permissão. Entrou a coluna **Origem** (rota, tela, módulo ou config),
+    com filtro, nas telas Permissões e Menus.
 

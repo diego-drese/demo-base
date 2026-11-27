@@ -211,6 +211,10 @@ docs/         Esta documentação.
 - **Editável** pelo super administrador em Plataforma → **Menus** (nome, ícone, grupo, ordem, escondido) e
   **Permissões** (rótulo e grupo em Perfis; apagar de vez as órfãs).
   - A troca fica por cima do código, e o sync continua atualizando o padrão. "Voltar ao padrão do código" desfaz.
+  - A coluna **Origem** diz de onde cada item vem no código ("Rota example.home-charts", "Tela Usuários", "Módulo
+    Products", "config/permissions.php"), e dá para filtrar por ela.
+  - Ícone é do **menu** (Plataforma → Menus), não da permissão. Todos os ícones: `packages/ui/src/icons.ts` e o
+    Catálogo de componentes (só no dev).
 - **Permissão sem rota** (ex.: atualizar o preço): no `permissions()` do módulo dono. O código confere com
   `$user->can(...)`.
 - **Único:** permissão declarada de dois jeitos ou endereço de menu repetido para o `permissions:sync`; um teste barra

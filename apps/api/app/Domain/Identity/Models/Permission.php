@@ -17,13 +17,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string $group
  * @property string $label
+ * @property ?string $source de onde vem no código ("Rota x · Tela Usuários · Módulo Products")
  * @property ?string $custom_label
  * @property ?string $custom_group
  * @property ?CarbonImmutable $orphaned_at
  */
 final class Permission extends Model
 {
-    protected $fillable = ['name', 'group', 'label', 'custom_label', 'custom_group', 'orphaned_at'];
+    protected $fillable = ['name', 'group', 'label', 'source', 'custom_label', 'custom_group', 'orphaned_at'];
 
     protected function casts(): array
     {

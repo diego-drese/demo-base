@@ -135,7 +135,12 @@ final class MenuTest extends TestCase
         });
         $this->sync();
 
-        $this->assertDatabaseHas('permissions', ['name' => 'products.update_price', 'group' => 'Produtos', 'label' => 'Atualizar o preço', 'orphaned_at' => null]);
+        $this->assertDatabaseHas('permissions', ['name' => 'products.update_price', 'group' => 'Produtos', 'label' => 'Atualizar o preço', 'orphaned_at' => null, 'source' => 'Módulo Products']);
+        // A coluna Origem diz de onde cada permissão e cada item de menu vem no código.
+        $this->assertSame('Tela Usuários', Permission::query()->where('name', 'users.manage')->value('source'));
+        $this->assertSame('Rota portal-users.avatar · Tela Clientes do portal', Permission::query()->where('name', 'portal_users.view')->value('source'));
+        $this->assertSame('Módulo Products (menu())', MenuItem::query()->where('key', '/produtos/precos')->value('source'));
+        $this->assertSame('Tela Usuários (UsersScreen)', MenuItem::query()->where('key', '/administracao/usuarios')->value('source'));
         $role = Role::query()->create(['key' => 'precos', 'name' => 'Preços', 'permissions' => ['products.update_price']]);
         $ana = User::factory()->create(['role_id' => $role->id]);
         $this->assertTrue($ana->can('products.update_price'));

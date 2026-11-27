@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 final class SyncMenu
 {
     /**
-     * @param  list<array{app: string, kind: string, key: string, area: string, label: string, group: ?string, icon: string, order: int, permission: ?string}>  $declared
+     * @param  list<array{app: string, kind: string, key: string, area: string, label: string, group: ?string, icon: string, order: int, permission: ?string, source?: string}>  $declared
      * @return array{created: int, orphaned: int}
      */
     public function __invoke(array $declared): array
@@ -34,6 +34,7 @@ final class SyncMenu
                     'default_icon' => $row['icon'],
                     'default_order' => $row['order'],
                     'permission' => $row['permission'],
+                    'source' => $row['source'] ?? null,
                     'orphaned_at' => null,
                 ])->save();
                 $seen[] = $item->id;

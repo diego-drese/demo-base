@@ -14,7 +14,7 @@ use App\Domain\Identity\Models\Permission;
 final class SyncPermissions
 {
     /**
-     * @param  list<array{name: string, group: string, label: string}>  $declared
+     * @param  list<array{name: string, group: string, label: string, source?: string}>  $declared
      * @return array{created: int, orphaned: int}
      */
     public function __invoke(array $declared): array
@@ -26,6 +26,7 @@ final class SyncPermissions
             Permission::query()->updateOrCreate(['name' => $permission['name']], [
                 'group' => $permission['group'],
                 'label' => $permission['label'],
+                'source' => $permission['source'] ?? null,
                 'orphaned_at' => null,
             ]);
         }
