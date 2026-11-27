@@ -72,6 +72,17 @@ describe('ResourceScreen', () => {
     };
   });
 
+  it('ao trocar de tela (outro resource no mesmo componente), carrega a lista da tela nova', async () => {
+    const { wrapper } = await screen('/contatos');
+    handler = (_method, path) => (path.startsWith('/resources/aceites') ? { data: [{ id: 9, name: 'Carla' }], meta: { ...meta, total: 1 } } : { data: rows, meta });
+    await wrapper.setProps({ resource: 'aceites', title: 'Aceites' });
+    await flushPromises();
+
+    expect(calls.at(-1)?.path).toBe('/resources/aceites?page=1&per_page=25');
+    expect(wrapper.find('[data-test="row-9"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test="row-1"]').exists()).toBe(false);
+  });
+
   it('carrega a lista com os filtros da URL e mostra pílulas, colunas e o Novo', async () => {
     const { wrapper } = await screen('/contatos?situacao=ativos&busca=ana&cadastro_de=2026-01-01');
 

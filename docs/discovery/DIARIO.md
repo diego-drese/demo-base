@@ -502,6 +502,9 @@ projeto novo.
   - `carla@cliente.test`: cliente do portal.
   - As senhas não ficam no repositório.
 
+- **Correção pedida:** trocar de tela Resource pelo menu (Documentos → Aceites, Usuários → Perfis) mantinha a lista da
+  tela anterior. O `ResourceScreen` agora recarrega quando o `resource` muda (PR próprio, com teste).
+
 **Próximo passo:** usar a casca no primeiro projeto de verdade. O texto para colar no agente está no README, e o
 roteiro em `docs/NOVO-PROJETO.md`. Melhorias da casca entram aqui, num PR para a `homolog`, e o `make docs-bundle` é
 gerado de novo.
@@ -580,4 +583,22 @@ gerado de novo.
   - Nas telas e na auditoria o front aparece pelo nome ("Todos"), não pela chave; os registros antigos da auditoria
     foram corrigidos.
   - 127 testes da API e 156 do front; conferido no Chrome (a lista com Equipe, Portal e Todos, e a auditoria).
+- **Ajuste no seed:** os modelos não trazem mais o aviso "Modelo sugerido", e o título da equipe ficou "Termos de uso
+  do Demonstração (equipe)". O seed não foi rodado de novo no dev: os rascunhos de lá têm o texto antigo.
+
+## 2026-11-27 — Fechamento do dia (blocos 15 e 16 na `main`)
+- **Na `main`** (PR #21, merge commit): correção do Pulse, rodapé com o tema, MFA por pessoa, bloco 15 (notificações
+  e push), bloco 16 (termos e políticas) e os ajustes dos termos (#24 Markdown, #25 fronts configuráveis e seed).
+  A `main` e a `homolog` têm o mesmo código. A casca vai do ADR-001 ao ADR-030.
+- **O que a casca tem agora, além da v1:** aparência (10 temas), área da plataforma, central de notificações com push,
+  central de termos e políticas com aceite obrigatório por front.
+- **Lembretes do dev:**
+  - depois de mudar config, Action ou Job: `docker compose restart worker scheduler` (receita no PADROES);
+  - depois de trocar de branch, se o app ficar em branco: `docker compose restart web portal`;
+  - "Termos de uso" está publicado (versão 2): as contas de dev passam pela tela de aceitar;
+  - o push no aparelho ainda não foi testado no navegador: ligar em "Meu perfil" → "Ligar neste aparelho".
+
+**Próximo passo:** usar a casca no primeiro projeto de verdade (`docs/NOVO-PROJETO.md`; o texto para o agente está no
+README). Ao criar o projeto, ajustar os fronts em `config/terms.php` e rodar `make terms-seed`. Melhorias da casca
+entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
 
