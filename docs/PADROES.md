@@ -269,6 +269,20 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
    - o bloqueio (`EnsureTermsAccepted`), a tela de aceitar e a página pública valem sozinhos.
 4. Teste: `tests/Feature/Terms/TermsTest.php` publica pelo painel, confere o bloqueio, o aceite e o aviso.
 
+## Escrever a ajuda de uma tela
+Toda tela tem a sua; o teste barra a que não tem (ADR-032).
+1. **Tela Resource:** `apps/api/resources/manual/web/telas/<chave do Resource>.md`. A rota já leva a chave
+   (`screens.ts`).
+2. **Tela Vue:** escolha a chave, ponha `meta: { help: 'painel-financeiro' }` na rota, a chave em `config/help.php` →
+   `screens` e o `.md` em `telas/`.
+3. **O texto:**
+   - `# Título`, uma frase de para que serve e `## Como usar` em tópicos curtos;
+   - links do sistema como caminho (`[Perfis](/administracao/perfis)`);
+   - `{produto}` para o nome da instalação.
+4. **Página do manual** (uma tarefa que passa por várias telas): `resources/manual/web/<página>.md` e a linha em
+   `config/help.php` → `pages`.
+5. **Portal:** o mesmo, em `resources/manual/portal/`.
+
 ## Pôr uma tela no menu
 O menu vem da API (ADR-031); não existe mais lista de menu no front.
 1. **Tela Resource:** já entra sozinha. Ajuste no Resource:

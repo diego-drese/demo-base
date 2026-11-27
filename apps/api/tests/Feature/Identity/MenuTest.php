@@ -68,7 +68,7 @@ final class MenuTest extends TestCase
         $menu = $this->actingAs($carla, 'portal')->getJson('/api/v1/portal/me/menu')->assertOk()->json('data');
 
         $this->assertSame(['Portal'], array_column($menu['main'], 'label'));
-        $this->assertSame(['/', '/perfil'], array_column($menu['main'][0]['items'], 'to'));
+        $this->assertSame(['/', '/ajuda', '/perfil'], array_column($menu['main'][0]['items'], 'to'));
     }
 
     public function test_a_change_on_the_screen_stays_over_the_code_and_the_code_still_updates_the_rest(): void
@@ -107,7 +107,7 @@ final class MenuTest extends TestCase
         $profile = MenuItem::query()->where('app', 'portal')->where('key', '/perfil')->sole();
         $this->assertNotNull($profile->orphaned_at);
         $menu = $this->actingAs(PortalUser::factory()->create(), 'portal')->getJson('/api/v1/portal/me/menu')->json('data.main');
-        $this->assertSame(['/'], array_column($menu[0]['items'], 'to'));
+        $this->assertSame(['/', '/ajuda'], array_column($menu[0]['items'], 'to'));
 
         config(['menu.items' => [...config('menu.items'), ['path' => '/perfil', 'label' => 'Meu perfil', 'group' => 'Portal', 'icon' => 'user', 'order' => 90, 'app' => 'portal']]]);
         $this->sync();

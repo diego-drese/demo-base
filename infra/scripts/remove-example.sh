@@ -21,6 +21,8 @@ PASTAS=(
   apps/api/tests/Feature/Example
   apps/web/src/views/example
   apps/web/src/example.test.ts
+  apps/api/resources/manual/web/telas/contatos.md
+  apps/api/resources/manual/web/telas/painel-de-contatos.md
 )
 for p in "${PASTAS[@]}"; do
   rm -rf "$p"

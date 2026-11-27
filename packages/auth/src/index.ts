@@ -13,3 +13,6 @@ export { default as NotificationSettings } from './NotificationSettings.vue';
 export { useNotificationsStore } from './notifications';
 export { useMenuStore, type Menu } from './menu';
 export { disablePush, enablePush, pushSupported } from './push';
+export { default as HelpDrawer } from './HelpDrawer.vue';
+export { default as HelpText } from './HelpText.vue';
+export { default as HelpView } from './views/HelpView.vue';

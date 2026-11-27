@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { useMenuStore, useNotificationsStore, useSessionStore } from '@demo-base/auth';
-import { UiAppShell } from '@demo-base/ui';
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { HelpDrawer, useMenuStore, useNotificationsStore, useSessionStore } from '@demo-base/auth';
+import { SCREEN_HELP, UiAppShell } from '@demo-base/ui';
 
 /** Moldura do portal: o menu do cliente (vem da API, ADR-031), a pessoa e o Sair. */
 const session = useSessionStore();
 const menu = useMenuStore();
 const router = useRouter();
+const route = useRoute();
+// A ajuda da tela (o "?" do cabeçalho, ADR-032).
+const helpKey = computed(() => (typeof route.meta.help === 'string' ? route.meta.help : null));
+const helpOpen = ref(false);
+watch(() => route.path, () => (helpOpen.value = false));
+provide(SCREEN_HELP, { key: helpKey, open: () => (helpOpen.value = true) });
 const notifications = useNotificationsStore();
 onMounted(() => notifications.start());
 onBeforeUnmount(() => notifications.stop());
@@ -23,5 +29,6 @@ async function logout(): Promise<void> {
 <template>
   <UiAppShell :product-name="session.productName" :logo="session.logo" :nav="menu.main" :user-name="session.user?.name" :user-photo="session.user?.avatar" :theme="session.theme" :bell="{ count: notifications.unread, to: '/notificacoes' }" @theme="(choice) => void session.setTheme(choice).catch(() => undefined)" @logout="logout">
     <RouterView />
+    <HelpDrawer :open="helpOpen" :help-key="helpKey" @close="helpOpen = false" />
   </UiAppShell>
 </template>

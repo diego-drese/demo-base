@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useMenuStore, useNotificationsStore, useSessionStore } from '@demo-base/auth';
-import { RESOURCE_CHANGED_EVENT, UiAppShell } from '@demo-base/ui';
+import { HelpDrawer, useMenuStore, useNotificationsStore, useSessionStore } from '@demo-base/auth';
+import { RESOURCE_CHANGED_EVENT, SCREEN_HELP, UiAppShell } from '@demo-base/ui';
 import { DEV_NAV, PLATFORM, SHORTCUTS } from '@/nav';
 
 /**
@@ -29,6 +29,11 @@ onBeforeUnmount(() => {
   window.removeEventListener(RESOURCE_CHANGED_EVENT, resourceChanged);
 });
 watch(() => session.user?.id, (id) => id !== undefined && void menu.load(id).catch(() => undefined), { immediate: true });
+// A ajuda da tela (o "?" do cabeçalho, ADR-032): a chave vem da rota (`meta.help`).
+const helpKey = computed(() => (typeof route.meta.help === 'string' ? route.meta.help : null));
+const helpOpen = ref(false);
+watch(() => route.path, () => (helpOpen.value = false));
+provide(SCREEN_HELP, { key: helpKey, open: () => (helpOpen.value = true) });
 const inPlatform = computed(() => route.path === PLATFORM.prefix || route.path.startsWith(`${PLATFORM.prefix}/`));
 
 async function logout(): Promise<void> {
@@ -56,5 +61,6 @@ async function logout(): Promise<void> {
     @logout="logout"
   >
     <RouterView />
+    <HelpDrawer :open="helpOpen" :help-key="helpKey" @close="helpOpen = false" />
   </UiAppShell>
 </template>
