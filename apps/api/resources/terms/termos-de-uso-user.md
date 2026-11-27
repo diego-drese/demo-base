@@ -1,6 +1,4 @@
-> **Modelo sugerido** para quem opera o sistema (a equipe), com base no do prospek. Revise com o seu jurídico antes de publicar e troque tudo o que está entre colchetes.
-
-# Termos de uso do {produto} (equipe)
+# Termos de uso do Demonstração (equipe)
 
 Última atualização: [data]
 

@@ -1,5 +1,3 @@
-> **Modelo sugerido**, com base no do prospek. Revise com o seu jurídico antes de publicar e troque tudo o que está entre colchetes.
-
 # Política de privacidade do {produto}
 
 Última atualização: [data]
