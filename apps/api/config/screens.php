@@ -13,6 +13,8 @@ use App\Http\Panel\Resources\Audit\AuditScreen;
 use App\Http\Panel\Resources\Identity\PortalUsersScreen;
 use App\Http\Panel\Resources\Identity\RolesScreen;
 use App\Http\Panel\Resources\Identity\UsersScreen;
+use App\Http\Panel\Resources\Terms\TermAcceptancesScreen;
+use App\Http\Panel\Resources\Terms\TermsScreen;
 
 return [
     'resources' => [
@@ -22,6 +24,8 @@ return [
         // Exemplo (ADR-026): nome em texto para o make remove-example tirar a linha inteira.
         'App\Http\Panel\Resources\Example\ContactsScreen', // [exemplo]
         AuditScreen::class,
+        TermsScreen::class,
+        TermAcceptancesScreen::class,
     ],
 
     'options' => [

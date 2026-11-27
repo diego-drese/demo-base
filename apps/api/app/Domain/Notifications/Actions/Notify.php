@@ -29,9 +29,12 @@ final class Notify implements Notifier
 {
     public function __construct(private readonly Preferences $preferences, private readonly SendWindow $window, private readonly PushSender $push) {}
 
-    public function notify(string $type, iterable $recipients, string $title, ?string $body = null, ?string $url = null, array $data = []): int
+    public function notify(string $type, iterable $recipients, string $title, ?string $body = null, ?string $url = null, array $data = [], ?array $channels = null): int
     {
         $definition = Catalog::get($type);
+        if ($channels !== null) {
+            $definition['channels'] = array_values(array_filter(array_map(static fn (string $channel) => Channel::tryFrom($channel), $channels)));
+        }
         $when = $definition['critical'] ? CarbonImmutable::now() : $this->window->nextOpening();
         $count = 0;
 
@@ -81,5 +84,15 @@ final class Notify implements Notifier
         }
 
         return $count;
+    }
+
+    public function channels(): array
+    {
+        $channels = [Channel::Email->value => Channel::Email->label()];
+        if ($this->push->enabled()) {
+            $channels[Channel::Push->value] = Channel::Push->label();
+        }
+
+        return $channels;
     }
 }

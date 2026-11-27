@@ -50,6 +50,13 @@ export const PLATFORM = {
       ],
     },
     { label: 'Segurança', items: [{ label: 'Auditoria', to: '/plataforma/auditoria', permission: 'system.panel' }] },
+    {
+      label: 'Termos e políticas',
+      items: [
+        { label: 'Documentos', to: '/plataforma/termos', permission: 'system.panel' },
+        { label: 'Aceites', to: '/plataforma/termos/aceites', permission: 'system.panel' },
+      ],
+    },
   ] satisfies NavGroup[],
 };
 

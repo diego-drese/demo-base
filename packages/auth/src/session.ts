@@ -22,6 +22,8 @@ export interface Me {
   mfa: { required: boolean; enabled: boolean; passed: boolean };
   /** Claro, escuro ou automático: escolhido em "Meu perfil", segue a pessoa (ADR-028). */
   preferences?: { theme: ThemeChoice };
+  /** Termos obrigatórios publicados que a pessoa ainda não aceitou (ADR-030): o app leva para /termos/aceitar. */
+  terms_pending?: number;
   product: { name: string };
 }
 
@@ -40,6 +42,7 @@ export const useSessionStore = defineStore('session', {
     /** O tema da pessoa (o botão do rodapé e "Meu perfil" mudam por setTheme). */
     theme: currentTheme() as ThemeChoice,
     mfa: { required: false, enabled: false, passed: true },
+    termsPending: 0,
     loaded: false,
   }),
 
@@ -49,6 +52,8 @@ export const useSessionStore = defineStore('session', {
     roleName: (state) => state.role?.name ?? null,
     /** Precisa passar pelo código (ou configurar o MFA) antes de usar o sistema. */
     needsMfa: (state) => state.user !== null && (state.mfa.required || state.mfa.enabled) && !state.mfa.passed,
+    /** Tem termo novo para aceitar antes de usar o sistema. */
+    needsTerms: (state) => state.user !== null && state.termsPending > 0,
   },
 
   actions: {
@@ -62,7 +67,7 @@ export const useSessionStore = defineStore('session', {
 
     /** Para onde a pessoa vai ao entrar: a página que pediu (?voltar=), a página inicial dela ou o Início. */
     landing(back?: unknown): string {
-      if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//')) return back;
+      if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//') && !back.startsWith('/termos/aceitar')) return back;
 
       return this.user?.home_path ?? '/';
     },
@@ -72,6 +77,7 @@ export const useSessionStore = defineStore('session', {
       this.permissions = me.permissions;
       this.role = me.role;
       this.mfa = me.mfa;
+      this.termsPending = me.terms_pending ?? 0;
       this.productName = me.product.name;
       // O tema da pessoa vale em qualquer aparelho em que ela entrar.
       const theme = me.preferences?.theme;
@@ -85,6 +91,7 @@ export const useSessionStore = defineStore('session', {
       this.permissions = [];
       this.role = null;
       this.mfa = { required: false, enabled: false, passed: true };
+      this.termsPending = 0;
       this.loaded = true;
     },
 

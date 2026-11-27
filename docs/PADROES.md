@@ -249,6 +249,15 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
 3. **No celular:** abra o site e "Adicionar à tela inicial"; depois ligue o push por ele. O iPhone exige isso.
 4. Precisa de HTTPS em produção; no dev, `*.localhost` vale.
 
+## Publicar um termo e pôr o link num front
+1. Plataforma → Termos e políticas → o documento → **Editar rascunho** (texto e "o que mudou") → **Publicar versão**.
+   - Antes de confirmar aparece quantas pessoas aceitaram a versão anterior; marque os canais do aviso.
+   - Publicada, a versão não muda. Para corrigir, escreva outro rascunho e publique a versão seguinte.
+2. Link no rodapé, no cadastro ou num app: `/termos/{endereço}`. A página é pública e mostra as versões anteriores.
+3. **Documento de um front novo** (ex.: um app de motoristas): o tipo de conta dele entra em `Terms\Enums\Audience`.
+   O bloqueio (`EnsureTermsAccepted`) e a tela de aceitar valem sozinhos.
+4. Teste: `tests/Feature/Terms/TermsTest.php` publica pelo painel, confere o bloqueio, o aceite e o aviso.
+
 ## Chamar a API num front
 ```ts
 import { api, ApiError } from '@demo-base/api-client';
@@ -352,6 +361,10 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 
 ## O app ficou em branco depois de trocar de branch
 O Vite do dev guardou a versão antiga de `@demo-base/ui`. `docker compose restart web` e recarregue a página.
+
+## Um job falhou com "tipo desconhecido" (ou outra configuração velha)
+O worker (Horizon) carrega o código e o `config/` quando sobe. Mudou config, Action ou Job: `docker compose restart worker
+scheduler`. Depois, `make artisan c="queue:retry all"` reenvia o que falhou.
 
 ## Rodar um comando no Laravel
 `make artisan c="route:list"` · `make composer c="require pacote"` · `make pnpm c="--filter @demo-base/web add pacote"`
