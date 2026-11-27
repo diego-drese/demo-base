@@ -69,3 +69,4 @@ export { applyMask, digits, documentProblem, isCnpj, isCpf, type MaskName } from
 export type { AuditEntry, ChartSeries, CheckboxGroup, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';
 export { ICONS, ICON_NAMES, iconPath } from './icons';
 export { RESOURCE_CHANGED_EVENT } from './resource/events';
+export { SCREEN_HELP, type ScreenHelp } from './help';

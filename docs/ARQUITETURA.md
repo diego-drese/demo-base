@@ -218,6 +218,13 @@ docs/         Esta documentação.
 - **Ícones:** `packages/ui/src/icons.ts` (`UiIcon`). Ícone novo é uma linha lá. No computador, o menu recolhe e fica só
   com os ícones.
 
+## Ajuda de cada tela e central de ajuda (ADR-032)
+- **Toda tela tem o "?"** ao lado do título: para que serve e como usar. A **central de ajuda** fica em `/ajuda`, com o
+  manual (item "Ajuda" no menu). O portal tem a sua.
+- **Textos em Markdown**, em `apps/api/resources/manual/<web|portal>/`: `telas/<chave>.md` (a chave do Resource ou o
+  `meta.help` da rota) e as páginas do manual (lista em `config/help.php`). `{produto}` vira o nome da instalação.
+- **Os testes barram tela sem ajuda** (API: o `.md`; front: o `meta.help` da rota).
+
 ## Termos e políticas (módulo Terms, ADR-030)
 - **Plataforma → Termos e políticas** (super administrador):
   - cada documento tem nome, endereço público, para qual front vale e se o aceite é obrigatório ou informativo;

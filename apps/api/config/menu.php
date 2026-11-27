@@ -35,7 +35,9 @@ return [
     // Os mesmos campos do MenuEntry (em array: a configuração não guarda objetos).
     'items' => [
         ['path' => '/', 'label' => 'Início', 'group' => 'Geral', 'icon' => 'home', 'order' => 0, 'app' => 'web'],
+        ['path' => '/ajuda', 'label' => 'Ajuda', 'group' => 'Geral', 'icon' => 'help', 'order' => 90, 'app' => 'web'],
         ['path' => '/', 'label' => 'Início', 'group' => 'Portal', 'icon' => 'home', 'order' => 0, 'app' => 'portal'],
+        ['path' => '/ajuda', 'label' => 'Ajuda', 'group' => 'Portal', 'icon' => 'help', 'order' => 80, 'app' => 'portal'],
         ['path' => '/perfil', 'label' => 'Meu perfil', 'group' => 'Portal', 'icon' => 'user', 'order' => 90, 'app' => 'portal'],
     ],
 ];

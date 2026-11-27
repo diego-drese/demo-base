@@ -621,3 +621,14 @@ entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
 - Conferido: 136 testes da API e 161 do front; no Chrome, o menu com ícones, o recolher, a troca de ícone pela grade
   (o menu mudou na hora) e o "voltar ao padrão".
 
+## 2026-11-27 — Bloco 18 (ajuda de cada tela e central de ajuda)
+- Pedido do Diego, "como no travacerca" → ADR-032 (sem rodada: o desenho já existia lá).
+- **O "?" ao lado do título** de toda tela abre o "para que serve e como usar". A **central de ajuda** (`/ajuda`)
+  tem o manual: como o sistema funciona, primeiros passos, perfis e permissões, notificações, plataforma. O portal tem
+  a sua.
+- Textos em Markdown em `apps/api/resources/manual/<web|portal>/`. Um teste da API barra tela sem `.md`; um do front
+  barra rota sem `meta.help`.
+- **Exemplo de permissão:** "Ver os gráficos de contatos no Início" (`example.dashboard.view`): com ela, o Início mostra
+  os gráficos; sem ela, só as boas-vindas.
+- Conferido: 140 testes da API e 165 do front; no Chrome, o "?" de Usuários e a central de ajuda.
+

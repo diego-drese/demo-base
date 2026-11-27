@@ -98,6 +98,7 @@ export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {
     name: `screen.${screen.resource}`,
     component: ResourceScreen,
     props: { resource: screen.resource, title: screen.title, description: screen.description, empty: screen.empty },
-    meta: { permission: screen.permission },
+    // A ajuda da tela é a do Resource (resources/manual/web/telas/<chave>.md, ADR-032).
+    meta: { permission: screen.permission, help: screen.resource },
   }));
 }
