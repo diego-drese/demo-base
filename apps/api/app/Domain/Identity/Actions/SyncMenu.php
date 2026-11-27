@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Actions;
 
 use App\Domain\Identity\Models\MenuItem;
+use App\Support\Cache\AppCache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,6 +41,10 @@ final class SyncMenu
                 $seen[] = $item->id;
             }
             $orphaned = MenuItem::query()->whereNotIn('id', $seen)->whereNull('orphaned_at')->update(['orphaned_at' => now()]);
+            // O que mudou item a item já limpou o cache (MenuItem::booted); o update em massa não passa por lá.
+            if ($orphaned > 0) {
+                AppCache::forget('menu');
+            }
 
             return ['created' => $created, 'orphaned' => $orphaned];
         });

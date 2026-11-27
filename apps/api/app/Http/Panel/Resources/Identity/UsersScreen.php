@@ -228,7 +228,7 @@ final class UsersScreen extends Resource
     /** @return array<int, string> */
     private static function roleOptions(): array
     {
-        return Role::query()->orderByDesc('is_system')->orderBy('name')->pluck('name', 'id')->all();
+        return Role::options();
     }
 
     /**

@@ -283,6 +283,40 @@ Toda tela tem a sua; o teste barra a que não tem (ADR-032).
    `config/help.php` → `pages`.
 5. **Portal:** o mesmo, em `resources/manual/portal/`.
 
+## Pôr um dado no cache
+Para o que é lido muitas vezes e muda pouco (ADR-035). Nunca para a pessoa logada nem para listas de cadastro.
+1. **Um grupo** em `apps/api/config/app_cache.php`: `label`, `description` (aparecem em Plataforma → Cache) e `ttl` em
+   segundos (o que "nunca muda": 86400).
+2. **Ler pelo cache:**
+   ```php
+   use App\Support\Cache\AppCache;
+
+   $price = AppCache::remember('precos', "tabela:{$id}", fn (): array => PriceTable::query()->find($id)?->toArray());
+   ```
+   Guarde **arrays e textos**, nunca models ou objetos: o cache recusa classes fora de `serializable_classes`. Para
+   voltar a ter um model, use `(new Model)->newFromBuilder($array)` (veja `Role::cached`).
+3. **Limpar onde o dado muda**, e só quando ele mudou:
+   ```php
+   protected static function booted(): void
+   {
+       self::saved(static fn (self $m) => $m->wasRecentlyCreated || $m->wasChanged() ? AppCache::forget('precos') : null);
+       self::deleted(static fn () => AppCache::forget('precos'));
+   }
+   ```
+   Update em massa (`query()->update()`) não dispara o `saved`: chame `AppCache::forget` na Action. Dentro de uma
+   transação, a limpeza espera o commit sozinha.
+4. **O que depende de quem pede** entra na chave (ex.: o menu é por app e perfil). O que é igual para todos não leva a
+   pessoa na chave.
+5. **Fonte do select2** igual para todos (lista fixa): `public function cacheGroup(): ?string { return 'grupo'; }`.
+6. **Teste:** o dado vem do cache (nenhuma consulta na segunda vez) e muda na hora ao salvar (veja `CacheTest`).
+
+## Limpar o cache
+- **Na tela:** Plataforma → Cache → "Limpar" no grupo, ou "Limpar tudo". Ninguém sai do sistema.
+- **No terminal:** `make cache-clear` (todos) ou `make cache-clear g=menu`.
+- **No deploy:** não precisa fazer nada; o `migrate` já limpa tudo.
+- Não use `php artisan cache:clear` em produção: ele apaga também as travas, os limites de tentativa e o batimento da
+  fila (o painel acusaria "fila parada").
+
 ## Mudar o convite de instalação (e o app instalado)
 O sistema se instala como app (ADR-034). O que se ajusta, e onde:
 - **Nome do app no aparelho, descrição e atalhos do ícone:** `apps/api/config/pwa.php`, por app (`web`, `portal`).

@@ -7,8 +7,8 @@ namespace App\Domain\System\Appearance;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\System\Models\AppearanceSetting;
 use App\Domain\System\Ports\Branding;
+use App\Support\Cache\AppCache;
 use DomainException;
-use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -18,8 +18,6 @@ use Throwable;
  */
 final class Appearance implements Branding
 {
-    public const string CACHE_KEY = 'appearance:current';
-
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
@@ -28,7 +26,7 @@ final class Appearance implements Branding
     public function current(): array
     {
         try {
-            return Cache::rememberForever(self::CACHE_KEY, fn () => $this->load());
+            return AppCache::remember('aparencia', 'current', fn () => $this->load());
         } catch (Throwable) {
             // Sem banco ou sem cache (instalação, migration): os padrões.
             return $this->compose(null);
@@ -94,7 +92,7 @@ final class Appearance implements Branding
 
     public function forget(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        AppCache::forget('aparencia');
     }
 
     /** @return array<string, mixed> */

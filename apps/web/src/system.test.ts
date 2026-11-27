@@ -3,11 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { defineComponent } from 'vue';
 
-const calls: { method: string; path: string }[] = [];
+const calls: { method: string; path: string; body?: unknown }[] = [];
 vi.mock('@demo-base/api-client', async (original) => ({
   ...(await original<typeof import('@demo-base/api-client')>()),
-  api: vi.fn(async (method: string, path: string) => {
-    calls.push({ method, path });
+  api: vi.fn(async (method: string, path: string, body?: unknown) => {
+    calls.push({ method, path, body });
+    if (path === '/system/cache') {
+      return { data: { store: 'redis', groups: [{ key: 'menu', label: 'Menus', description: 'O menu de cada app.', ttl: 86400, cleared_at: null }] } };
+    }
+    if (path === '/system/cache/clear') return { data: { message: 'Cache limpo: Menus.' } };
     if (path === '/system/status') {
       return {
         data: {
@@ -31,6 +35,7 @@ vi.mock('@demo-base/api-client', async (original) => ({
 
 const { default: HealthView } = await import('./views/system/HealthView.vue');
 const { default: BackupsView } = await import('./views/system/BackupsView.vue');
+const { default: CacheView } = await import('./views/system/CacheView.vue');
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: defineComponent({ render: () => null }) }] });
 
 describe('painel do sistema', () => {
@@ -52,5 +57,24 @@ describe('painel do sistema', () => {
     await wrapper.get('[data-test="backup-run"]').trigger('click');
     await flushPromises();
     expect(calls.some((call) => call.method === 'POST' && call.path === '/system/backups')).toBe(true);
+  });
+
+  it('Cache lista os grupos e limpa um ou todos (ADR-035)', async () => {
+    const wrapper = mount(CacheView, { global: { plugins: [router] } });
+    await flushPromises();
+
+    const row = wrapper.get('[data-test="cache-menu"]');
+    expect(row.text()).toContain('Menus');
+    expect(row.text()).toContain('1 dia(s)');
+    expect(wrapper.text()).toContain('Redis');
+    await row.get('button').trigger('click');
+    await flushPromises();
+    expect(calls.some((call) => call.path === '/system/cache/clear' && (call.body as { group: string }).group === 'menu')).toBe(true);
+
+    await wrapper.get('[data-test="cache-clear-all"]').trigger('click');
+    // "Tem certeza?": o primeiro botão confirma.
+    await wrapper.get('[data-test="cache-clear-all"] button').trigger('click');
+    await flushPromises();
+    expect(calls.some((call) => call.path === '/system/cache/clear' && (call.body as { group: null }).group === null)).toBe(true);
   });
 });

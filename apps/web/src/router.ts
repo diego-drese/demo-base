@@ -27,6 +27,7 @@ export const routes: RouteRecordRaw[] = [
       { path: 'plataforma', redirect: PLATFORM.home },
       { path: 'plataforma/saude', name: 'system.health', component: () => import('./views/system/HealthView.vue'), meta: { permission: 'system.panel', help: 'saude' } },
       { path: 'plataforma/backups', name: 'system.backups', component: () => import('./views/system/BackupsView.vue'), meta: { permission: 'system.panel', help: 'backups' } },
+      { path: 'plataforma/cache', name: 'system.cache', component: () => import('./views/system/CacheView.vue'), meta: { permission: 'system.panel', help: 'cache' } },
       // [exemplo:inicio]
       { path: 'cadastros/painel-de-contatos', name: 'example.dashboard', component: () => import('./views/example/ContactsDashboardView.vue'), meta: { permission: 'example.contacts.view', help: 'painel-de-contatos' } },
       // [exemplo:fim]

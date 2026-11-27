@@ -108,6 +108,10 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Manifesto e ícones leves gerados pela API a partir da aparência, convite no rodapé ("Agora não" por 7 dias), cartão
   em Meu perfil, "Sem conexão" e a ajuda "Instalar como app", nos dois apps.
 
+## 21. Cache — FEITO (2026-11-27, ADR-035)
+- Cache só no Redis, por grupos (perfis, menus, permissões, aparência, termos, ajuda, estados e cidades, sino,
+  painéis), limpo sozinho quando o dado muda e pelo super administrador em Plataforma → Cache.
+
 ## Fica para quando um projeto precisar
 Multi-empresa/revenda · imagens de produção (ADR-013) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
 login social para a equipe (nunca).

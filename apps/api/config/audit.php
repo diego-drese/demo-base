@@ -46,6 +46,7 @@ return [
         'resource.exported' => 'Exportou uma lista',
         'system.backup_requested' => 'Pediu um backup',
         'system.backup_downloaded' => 'Baixou um backup',
+        'system.cache_cleared' => 'Limpou o cache',
     ],
 
     // Nomes dos campos no antes → depois.

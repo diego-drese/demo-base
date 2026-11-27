@@ -6,6 +6,7 @@ use App\Domain\System\Appearance\AppIcons;
 use App\Http\Controllers\Api\V1\System\AppearanceController;
 use App\Http\Controllers\Api\V1\System\BackupsController;
 use App\Http\Controllers\Api\V1\System\BrandController;
+use App\Http\Controllers\Api\V1\System\CacheController;
 use App\Http\Controllers\Api\V1\System\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,9 @@ Route::middleware(['auth:sanctum', 'can:system.panel'])->prefix('system')->group
     Route::get('backups', [BackupsController::class, 'index'])->name('system.backups');
     Route::post('backups', [BackupsController::class, 'store'])->middleware('throttle:3,10')->name('system.backups.run');
     Route::get('backups/download', [BackupsController::class, 'download'])->middleware('throttle:10,1')->name('system.backups.download');
+    // Cache da aplicação (ADR-035): os grupos e limpar um ou todos.
+    Route::get('cache', [CacheController::class, 'index'])->name('system.cache');
+    Route::post('cache/clear', [CacheController::class, 'clear'])->middleware('throttle:20,1')->name('system.cache.clear');
     // Aparência (ADR-028): na tela Administração → Aparência, mas só para super administrador.
     Route::get('appearance', [AppearanceController::class, 'show'])->name('system.appearance');
     Route::put('appearance', [AppearanceController::class, 'update'])->name('system.appearance.update');

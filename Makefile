@@ -7,7 +7,7 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help network proxy-up proxy proxy-remove setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db terms-seed seed-example remove-example module new-project docs-bundle
+.PHONY: help network proxy-up proxy proxy-remove setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db terms-seed seed-example remove-example module new-project docs-bundle cache-clear
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -76,6 +76,9 @@ fix: ## Corrige o estilo do PHP (Pint)
 
 build: ## Build dos fronts (apps/*/dist)
 	$(NODE) pnpm build
+
+cache-clear: ## Limpa o cache da aplicação (Redis), um grupo ou todos: make cache-clear [g=menu]
+	$(API) php artisan app-cache:clear $(g)
 
 artisan: ## Ex.: make artisan c="route:list"
 	$(API) php artisan $(c)

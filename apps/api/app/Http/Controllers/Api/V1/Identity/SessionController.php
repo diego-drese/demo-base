@@ -71,9 +71,6 @@ final class SessionController
     {
         // O cliente do portal não tem perfil nem permissões: só o que é dele.
         $team = $user instanceof User;
-        if ($team) {
-            $user->loadMissing('role');
-        }
         $mfa = app(Mfa::class);
         $request = request();
 
@@ -86,9 +83,9 @@ final class SessionController
                 'home_path' => $team ? $user->home_path : null,
                 'is_superadmin' => $team && $user->is_superadmin,
             ],
-            'role' => ! $team || $user->role === null ? null : ['key' => $user->role->key, 'name' => $user->role->name],
+            'role' => ! $team || $user->profile() === null ? null : ['key' => $user->profile()->key, 'name' => $user->profile()->name],
             // Super administrador e Administrador podem tudo ("*"); os outros, o que o perfil concede. O front só esconde.
-            'permissions' => ! $team ? [] : ($user->canEverything() ? ['*'] : array_values($user->role->permissions ?? [])),
+            'permissions' => ! $team ? [] : ($user->canEverything() ? ['*'] : array_values($user->profile()->permissions ?? [])),
             // O app leva para a tela do código (ou de configurar) enquanto `passed` for falso e for exigido ou estiver ligado.
             'mfa' => [
                 'required' => $mfa->required($user),
