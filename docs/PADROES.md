@@ -283,6 +283,25 @@ Toda tela tem a sua; o teste barra a que não tem (ADR-032).
    `config/help.php` → `pages`.
 5. **Portal:** o mesmo, em `resources/manual/portal/`.
 
+## Mudar o convite de instalação (e o app instalado)
+O sistema se instala como app (ADR-034). O que se ajusta, e onde:
+- **Nome do app no aparelho, descrição e atalhos do ícone:** `apps/api/config/pwa.php`, por app (`web`, `portal`).
+  Atalho: `['name' => 'Contatos', 'url' => '/cadastros/contatos']`.
+- **Ícone e cores:** Administração → Aparência. Os ícones do app saem de lá sozinhos; não há arquivo para trocar.
+- **De quanto em quanto tempo o convite volta:** `INVITE_DAYS` em `packages/auth/src/install.ts`.
+- **Os textos do convite e do cartão:** `packages/auth/src/InstallInvite.vue` e `InstallCard.vue`.
+- **Telas em que o convite não aparece:** a lista `QUIET` do `InstallInvite.vue`.
+- **Um app novo** (ex.: um terceiro front):
+  - a entrada em `config/pwa.php`;
+  - no `index.html`, o `<link rel="manifest" href="/api/v1/brand/manifest.webmanifest?app=<chave>">` e o
+    `apple-touch-icon`;
+  - o `public/service-worker.js`;
+  - `startInstall()` no `main.ts`;
+  - o `<InstallInvite />` na moldura;
+  - o `<InstallCard />` no perfil.
+- **Testar a instalação no dev:** o `*.localhost` conta como endereço seguro. O Chrome mostra o ícone de instalar na
+  barra de endereço.
+
 ## Datas e fusos (gravar, mostrar, filtrar)
 O banco e o Laravel são UTC; a pessoa vê e digita no fuso dela (ADR-033). Passe sempre pelo `LocalTime`:
 ```php

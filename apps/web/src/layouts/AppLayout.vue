@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { HelpDrawer, useMenuStore, useNotificationsStore, useSessionStore } from '@demo-base/auth';
+import { HelpDrawer, InstallInvite, useMenuStore, useNotificationsStore, useSessionStore } from '@demo-base/auth';
 import { RESOURCE_CHANGED_EVENT, SCREEN_HELP, UiAppShell } from '@demo-base/ui';
 import { DEV_NAV, PLATFORM, SHORTCUTS } from '@/nav';
 
@@ -62,5 +62,6 @@ async function logout(): Promise<void> {
   >
     <RouterView />
     <HelpDrawer :open="helpOpen" :help-key="helpKey" @close="helpOpen = false" />
+    <InstallInvite />
   </UiAppShell>
 </template>

@@ -1,5 +1,5 @@
 import { setApiBase, setFront } from '@demo-base/api-client';
-import { loadBrand } from '@demo-base/auth';
+import { loadBrand, startInstall } from '@demo-base/auth';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './App.vue';
@@ -14,4 +14,6 @@ setFront('portal');
 const app = createApp(App).use(createPinia()).use(router);
 // Cores, nome, logo e ícone da instalação (Administração → Aparência, ADR-028). Sem a API, valem os padrões.
 void loadBrand();
+// O app instalável (ADR-034): registra o service worker e guarda o "Instalar" do navegador para o convite.
+startInstall();
 app.mount('#app');

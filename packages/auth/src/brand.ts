@@ -33,6 +33,8 @@ export async function loadBrand(): Promise<Brand | null> {
   link.href = brand.tokens;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', brand.theme_color.light);
   if (brand.icon) document.querySelector('link[rel="icon"]')?.setAttribute('href', brand.icon);
+  // O ícone do iPhone com a versão da aparência (ADR-034): trocou a aparência, o próximo "Adicionar à Tela de Início" pega o novo.
+  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', `/api/v1/brand/app-icon/apple-180.png?v=${brand.version}`);
 
   const session = useSessionStore();
   session.productName = brand.product_name;

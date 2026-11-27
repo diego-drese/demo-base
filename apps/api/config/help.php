@@ -17,10 +17,12 @@ return [
             'primeiros-passos' => 'Primeiros passos',
             'perfis-e-permissoes' => 'Perfis e permissões',
             'notificacoes' => 'Notificações e push',
+            'instalar-o-app' => 'Instalar como app',
             'plataforma' => 'Área da plataforma',
         ],
         'portal' => [
             'inicio' => 'Como usar o portal',
+            'instalar-o-app' => 'Instalar como app',
         ],
     ],
 
