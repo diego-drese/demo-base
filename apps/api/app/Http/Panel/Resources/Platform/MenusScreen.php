@@ -76,6 +76,7 @@ final class MenusScreen extends Resource
             'app' => ['App', 'badge'],
             'place' => 'Onde',
             'icon' => ['Ícone', 'muted'],
+            'source' => ['Origem', 'muted'],
             'order' => ['Ordem', 'muted', 'right'],
             'status' => ['Situação', 'badge'],
         ];
@@ -88,6 +89,7 @@ final class MenusScreen extends Resource
             'app' => self::badge(self::APPS[$record->app] ?? $record->app),
             'place' => $record->kind === 'group' ? ($record->area === 'platform' ? 'Plataforma' : 'Sistema') : ($record->area === 'platform' ? 'Plataforma · ' : '').$record->effectiveGroup(),
             'icon' => $record->effectiveIcon(),
+            'source' => $record->source ?? '—',
             'order' => $record->effectiveOrder(),
             'status' => self::status($record),
         ];
@@ -139,6 +141,7 @@ final class MenusScreen extends Resource
             ['title' => 'Item', 'items' => [
                 self::item('Endereço', $record->kind === 'item' ? $record->key : null),
                 self::item('Permissão para ver', $record->permission ?? 'Todos que entram'),
+                self::item('Origem (onde o código declara)', $record->source),
                 self::item('Situação', self::status($record)['text']),
             ]],
             [

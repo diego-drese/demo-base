@@ -10,6 +10,7 @@ use App\Domain\Identity\Models\Permission;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
 use App\Http\Panel\Field;
+use App\Http\Panel\Filter;
 use App\Http\Panel\Resource;
 use App\Http\Panel\Resources\Platform\Actions\ResetToCode;
 use Illuminate\Contracts\Database\Eloquent\Builder;
@@ -74,6 +75,7 @@ final class PermissionsScreen extends Resource
         return [
             'label' => ['Permissão', 'strong'],
             'group' => 'Grupo',
+            'source' => ['Origem', 'muted'],
             'roles' => ['Perfis', 'muted', 'right'],
             'status' => ['Situação', 'badge'],
         ];
@@ -84,6 +86,7 @@ final class PermissionsScreen extends Resource
         return [
             'label' => ['text' => $record->effectiveLabel(), 'sub' => $record->name],
             'group' => $record->effectiveGroup(),
+            'source' => $record->source ?? '—',
             'roles' => Role::query()->whereJsonContains('permissions', $record->name)->count(),
             'status' => match (true) {
                 $record->orphaned_at !== null => self::badge('Órfã', 'danger'),
@@ -112,6 +115,15 @@ final class PermissionsScreen extends Resource
         ];
     }
 
+    /** Filtrar pela origem: de onde o código declara a permissão. */
+    public function filters(): array
+    {
+        return [
+            Filter::select('origem', 'Origem', ['Rota' => 'Rota', 'Tela' => 'Tela', 'Módulo' => 'Módulo (sem rota)', 'config' => 'config/permissions.php'],
+                static fn (Builder $query, string $kind) => $query->where('source', 'like', "%{$kind}%")),
+        ];
+    }
+
     public function search(Builder $query, string $term): Builder
     {
         return $query->where(fn (Builder $inner) => $inner->where('name', 'like', "%{$term}%")->orWhere('label', 'like', "%{$term}%")->orWhere('custom_label', 'like', "%{$term}%"));
@@ -129,6 +141,7 @@ final class PermissionsScreen extends Resource
         return [
             ['title' => 'Permissão', 'items' => [
                 self::item('Nome técnico', $record->name, copy: true),
+                self::item('Origem (onde o código declara)', $record->source === null ? null : str_replace(' · ', "\n", $record->source), 'multiline'),
                 self::item('Perfis que têm', $roles === [] ? 'Nenhum (o Administrador pode tudo)' : implode(', ', $roles)),
                 self::item('Situação', $record->orphaned_at === null ? 'Ativa' : 'Órfã desde '.$record->orphaned_at->setTimezone((string) config('app.timezone'))->format('d/m/Y').': sumiu do código'),
             ]],

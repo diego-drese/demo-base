@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $default_icon
  * @property int $default_order
  * @property ?string $permission
+ * @property ?string $source de onde vem no código ("Tela Usuários (UsersScreen)", "Módulo System (menu())", "config/menu.php")
  * @property ?string $label
  * @property ?string $group_label
  * @property ?string $icon
@@ -36,7 +37,7 @@ final class MenuItem extends Model
 
     protected $guarded = ['id'];
 
-    protected array $auditIgnored = ['orphaned_at', 'default_label', 'default_group', 'default_icon', 'default_order', 'area', 'permission'];
+    protected array $auditIgnored = ['orphaned_at', 'source', 'default_label', 'default_group', 'default_icon', 'default_order', 'area', 'permission'];
 
     protected function casts(): array
     {

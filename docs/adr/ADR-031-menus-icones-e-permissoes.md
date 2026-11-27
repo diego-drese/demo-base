@@ -40,3 +40,5 @@ sulradio (`Oka6:AdminRoutes`), corrigindo o defeito de o sync só criar.
   - `useMenuStore` no `@demo-base/auth`;
   - o evento `RESOURCE_CHANGED_EVENT` faz o menu recarregar depois de editar em Menus;
   - Resource ganhou `creatable()`, para esconder o "Novo" de quem só edita.
+- **Origem** (pedido do Diego ao testar): o sync grava de onde vem cada permissão e cada item de menu (`source`), e as
+  telas Menus e Permissões mostram a coluna Origem, com filtro.
