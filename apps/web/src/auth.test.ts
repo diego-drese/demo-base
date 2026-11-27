@@ -201,6 +201,62 @@ describe('login e sessão', () => {
     wrapper.unmount();
   });
 
+  it('termo obrigatório novo: lê e aceita antes de qualquer tela; "Não aceito" faz sair', async () => {
+    let accepted = false;
+    const term = { version_id: 7, slug: 'termos-de-uso', name: 'Termos de uso', number: 2, summary: 'Mudou a cláusula 3.', published_at: '2026-11-28T10:00:00Z', body: '<p>Texto do termo</p>' };
+    handler = (method, path) => {
+      if (path === '/auth/me') return { data: { ...me, terms_pending: accepted ? 0 : 1 } };
+      if (path === '/me/terms') return { data: accepted ? [] : [term] };
+      if (path === '/me/terms/7/accept' && method === 'POST') {
+        accepted = true;
+
+        return { data: { accepted: true } };
+      }
+
+      return {};
+    };
+    const { wrapper, router } = await boot('/perfil');
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/termos/aceitar'));
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Texto do termo'));
+    expect(wrapper.text()).toContain('Mudou a cláusula 3.');
+
+    await wrapper.get('[data-test="terms-accept-submit"]').trigger('click');
+    await flushPromises();
+    expect(calls.some((call) => call.method === 'POST' && call.path === '/me/terms/7/accept')).toBe(true);
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/perfil'));
+    wrapper.unmount();
+
+    // Quem recusa sai do sistema.
+    accepted = false;
+    const second = await boot('/');
+    await vi.waitFor(() => expect(second.router.currentRoute.value.path).toBe('/termos/aceitar'));
+    await vi.waitFor(() => expect(second.wrapper.text()).toContain('Não aceito'));
+    const decline = second.wrapper.findAll('button').find((button) => button.text() === 'Não aceito');
+    await decline?.trigger('click');
+    const leave = second.wrapper.findAll('button').find((button) => button.text() === 'Sair');
+    await leave?.trigger('click');
+    await flushPromises();
+    expect(calls.some((call) => call.method === 'POST' && call.path === '/auth/logout')).toBe(true);
+    await vi.waitFor(() => expect(second.router.currentRoute.value.path).toBe('/entrar'));
+    second.wrapper.unmount();
+  });
+
+  it('a página pública do termo abre sem login e mostra as versões', async () => {
+    handler = (_method, path) => {
+      if (path === '/auth/me') throw new ApiError(401, 'Não autenticado.');
+      if (path === '/terms/termos-de-uso') {
+        return { data: { slug: 'termos-de-uso', name: 'Termos de uso', description: null, current: true, version: { number: 2, summary: null, published_at: '2026-11-28T10:00:00Z', body: '<p>Versão dois</p>' }, versions: [{ number: 2, summary: null, published_at: '2026-11-28T10:00:00Z' }, { number: 1, summary: 'Primeira.', published_at: '2026-11-01T10:00:00Z' }] } };
+      }
+
+      return {};
+    };
+    const { wrapper, router } = await boot('/termos/termos-de-uso');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Versão dois'));
+    expect(router.currentRoute.value.path).toBe('/termos/termos-de-uso');
+    expect(wrapper.find('a[href="/termos/termos-de-uso/versao/1"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('o não fui eu encerra o acesso sem pedir login', async () => {
     handler = (method, path) => {
       if (path === '/auth/me') throw new ApiError(401, 'Não autenticado.');

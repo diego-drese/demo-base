@@ -21,7 +21,7 @@ describe('permissões no front', () => {
     // No menu do sistema, só a Aparência é do super administrador (ADR-028); o resto da plataforma tem menu próprio.
     expect(NAV.flatMap((group) => group.items).filter((item) => item.permission === 'system.panel').map((item) => item.to)).toEqual(['/administracao/aparencia']);
     expect(SHORTCUTS).toEqual([{ label: 'Plataforma', to: '/plataforma/saude', permission: 'system.panel' }]);
-    expect(PLATFORM.nav.flatMap((group) => group.items).map((item) => item.to)).toEqual(['/plataforma/saude', '/plataforma/backups', '/plataforma/auditoria']);
+    expect(PLATFORM.nav.flatMap((group) => group.items).map((item) => item.to)).toEqual(['/plataforma/saude', '/plataforma/backups', '/plataforma/auditoria', '/plataforma/termos', '/plataforma/termos/aceites']);
     expect(PLATFORM.back).toEqual({ label: 'Voltar para o sistema', to: '/' });
 
     const session = useSessionStore();

@@ -538,3 +538,29 @@ gerado de novo.
   - no Chrome: o sino no topo do menu, "Enviar teste" → o sino com 1 e a notificação na central, "Marcar todas" zerou.
   - O push no aparelho depende de o navegador pedir permissão, então o Diego liga em "Meu perfil".
 - **Novo pedido**, a seguir: central de termos e políticas (bloco 16).
+
+## 2026-11-26 — Rodada 08 e bloco 16 (Termos e políticas)
+- Rodada 08 avaliada (todas "a") → ADR-030.
+- **Módulo `Terms`:**
+  - documentos por front (equipe, portal ou os dois), obrigatórios ou informativos;
+  - versões: o rascunho se edita, a publicada congela (o model recusa mudar e apagar);
+  - aceite com prova: quem, versão, quando, IP e aparelho. Nada se apaga.
+  - Já vêm como rascunho "Termos de uso" e "Política de privacidade".
+- **Bloqueio na API:** o `EnsureTermsAccepted` responde 403 `terms_pending`, e o front leva para `/termos/aceitar`.
+  "Não aceito" faz sair.
+- **Aviso:** a tela de publicar mostra quantas pessoas aceitaram a versão anterior e os canais (e-mail e push
+  marcados). O envio sai pela fila em lotes de 200. O `Notifier` passou a aceitar os canais na hora.
+- **Página pública** `/termos/{endereço}` nos dois apps, com as versões anteriores. Componente novo `UiRichContent`.
+- Conferido:
+  - 126 testes da API e 156 do front;
+  - no Chrome, publiquei as versões 1 e 2 de "Termos de uso" no dev:
+    - quem publicou caiu na tela de aceitar;
+    - a versão 2 mostrou "1 pessoa aceitou" e os canais, e o aviso chegou ao sino;
+    - o e-mail espera o horário comercial;
+    - a página pública e a lista de aceites funcionam.
+- **Achados:**
+  - o worker guardava a configuração antiga e o primeiro aviso falhou: o alerta de "tarefa falhou" avisou. Virou
+    receita no PADROES;
+  - o endereço de volta da tela de aceitar ficava repetido: corrigido.
+- **No dev:** "Termos de uso" está publicado (versão 2). O admin e a Carla vão ver a tela de aceitar no próximo acesso.
+

@@ -5,11 +5,11 @@ import { useSessionStore } from './session';
 
 /** As telas de entrar são as mesmas nos dois apps; os fluxos completos estão em apps/web (auth.test) e apps/portal (app.test). */
 describe('@demo-base/auth', () => {
-  it('traz as rotas públicas de entrar e a do código do MFA', () => {
+  it('traz as rotas públicas de entrar, a do código do MFA e as dos termos', () => {
     const routes = authRoutes();
 
-    expect(routes.map((route) => route.path)).toEqual(['/entrar', '/acesso/:token', '/nao-fui-eu/:token', '/verificacao']);
-    expect(routes.filter((route) => route.meta?.public).length).toBe(3);
+    expect(routes.map((route) => route.path)).toEqual(['/entrar', '/acesso/:token', '/nao-fui-eu/:token', '/verificacao', '/termos/aceitar', '/termos/:slug', '/termos/:slug/versao/:number(\\d+)']);
+    expect(routes.filter((route) => route.meta?.public).length).toBe(5);
   });
 
   it('o cliente do portal não tem permissões; system.* só o super administrador', () => {

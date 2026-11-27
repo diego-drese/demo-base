@@ -11,6 +11,7 @@ use App\Domain\Identity\Exceptions\InvalidCredentials;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\User;
 use App\Domain\System\Ports\Branding;
+use App\Domain\Terms\Ports\PendingTerms;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -94,6 +95,8 @@ final class SessionController
             ],
             // Claro, escuro ou automático: o app aplica e guarda no navegador (ADR-028).
             'preferences' => ['theme' => $user->theme ?? 'auto'],
+            // Termos obrigatórios publicados que a pessoa ainda não aceitou: o app leva para /termos/aceitar (ADR-030).
+            'terms_pending' => count(app(PendingTerms::class)->pending($user->accountType(), (int) $user->id)),
             'product' => ['name' => app(Branding::class)->name()],
         ]]);
     }

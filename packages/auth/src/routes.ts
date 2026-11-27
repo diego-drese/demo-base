@@ -12,6 +12,11 @@ export function authRoutes(): RouteRecordRaw[] {
     { path: '/nao-fui-eu/:token', name: 'not-me', component: () => import('./views/NotMeView.vue'), meta: { public: true } },
     // Logado, mas ainda sem passar pelo código (ou sem configurar o MFA obrigatório).
     { path: '/verificacao', name: 'mfa', component: () => import('./views/MfaView.vue'), meta: { mfa: true } },
+    // Termo obrigatório novo (ADR-030): logado, mas só usa o sistema depois de aceitar.
+    { path: '/termos/aceitar', name: 'terms.accept', component: () => import('./views/TermsAcceptView.vue'), meta: { terms: true } },
+    // Página pública de cada documento (sem login), com as versões anteriores: para o rodapé, o app e o cadastro.
+    { path: '/termos/:slug', name: 'terms.show', component: () => import('./views/TermsView.vue'), meta: { public: true } },
+    { path: '/termos/:slug/versao/:number(\\d+)', name: 'terms.version', component: () => import('./views/TermsView.vue'), meta: { public: true } },
   ];
 }
 
@@ -19,6 +24,7 @@ export function authRoutes(): RouteRecordRaw[] {
  * Tudo exige login, menos as rotas de `meta.public`.
  * - Quem não está logado vai para /entrar e volta para onde queria depois (?voltar=).
  * - Quem precisa de MFA (exigido ou ligado) passa antes por /verificacao.
+ * - Quem tem termo obrigatório novo passa por /termos/aceitar (as páginas públicas dos termos continuam abertas).
  * - Rota com `meta.permission` que a pessoa não tem leva ao Início (a API barra de novo).
  */
 export function installAuthGuards(router: Router): void {
@@ -33,6 +39,10 @@ export function installAuthGuards(router: Router): void {
     // MFA exigido ou ligado e ainda não informado nesta sessão: primeiro o código (ADR-019/021).
     if (session.needsMfa && !to.meta.mfa) return { path: '/verificacao', query: to.fullPath === '/' ? {} : { voltar: to.fullPath } };
     if (!session.needsMfa && to.meta.mfa) return { path: '/' };
+
+    // Termo obrigatório publicado e ainda não aceito (ADR-030).
+    if (session.needsTerms && !to.meta.terms) return { path: '/termos/aceitar', query: to.fullPath === '/' ? {} : { voltar: to.fullPath } };
+    if (!session.needsTerms && to.meta.terms) return { path: session.landing(to.query.voltar) };
 
     const permission = to.matched.map((record) => record.meta.permission as string | undefined).find(Boolean);
     if (permission && !session.can(permission)) return { path: '/' };

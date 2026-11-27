@@ -19,9 +19,10 @@ export function apiBase(): string {
   return base;
 }
 
-/** Eventos de janela que o app escuta para redirecionar (sessão encerrada, MFA pendente). */
+/** Eventos de janela que o app escuta para redirecionar (sessão encerrada, MFA pendente, termo para aceitar). */
 export const SESSION_ENDED_EVENT = 'demo:session-ended';
 export const MFA_REQUIRED_EVENT = 'demo:mfa-required';
+export const TERMS_REQUIRED_EVENT = 'demo:terms-required';
 
 export class ApiError extends Error {
   constructor(
@@ -75,6 +76,9 @@ function errorFrom(status: number, payload: Record<string, unknown>): ApiError {
   }
   if (payload.code === 'mfa_required' || payload.code === 'mfa_setup_required') {
     window.dispatchEvent(new CustomEvent(MFA_REQUIRED_EVENT));
+  }
+  if (payload.code === 'terms_pending') {
+    window.dispatchEvent(new CustomEvent(TERMS_REQUIRED_EVENT));
   }
 
   return new ApiError(

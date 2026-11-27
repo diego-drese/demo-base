@@ -200,6 +200,24 @@ docs/         Esta documentação.
 | `POST`/`DELETE push` | ligar e desligar o push neste aparelho |
 | `POST test` | notificação de teste |
 
+## Termos e políticas (módulo Terms, ADR-030)
+- **Plataforma → Termos e políticas** (super administrador):
+  - cada documento tem nome, endereço público, para qual front vale (equipe, portal ou os dois) e se o aceite é
+    obrigatório ou informativo;
+  - o texto fica nas versões: o rascunho se edita; **publicar congela** e vale na hora.
+- **Nova versão = novo aceite:** sem aceitar um termo obrigatório, a API recusa (403 `terms_pending`) e o app leva
+  para `/termos/aceitar`. "Não aceito" faz sair.
+- **Aviso:** antes de publicar, a tela mostra quantas pessoas aceitaram uma versão anterior e deixa escolher e-mail e
+  push (o sino sempre vai). O aviso sai pela fila, em lotes de 200 (tipo `terms.updated`).
+- **Prova:** quem, qual versão, quando, IP e aparelho, na tela **Aceites** (com exportar). Nada se apaga.
+- **Página pública** sem login: `/termos/{endereço}` e `/termos/{endereço}/versao/{n}`, nos dois apps.
+
+| API (portal: os mesmos caminhos debaixo de `/api/v1/portal`) | Para quê |
+|---|---|
+| `GET terms`, `GET terms/{endereço}`, `GET terms/{endereço}/{n}` | público: os documentos do front, a versão em vigor e as anteriores |
+| `GET me/terms` | o que a pessoa logada ainda precisa aceitar, com o texto |
+| `POST me/terms/{versão}/accept` | aceitar (guarda IP e aparelho) |
+
 ## Estados e cidades (módulo Territory, ADR-023)
 - Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse
   código.

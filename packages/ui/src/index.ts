@@ -10,6 +10,7 @@ export { default as UiMoneyInput } from './components/UiMoneyInput.vue';
 export { default as UiSelect } from './components/UiSelect.vue';
 export { default as UiSelect2 } from './components/UiSelect2.vue';
 export { default as UiRichText } from './components/UiRichText.vue';
+export { default as UiRichContent } from './components/UiRichContent.vue';
 export { default as UiDateRange } from './components/UiDateRange.vue';
 export { default as UiDropzone } from './components/UiDropzone.vue';
 export { default as UiCheckboxGroups } from './components/UiCheckboxGroups.vue';

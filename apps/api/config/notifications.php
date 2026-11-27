@@ -50,6 +50,14 @@ return [
             'critical' => false,
             'audience' => ['superadmin'],
         ],
+        // Central de termos (ADR-030): quem aceitou a versão anterior fica sabendo da nova. Quem publica escolhe os canais.
+        'terms.updated' => [
+            'label' => 'Um termo que você aceitou mudou',
+            'group' => 'Termos e políticas',
+            'channels' => ['in_app', 'email', 'push'],
+            'critical' => false,
+            'audience' => ['user', 'portal_user'],
+        ],
         'general.test' => [
             'label' => 'Notificação de teste',
             'group' => 'Geral',
