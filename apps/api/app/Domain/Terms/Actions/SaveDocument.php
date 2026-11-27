@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Terms\Actions;
 
 use App\Domain\Terms\CurrentTerms;
-use App\Domain\Terms\Enums\Audience;
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermDocument;
 use App\Domain\Terms\Models\TermVersion;
 use DomainException;
@@ -25,6 +25,9 @@ final class SaveDocument
     {
         $name = trim((string) $data['name']);
         $slug = Str::slug(trim((string) ($data['slug'] ?? '')) ?: $name);
+        if (! Fronts::exists((string) $data['audience'])) {
+            throw new DomainException('Escolha para qual front o documento vale.');
+        }
         if ($slug === '') {
             throw new DomainException('Informe o endereço público (só letras, números e hífen).');
         }
@@ -42,7 +45,7 @@ final class SaveDocument
             $document->fill([
                 'name' => $name,
                 'slug' => $slug,
-                'audience' => Audience::from((string) $data['audience']),
+                'audience' => (string) $data['audience'],
                 'mandatory' => (bool) ($data['mandatory'] ?? false),
                 'description' => ($data['description'] ?? null) ? trim((string) $data['description']) : null,
             ])->save();

@@ -15,5 +15,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // O primeiro Administrador não vem de seed: `make admin-create EMAIL=...` (manda o link de primeiro acesso).
+        $this->call(TermsSeeder::class);
     }
 }

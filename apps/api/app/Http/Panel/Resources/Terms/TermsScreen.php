@@ -8,7 +8,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Ports\People;
 use App\Domain\Terms\Acceptors;
 use App\Domain\Terms\Actions\SaveDocument;
-use App\Domain\Terms\Enums\Audience;
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermDocument;
 use App\Domain\Terms\Models\TermVersion;
 use App\Http\Panel\Field;
@@ -82,7 +82,7 @@ final class TermsScreen extends Resource
 
         return [
             'name' => ['text' => $record->name, 'sub' => '/termos/'.$record->slug],
-            'audience' => self::badge($record->audience->label(), $record->audience === Audience::All ? 'info' : 'neutral'),
+            'audience' => self::badge(Fronts::label($record->audience), $record->audience === Fronts::everyone() ? 'info' : 'neutral'),
             'mandatory' => $record->mandatory ? self::badge('Obrigatório', 'warning') : self::badge('Informativo'),
             'current' => $current === null
                 ? ['text' => 'Nenhuma', 'sub' => 'Só rascunho']
@@ -98,7 +98,7 @@ final class TermsScreen extends Resource
 
     public function subtitle(Model $record): ?string
     {
-        return $record->audience->label().' · '.($record->mandatory ? 'aceite obrigatório' : 'informativo');
+        return Fronts::label($record->audience).' · '.($record->mandatory ? 'aceite obrigatório' : 'informativo');
     }
 
     public function situations(): array
@@ -127,7 +127,7 @@ final class TermsScreen extends Resource
         $sections = [[
             'title' => 'Documento',
             'items' => [
-                self::item('Vale para', $record->audience->label()),
+                self::item('Vale para', Fronts::label($record->audience)),
                 self::item('Aceite', $record->mandatory ? 'Obrigatório: sem aceitar, a pessoa não usa o sistema' : 'Informativo: ninguém precisa aceitar'),
                 self::item('Endereço público', '/termos/'.$record->slug, copy: true),
                 self::item('Descrição', $record->description),
@@ -186,7 +186,7 @@ final class TermsScreen extends Resource
         return [
             Field::text('name', 'Nome', 120)->required()->width('half')->help('Ex.: Termos de uso, Política de privacidade, Contrato do portal.'),
             Field::text('slug', 'Endereço público', 80)->width('half')->help('Fica /termos/<endereço>. Em branco, sai do nome. Não muda depois de publicar.'),
-            Field::enum('audience', 'Vale para', Audience::class)->required()->default(Audience::All->value)->width('half'),
+            Field::select('audience', 'Vale para', Fronts::options())->required()->default(Fronts::everyone())->width('half'),
             Field::boolean('mandatory', 'Aceite obrigatório (sem aceitar, a pessoa não usa o sistema)')->default(true),
             Field::textarea('description', 'Descrição', 500),
         ];
@@ -194,7 +194,7 @@ final class TermsScreen extends Resource
 
     public function formValues(User $user, Model $record): array
     {
-        return [...$record->only(['name', 'slug', 'mandatory', 'description']), 'audience' => $record->audience->value];
+        return [...$record->only(['name', 'slug', 'mandatory', 'description']), 'audience' => $record->audience];
     }
 
     public function create(User $user, array $data): Model
@@ -226,7 +226,7 @@ final class TermsScreen extends Resource
         if (! $document->mandatory) {
             return (string) $accepted;
         }
-        $total = array_sum(array_map(fn (string $type) => $this->people->countActive($type), $document->audience->accountTypes()));
+        $total = array_sum(array_map(fn (string $type) => $this->people->countActive($type), Fronts::accountTypes($document->audience)));
 
         return "{$accepted} de {$total}";
     }

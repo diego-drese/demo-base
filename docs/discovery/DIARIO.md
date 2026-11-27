@@ -570,4 +570,14 @@ gerado de novo.
   - A API entrega o HTML com formatação mínima e o Markdown original.
   - Uma migration converteu os textos já gravados em HTML.
   - Conferido no Chrome: o editor e a página pública. 126 testes da API e 156 do front.
+- **Ajustes pedidos: fronts configuráveis e seed dos termos.**
+  - Os fronts viraram configuração (`config/terms.php`): hoje Equipe e Portal, mais "Todos". Num projeto com um app do
+    Windows, por exemplo: Equipe, Portal, Cliente web e Cliente Windows.
+  - Cada app manda o cabeçalho `X-Front` (`setFront()`), porque dois apps podem ter o mesmo tipo de conta. O aceite
+    guarda de qual front veio.
+  - `make terms-seed` (também no `setup`) cria, como rascunho, os modelos do prospek adaptados: um "Termos de uso" por
+    front (a equipe tem o seu) e a "Política de privacidade" para Todos.
+  - Nas telas e na auditoria o front aparece pelo nome ("Todos"), não pela chave; os registros antigos da auditoria
+    foram corrigidos.
+  - 127 testes da API e 156 do front; conferido no Chrome (a lista com Equipe, Portal e Todos, e a auditoria).
 

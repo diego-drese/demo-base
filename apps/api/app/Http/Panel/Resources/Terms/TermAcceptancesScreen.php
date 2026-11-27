@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Panel\Resources\Terms;
 
 use App\Domain\Identity\Models\User;
-use App\Domain\Terms\Enums\Audience;
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermAcceptance;
 use App\Domain\Terms\Models\TermDocument;
 use App\Http\Panel\Filter;
@@ -71,7 +71,7 @@ final class TermAcceptancesScreen extends Resource
         return [
             'accepted_at' => self::dateTime($record->accepted_at),
             'person' => ['text' => $record->account_name, 'sub' => $record->account_email],
-            'front' => self::badge(Audience::tryFrom($record->account_type)?->label() ?? $record->account_type),
+            'front' => self::badge(Fronts::label($record->front)),
             'document' => ['text' => $record->document_name, 'sub' => 'Versão '.$record->version_number],
             'ip' => $record->ip ?? '—',
             'device' => $record->device ?? '—',
@@ -93,8 +93,8 @@ final class TermAcceptancesScreen extends Resource
         return [
             Filter::select('documento', 'Documento', TermDocument::query()->orderBy('name')->pluck('name', 'id')->mapWithKeys(static fn ($name, $id) => [(string) $id => (string) $name])->all(),
                 static fn (Builder $query, string $id) => $query->where('term_acceptances.document_id', $id)),
-            Filter::select('front', 'Front', [Audience::Team->value => Audience::Team->label(), Audience::Portal->value => Audience::Portal->label()],
-                static fn (Builder $query, string $type) => $query->where('term_acceptances.account_type', $type)),
+            Filter::select('front', 'Front', array_map(static fn (array $front) => $front['label'], Fronts::all()),
+                static fn (Builder $query, string $front) => $query->where('term_acceptances.front', $front)),
             Filter::dateRange('periodo', 'Quando', 'term_acceptances.accepted_at'),
             Filter::hidden('versao', static fn (Builder $query, string $number) => $query->where('term_versions.number', $number)),
         ];
@@ -124,7 +124,7 @@ final class TermAcceptancesScreen extends Resource
             'items' => [
                 self::item('Quem', $record->account_name),
                 self::item('E-mail', $record->account_email, copy: true),
-                self::item('Front', Audience::tryFrom($record->account_type)?->label() ?? $record->account_type),
+                self::item('Front', Fronts::label($record->front)),
                 self::item('Documento', $record->document_name),
                 self::item('Versão', $record->version_number),
                 self::item('Quando', self::dateTime($record->accepted_at), 'datetime'),

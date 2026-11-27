@@ -7,7 +7,7 @@ DC := docker compose
 API := $(DC) run --rm api
 NODE := $(DC) run --rm node
 
-.PHONY: help network proxy-up proxy proxy-remove setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db seed-example remove-example module new-project docs-bundle
+.PHONY: help network proxy-up proxy proxy-remove setup up down logs migrate fresh test test-api test-js lint fix build artisan composer pnpm admin-create superadmin backup restore-db terms-seed seed-example remove-example module new-project docs-bundle
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -39,6 +39,7 @@ setup: network ## Primeira execução: imagens, dependências, .env, chave e mig
 	$(API) composer install --no-interaction
 	grep -q '^APP_KEY=base64' apps/api/.env || $(API) php artisan key:generate
 	$(API) php artisan migrate --force
+	$(API) php artisan db:seed --class=TermsSeeder --force
 	$(NODE) pnpm install
 
 up: proxy-up ## Sobe tudo: http://demo-base.localhost (equipe), http://portal.demo-base.localhost, http://mail.demo-base.localhost
@@ -104,6 +105,9 @@ restore-db: ## SÓ NO DEV: troca o banco de dev pelo de um backup: make restore-
 	@echo "Banco restaurado. Os arquivos enviados (fotos) estão no zip, em private/ e public/."
 
 # [exemplo:inicio]
+terms-seed: ## Cria os rascunhos de termos e políticas que faltam, um por front de config/terms.php (ADR-030)
+	$(API) php artisan db:seed --class=TermsSeeder
+
 seed-example: ## Cria 60 contatos de mentira para ver o exemplo (dev)
 	$(API) php artisan db:seed --class=ExampleSeeder
 # [exemplo:fim]

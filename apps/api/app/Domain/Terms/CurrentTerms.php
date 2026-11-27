@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Terms;
 
-use App\Domain\Terms\Enums\Audience;
 use App\Domain\Terms\Models\TermAcceptance;
 use App\Domain\Terms\Models\TermDocument;
 use App\Domain\Terms\Ports\PendingTerms;
@@ -19,16 +18,16 @@ final class CurrentTerms implements PendingTerms
     private const string CACHE = 'terms.current.';
 
     /**
-     * Os documentos publicados que valem para este front, com a versão em vigor.
+     * Os documentos publicados que valem para este front (config/terms.php), com a versão em vigor.
      *
      * @return list<array{document_id: int, version_id: int, slug: string, name: string, mandatory: bool, number: int, summary: ?string, published_at: string}>
      */
-    public function current(string $accountType): array
+    public function current(string $front): array
     {
-        return Cache::rememberForever(self::CACHE.$accountType, static fn (): array => TermDocument::query()
+        return Cache::rememberForever(self::CACHE.$front, static fn (): array => TermDocument::query()
             ->with('currentVersion')
             ->whereNotNull('current_version_id')
-            ->whereIn('audience', Audience::reaching($accountType))
+            ->whereIn('audience', Fronts::reaching($front))
             ->orderBy('name')
             ->get()
             ->map(static fn (TermDocument $document): array => [
@@ -48,14 +47,14 @@ final class CurrentTerms implements PendingTerms
     /** Publicou, mudou o front ou o "obrigatório": todos conferem de novo. */
     public static function forget(): void
     {
-        foreach (Audience::All->accountTypes() as $type) {
-            Cache::forget(self::CACHE.$type);
+        foreach (array_keys(Fronts::all()) as $front) {
+            Cache::forget(self::CACHE.$front);
         }
     }
 
-    public function pending(string $accountType, int $accountId): array
+    public function pending(string $front, string $accountType, int $accountId): array
     {
-        $mandatory = array_values(array_filter($this->current($accountType), static fn (array $term) => $term['mandatory']));
+        $mandatory = array_values(array_filter($this->current($front), static fn (array $term) => $term['mandatory']));
         if ($mandatory === []) {
             return [];
         }
@@ -76,9 +75,9 @@ final class CurrentTerms implements PendingTerms
         ));
     }
 
-    public function signature(string $accountType): string
+    public function signature(string $front): string
     {
-        $ids = array_column(array_filter($this->current($accountType), static fn (array $term) => $term['mandatory']), 'version_id');
+        $ids = array_column(array_filter($this->current($front), static fn (array $term) => $term['mandatory']), 'version_id');
         sort($ids);
 
         return implode(',', $ids);

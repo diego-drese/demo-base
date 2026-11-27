@@ -16,6 +16,7 @@ use LogicException;
  * @property int $id
  * @property int $document_id
  * @property int $version_id
+ * @property ?string $front o app de onde aceitou (config/terms.php)
  * @property string $account_type
  * @property int $account_id
  * @property string $account_name

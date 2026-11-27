@@ -258,8 +258,14 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
    - Antes de confirmar aparece quantas pessoas aceitaram a versão anterior; marque os canais do aviso.
    - Publicada, a versão não muda. Para corrigir, escreva outro rascunho e publique a versão seguinte.
 2. Link no rodapé, no cadastro ou num app: `/termos/{endereço}`. A página é pública e mostra as versões anteriores.
-3. **Documento de um front novo** (ex.: um app de motoristas): o tipo de conta dele entra em `Terms\Enums\Audience`.
-   O bloqueio (`EnsureTermsAccepted`) e a tela de aceitar valem sozinhos.
+3. **Um front novo** (ex.: um app do Windows para o cliente):
+   - acrescente em `config/terms.php` → `fronts`, com a chave, o nome e o tipo de conta:
+     `'cliente-windows' => ['label' => 'Cliente Windows', 'account' => 'customer']`;
+   - no app: `setFront('cliente-windows')` antes de chamar a API (ou o cabeçalho `X-Front: cliente-windows`, num app que não
+     usa o `@demo-base/api-client`);
+   - `make terms-seed` cria o rascunho "Termos de uso (Cliente Windows)". Um texto próprio:
+     `apps/api/resources/terms/termos-de-uso-cliente-windows.md`;
+   - o bloqueio (`EnsureTermsAccepted`), a tela de aceitar e a página pública valem sozinhos.
 4. Teste: `tests/Feature/Terms/TermsTest.php` publica pelo painel, confere o bloqueio, o aceite e o aviso.
 
 ## Chamar a API num front

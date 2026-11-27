@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -15,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * - term_acceptances: a prova do aceite (quem, qual versão, quando, IP, aparelho). Nada se apaga. Quem aceitou é
  *   guardado como tipo + id, com o nome e o e-mail do momento, sem chave estrangeira para as tabelas do Identity.
  *
- * Já vêm, como rascunho, "Termos de uso" e "Política de privacidade" para os dois fronts.
+ * Os rascunhos de exemplo vêm do `make terms-seed` (TermsSeeder), de acordo com os fronts de config/terms.php.
  */
 return new class extends Migration
 {
@@ -63,22 +61,6 @@ return new class extends Migration
             $table->index(['account_type', 'account_id']);
             $table->index(['document_id', 'account_type', 'account_id']);
         });
-
-        $now = CarbonImmutable::now();
-        foreach ([
-            ['termos-de-uso', 'Termos de uso', 'As regras para usar o sistema.'],
-            ['politica-de-privacidade', 'Política de privacidade', 'Quais dados guardamos, para quê e por quanto tempo.'],
-        ] as [$slug, $name, $description]) {
-            $id = DB::table('term_documents')->insertGetId([
-                'slug' => $slug, 'name' => $name, 'audience' => 'all', 'mandatory' => true, 'description' => $description,
-                'created_at' => $now, 'updated_at' => $now,
-            ]);
-            DB::table('term_versions')->insert([
-                'document_id' => $id,
-                'body' => "# {$name}\n\nEscreva aqui o texto, em Markdown. Este é um rascunho: só passa a valer depois de publicado em Plataforma → Termos e políticas.",
-                'created_at' => $now, 'updated_at' => $now,
-            ]);
-        }
     }
 
     public function down(): void

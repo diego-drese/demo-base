@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Domain\Identity\Accounts;
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Ports\PendingTerms;
 use Closure;
 use Illuminate\Http\Request;
@@ -36,11 +37,12 @@ final class EnsureTermsAccepted
             return $next($request);
         }
 
-        $signature = $this->terms->signature($user->accountType());
-        if ($signature === '' || $request->session()->get(self::SESSION_KEY) === $signature) {
+        $front = Fronts::of($request, $user->accountType());
+        $signature = $front.':'.$this->terms->signature($front);
+        if ($signature === $front.':' || $request->session()->get(self::SESSION_KEY) === $signature) {
             return $next($request);
         }
-        if ($this->terms->pending($user->accountType(), (int) $user->getAuthIdentifier()) !== []) {
+        if ($this->terms->pending($front, $user->accountType(), (int) $user->getAuthIdentifier()) !== []) {
             return response()->json(['message' => 'Leia e aceite os termos atualizados para continuar.', 'code' => 'terms_pending'], 403);
         }
         $request->session()->put(self::SESSION_KEY, $signature);
