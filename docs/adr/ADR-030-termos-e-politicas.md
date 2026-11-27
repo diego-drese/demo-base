@@ -28,6 +28,18 @@
 9. **Bloco 16.**
 
 ## Como é
+- **Os fronts são configuração** (pedido do Diego depois do bloco 16), em `config/terms.php`:
+  - hoje: **Equipe** (`equipe`, conta `user`) e **Portal** (`portal`, conta `portal_user`), e cada documento vale para
+    um deles ou para **Todos**;
+  - num projeto com um app do Windows, por exemplo: Equipe, Portal, Cliente web e Cliente Windows, ou Todos;
+  - cada app manda o cabeçalho `X-Front` (`setFront('equipe')` no `main.ts`), porque dois apps podem ter o mesmo tipo de
+    conta; sem o cabeçalho, vale o primeiro front daquele tipo de conta;
+  - o aceite guarda de qual front veio. Nas telas e na auditoria aparece o nome ("Todos"), nunca a chave.
+- **Seed dos modelos do prospek** (`make terms-seed`, também no `make setup` e no `make fresh`):
+  - um "Termos de uso" por front (a equipe tem um modelo próprio) e uma "Política de privacidade" para Todos, como
+    rascunho;
+  - os textos ficam em `apps/api/resources/terms/*.md`, com `{produto}` trocado pelo nome da instalação;
+  - rodar de novo só cria o que falta (ex.: depois de acrescentar um front).
 - **Texto em Markdown** (pedido do Diego depois do bloco 16):
   - o editor é uma caixa de texto (`Field::markdown`), com a sintaxe explicada embaixo;
   - a versão guarda o Markdown, e a API entrega o HTML (`TermsText::html()`: `Str::markdown` com o HTML digitado

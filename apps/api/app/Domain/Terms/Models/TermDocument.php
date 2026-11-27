@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Terms\Models;
 
 use App\Domain\Shared\Audit\Audited;
-use App\Domain\Terms\Enums\Audience;
+use App\Domain\Terms\Fronts;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $id
  * @property string $slug
  * @property string $name
- * @property Audience $audience
+ * @property string $audience um front de config/terms.php ou "todos" (Fronts)
  * @property bool $mandatory
  * @property ?string $description
  * @property ?int $current_version_id
@@ -37,7 +37,13 @@ final class TermDocument extends Model
 
     protected function casts(): array
     {
-        return ['audience' => Audience::class, 'mandatory' => 'boolean', 'current_version_id' => 'integer'];
+        return ['mandatory' => 'boolean', 'current_version_id' => 'integer'];
+    }
+
+    /** Na auditoria, o front pelo nome ("Todos", "Portal"), não pela chave. */
+    public function auditValue(string $key, mixed $value): mixed
+    {
+        return $key === 'audience' && is_string($value) ? Fronts::label($value) : $value;
     }
 
     /** @return HasMany<TermVersion, $this> */

@@ -202,8 +202,11 @@ docs/         Esta documentação.
 
 ## Termos e políticas (módulo Terms, ADR-030)
 - **Plataforma → Termos e políticas** (super administrador):
-  - cada documento tem nome, endereço público, para qual front vale (equipe, portal ou os dois) e se o aceite é
-    obrigatório ou informativo;
+  - cada documento tem nome, endereço público, para qual front vale e se o aceite é obrigatório ou informativo;
+  - **os fronts ficam em `config/terms.php`** (hoje Equipe e Portal, mais "Todos"). Cada app se identifica pelo
+    cabeçalho `X-Front` (`setFront()` do `@demo-base/api-client`);
+  - rascunhos de exemplo (modelos do prospek) pelo `make terms-seed`, um "Termos de uso" por front e uma "Política de
+    privacidade" para Todos;
   - o texto fica nas versões, **em Markdown**: o rascunho se edita; **publicar congela** e vale na hora;
   - a API entrega o HTML com formatação mínima (títulos, negrito, itálico, listas, citação) e o Markdown original.
 - **Nova versão = novo aceite:** sem aceitar um termo obrigatório, a API recusa (403 `terms_pending`) e o app leva

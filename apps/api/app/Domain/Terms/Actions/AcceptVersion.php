@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Terms\Actions;
 
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermAcceptance;
 use App\Domain\Terms\Models\TermVersion;
 use Carbon\CarbonImmutable;
@@ -16,16 +17,17 @@ use DomainException;
 final class AcceptVersion
 {
     /**
+     * @param  string  $front  o app de onde a pessoa aceitou (config/terms.php)
      * @param  array{type: string, id: int, name: string, email: ?string}  $account
      * @param  array{ip: ?string, user_agent: ?string, device: ?string}  $origin
      */
-    public function __invoke(TermVersion $version, array $account, array $origin): TermAcceptance
+    public function __invoke(TermVersion $version, string $front, array $account, array $origin): TermAcceptance
     {
         $document = $version->document;
         if ($version->isDraft() || $document->current_version_id !== $version->id) {
             throw new DomainException('Esta versão não está mais em vigor. Recarregue a página.');
         }
-        if (! $document->audience->covers($account['type'])) {
+        if (! Fronts::covers($document->audience, $front) || (Fronts::all()[$front]['account'] ?? null) !== $account['type']) {
             throw new DomainException('Este documento não vale para a sua conta.');
         }
 
@@ -34,6 +36,7 @@ final class AcceptVersion
         return $existing ?? TermAcceptance::query()->create([
             'document_id' => $document->id,
             'version_id' => $version->id,
+            'front' => $front,
             'account_type' => $account['type'],
             'account_id' => $account['id'],
             'account_name' => mb_substr($account['name'], 0, 120),

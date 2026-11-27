@@ -8,6 +8,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Notifications\Ports\Notifier;
 use App\Domain\Terms\Acceptors;
 use App\Domain\Terms\Actions\PublishVersion;
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermDocument;
 use App\Http\Panel\Action;
 use App\Http\Panel\Field;
@@ -49,7 +50,7 @@ final class PublishDraft extends Action
     {
         /** @var TermDocument $record */
         $impacted = app(Acceptors::class)->countEarlier($record);
-        $who = $record->audience->label();
+        $who = Fronts::label($record->audience);
         $fields = [
             Field::note($record->mandatory
                 ? "A versão congela e vale na hora. Todo mundo de \"{$who}\" precisa aceitá-la no próximo acesso para continuar usando o sistema."

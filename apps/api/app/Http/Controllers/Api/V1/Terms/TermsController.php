@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1\Terms;
 
 use App\Domain\Identity\DeviceSessions;
 use App\Domain\Terms\Actions\AcceptVersion;
-use App\Domain\Terms\Enums\Audience;
+use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermDocument;
 use App\Domain\Terms\Models\TermVersion;
 use App\Domain\Terms\Ports\PendingTerms;
@@ -20,7 +20,8 @@ use Illuminate\Http\Request;
  * Central de termos (ADR-030), para qualquer front (web, portal, um app no futuro):
  * - públicas (sem login): os documentos em vigor do front, a versão em vigor e as anteriores;
  * - de quem está logado: o que falta aceitar e o aceite.
- * As rotas do portal são as mesmas debaixo de /portal (AccountType vê o "portal." do nome).
+ * As rotas do portal são as mesmas debaixo de /portal (AccountType vê o "portal." do nome). O front vem do cabeçalho
+ * X-Front (Fronts::of).
  */
 final class TermsController
 {
@@ -28,7 +29,7 @@ final class TermsController
     public function index(Request $request): JsonResponse
     {
         $documents = TermDocument::query()->with('currentVersion')->whereNotNull('current_version_id')
-            ->whereIn('audience', Audience::reaching(AccountType::of($request)))->orderBy('name')->get();
+            ->whereIn('audience', Fronts::reaching(self::front($request)))->orderBy('name')->get();
 
         return response()->json(['data' => $documents->map(static fn (TermDocument $document) => [
             'slug' => $document->slug,
@@ -44,7 +45,7 @@ final class TermsController
     public function show(Request $request, string $slug, ?int $number = null): JsonResponse
     {
         $document = TermDocument::query()->where('slug', $slug)->whereNotNull('current_version_id')
-            ->whereIn('audience', Audience::reaching(AccountType::of($request)))->first();
+            ->whereIn('audience', Fronts::reaching(self::front($request)))->first();
         abort_if($document === null, 404, 'Documento não encontrado.');
 
         $versions = $document->versions()->whereNotNull('number')->orderByDesc('number')->get();
@@ -67,7 +68,7 @@ final class TermsController
     {
         $user = AccountType::user($request);
         abort_if($user === null, 401);
-        $pending = $terms->pending($user->accountType(), (int) $user->getAuthIdentifier());
+        $pending = $terms->pending(self::front($request), $user->accountType(), (int) $user->getAuthIdentifier());
         $bodies = TermVersion::query()->whereKey(array_column($pending, 'version_id'))->pluck('body', 'id');
 
         return response()->json(['data' => array_map(static fn (array $term) => [...$term, 'body' => TermsText::html((string) ($bodies[$term['version_id']] ?? '')), 'markdown' => $bodies[$term['version_id']] ?? ''], $pending)]);
@@ -81,7 +82,7 @@ final class TermsController
         abort_if($found === null, 404, 'Versão não encontrada.');
 
         try {
-            $accept($found, [
+            $accept($found, self::front($request), [
                 'type' => $user->accountType(),
                 'id' => (int) $user->getAuthIdentifier(),
                 'name' => $user->name,
@@ -96,6 +97,11 @@ final class TermsController
         }
 
         return response()->json(['data' => ['accepted' => true]]);
+    }
+
+    private static function front(Request $request): string
+    {
+        return Fronts::of($request, AccountType::of($request));
     }
 
     /** @return array<string, mixed> */

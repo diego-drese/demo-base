@@ -45,6 +45,9 @@ make admin-create EMAIL=fulano@empresa.com.br
   - rodar `make proxy-remove` antes e `make proxy` depois, para o NPM ficar igual.
   - A parte da API (`PortalUser`, `/api/v1/portal`, a tela "Clientes do portal" e o item no menu) pode ficar sem
     uso, ou sair num PR próprio.
+  - Tirar também o front `portal` de `apps/api/config/terms.php`.
+- **Fronts dos termos** (`apps/api/config/terms.php`): deixe só os apps que o projeto tem (ex.: Equipe, Portal, Cliente
+  Windows) e rode `make terms-seed`. Os rascunhos são modelos: o jurídico revisa antes de publicar.
 - Apagar um projeto de teste: `make proxy-remove`, `docker compose down -v --rmi local` e apagar a pasta.
 - Se o exemplo "Contatos" não servir de base: `make remove-example`.
 - Rodada 01 de perguntas de negócio em `docs/discovery/perguntas/rodada-01.md`. O que a casca já resolve **não** se
