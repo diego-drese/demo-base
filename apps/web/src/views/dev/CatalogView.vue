@@ -27,6 +27,8 @@ import {
   UiPageHeader,
   UiPagination,
   UiPasswordInput,
+  UiIcon,
+  UiIconPicker,
   UiRichContent,
   UiRichText,
   UiSelect,
@@ -40,6 +42,7 @@ import {
   usePostalCode,
   useSort,
   useToasts,
+  ICON_NAMES,
 } from '@demo-base/ui';
 
 /**
@@ -48,6 +51,7 @@ import {
  * Os dados são de mentira; estados e cidades de verdade chegam no bloco 9 (IBGE).
  */
 const toasts = useToasts();
+const icon = ref<string | null>('truck');
 
 // ---------- Formulário
 const form = reactive({
@@ -240,6 +244,13 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
       <UiCard :id="anchor('Editor de texto')" title="Editor de texto" description="UiRichText (Tiptap): negrito, itálico, sublinhado, títulos, listas, citação, linha. O servidor limpa o HTML de novo ao salvar.">
         <UiRichText v-model="form.html" />
         <details class="mt-3 text-sm"><summary class="text-secondary">HTML gerado</summary><pre class="mt-2 overflow-x-auto rounded-md bg-elevated p-3 text-xs whitespace-pre-wrap">{{ form.html }}</pre></details>
+      </UiCard>
+
+      <UiCard :id="anchor('Ícones')" title="Ícones" description="UiIcon pelo nome (lista em packages/ui/src/icons.ts; o menu usa os mesmos). UiIconPicker escolhe numa grade (Field::icon).">
+        <div class="mb-4 flex flex-wrap gap-3 text-secondary">
+          <span v-for="name in ICON_NAMES" :key="name" class="inline-flex items-center gap-1 text-xs" :title="name"><UiIcon :name="name" />{{ name }}</span>
+        </div>
+        <UiIconPicker v-model="icon" />
       </UiCard>
 
       <UiCard :id="anchor('Texto formatado')" title="Texto formatado" description="UiRichContent: mostra o HTML que veio da API, já limpo pelo SafeHtml (ex.: um termo publicado). Nunca o que acabou de ser digitado.">

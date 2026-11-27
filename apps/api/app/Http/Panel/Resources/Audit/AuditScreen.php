@@ -9,6 +9,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Shared\Audit\AuditEvent;
 use App\Http\Panel\Filter;
 use App\Http\Panel\Resource;
+use App\Support\Time\LocalTime;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,6 +36,16 @@ final class AuditScreen extends Resource
     public static function label(): string
     {
         return 'Auditoria';
+    }
+
+    public static function icon(): string
+    {
+        return 'shield';
+    }
+
+    public static function menuGroup(): string
+    {
+        return 'Segurança';
     }
 
     public static function group(): string
@@ -84,7 +95,7 @@ final class AuditScreen extends Resource
 
     public function subtitle(Model $record): ?string
     {
-        return $this->presenter->actor($record).' · '.$record->occurred_at->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i:s');
+        return $this->presenter->actor($record).' · '.app(LocalTime::class)->format($record->occurred_at, 'd/m/Y H:i:s');
     }
 
     public function situations(): array

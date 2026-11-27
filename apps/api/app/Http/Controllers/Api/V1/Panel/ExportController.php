@@ -8,6 +8,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Http\Panel\ListQuery;
 use App\Http\Panel\Screens;
+use App\Support\Time\LocalTime;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -36,7 +37,7 @@ final class ExportController
 
         $list = new ListQuery($screen, $user, $request);
         $columns = ListQuery::columns($screen);
-        $name = $screen::key().'-'.now()->format('Y-m-d-His').'.'.$format;
+        $name = $screen::key().'-'.app(LocalTime::class)->now()->format('Y-m-d-His').'.'.$format;
         // Quem levou dados para fora, de qual tela e com qual filtro (ADR-022).
         app(AuditLogger::class)->record('resource.exported', metadata: ['resource' => $screen::label(), 'format' => $format, 'filters' => array_filter($request->query(), static fn ($value) => $value !== '' && $value !== null)]);
 
@@ -67,7 +68,7 @@ final class ExportController
         return match ($kind) {
             'money' => $format === 'csv' ? number_format(((int) $value) / 100, 2, ',', '') : round(((int) $value) / 100, 2),
             'date' => $format === 'csv' ? Carbon::parse((string) $value)->format('d/m/Y') : Carbon::parse((string) $value)->toDateTimeImmutable(),
-            'datetime' => Carbon::parse((string) $value)->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i'),
+            'datetime' => app(LocalTime::class)->format(Carbon::parse((string) $value)),
             'boolean' => $value === true || $value === 1 || $value === '1' ? 'Sim' : 'Não',
             default => is_scalar($value) ? $value : (string) json_encode($value),
         };

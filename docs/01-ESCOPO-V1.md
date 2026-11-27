@@ -92,6 +92,22 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Documentos por front, versões imutáveis, novo aceite a cada versão (a API barra), "Não aceito" faz sair.
 - Prova do aceite com exportar, página pública com as versões, aviso pela fila a quem aceitou a anterior.
 
+## 17. Menus, ícones e permissões — FEITO (2026-11-27, ADR-031)
+- Menu vindo da API com ícones (grupos e itens), menu recolhível, editável em Plataforma → Menus.
+- Permissões sem rota no módulo, rótulos editáveis e órfãs apagáveis em Plataforma → Permissões; unicidade testada.
+
+## 18. Ajuda de cada tela — FEITO (2026-11-27, ADR-032)
+- O "?" em toda tela, a central de ajuda (/ajuda) nos dois apps, os textos em Markdown e o teste que barra tela sem
+  ajuda. Exemplo de permissão que muda o Início (gráficos).
+
+## 19. Datas e fusos — FEITO (2026-11-27, ADR-033)
+- Banco e Laravel sempre em UTC, fuso de exibição no `.env` (`APP_DISPLAY_TIMEZONE`), conversão num só lugar
+  (`LocalTime`), filtro por dia local, agendador na hora local e testes que barram.
+
+## 20. Instalar como app — FEITO (2026-11-27, ADR-034)
+- Manifesto e ícones leves gerados pela API a partir da aparência, convite no rodapé ("Agora não" por 7 dias), cartão
+  em Meu perfil, "Sem conexão" e a ajuda "Instalar como app", nos dois apps.
+
 ## Fica para quando um projeto precisar
 Multi-empresa/revenda · imagens de produção (ADR-013) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
 login social para a equipe (nunca).

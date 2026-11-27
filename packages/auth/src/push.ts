@@ -44,3 +44,19 @@ export async function disablePush(): Promise<void> {
   await api('DELETE', '/me/notifications/push', { endpoint: subscription.endpoint }).catch(() => undefined);
   await subscription.unsubscribe();
 }
+
+/**
+ * Se dá para oferecer "Ativar avisos" neste aparelho (para o convite de instalar, ADR-034): o push está configurado
+ * na instalação, o navegador tem push, a pessoa não negou e este aparelho ainda não recebe. Devolve a chave pública.
+ */
+export async function pushOffer(): Promise<string | null> {
+  if (!pushSupported() || Notification.permission === 'denied') return null;
+  try {
+    const settings = (await api<{ data: { push: { available: boolean; public_key: string | null } } }>('GET', '/me/notifications/preferences')).data;
+    if (!settings.push.available || !settings.push.public_key) return null;
+
+    return (await currentSubscription()) === null ? settings.push.public_key : null;
+  } catch {
+    return null;
+  }
+}

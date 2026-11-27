@@ -11,4 +11,12 @@ export { default as ProfileView } from './views/ProfileView.vue';
 export { default as NotificationsView } from './views/NotificationsView.vue';
 export { default as NotificationSettings } from './NotificationSettings.vue';
 export { useNotificationsStore } from './notifications';
-export { disablePush, enablePush, pushSupported } from './push';
+export { useMenuStore, type Menu } from './menu';
+export { disablePush, enablePush, pushOffer, pushSupported } from './push';
+// O sistema instalado como app (ADR-034): startInstall() no main.ts; InstallInvite na moldura; InstallCard no perfil.
+export { canInstall, dismissInvite, install, installState, INVITE_DAYS, isInstalled, isStandalone, showInviteAgain, startInstall } from './install';
+export { default as InstallInvite } from './InstallInvite.vue';
+export { default as InstallCard } from './InstallCard.vue';
+export { default as HelpDrawer } from './HelpDrawer.vue';
+export { default as HelpText } from './HelpText.vue';
+export { default as HelpView } from './views/HelpView.vue';

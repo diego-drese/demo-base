@@ -43,6 +43,16 @@ final class UsersScreen extends Resource
         return 'Usuários';
     }
 
+    public static function icon(): string
+    {
+        return 'user';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 10;
+    }
+
     public static function group(): string
     {
         return 'Administração';

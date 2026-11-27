@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { NAV, PLATFORM, SHORTCUTS } from './nav';
+import { PLATFORM, SHORTCUTS } from './nav';
 import { useSessionStore } from '@demo-base/auth';
 
 const base = { role: null, mfa: { required: false, enabled: false, passed: true }, product: { name: 'Demo Base' } };
@@ -18,10 +18,9 @@ describe('permissões no front', () => {
   });
 
   it('o menu do sistema não tem a plataforma; ela entra por um atalho só do super administrador', () => {
-    // No menu do sistema, só a Aparência é do super administrador (ADR-028); o resto da plataforma tem menu próprio.
-    expect(NAV.flatMap((group) => group.items).filter((item) => item.permission === 'system.panel').map((item) => item.to)).toEqual(['/administracao/aparencia']);
-    expect(SHORTCUTS).toEqual([{ label: 'Plataforma', to: '/plataforma/saude', permission: 'system.panel' }]);
-    expect(PLATFORM.nav.flatMap((group) => group.items).map((item) => item.to)).toEqual(['/plataforma/saude', '/plataforma/backups', '/plataforma/auditoria', '/plataforma/termos', '/plataforma/termos/aceites']);
+    // Os itens dos dois menus vêm da API (ADR-031); o app guarda só a entrada da plataforma e o botão de voltar.
+    expect(SHORTCUTS).toEqual([{ label: 'Plataforma', to: '/plataforma/saude', icon: 'settings', permission: 'system.panel' }]);
+    expect(PLATFORM.prefix).toBe('/plataforma');
     expect(PLATFORM.back).toEqual({ label: 'Voltar para o sistema', to: '/' });
 
     const session = useSessionStore();

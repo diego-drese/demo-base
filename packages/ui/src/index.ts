@@ -38,6 +38,8 @@ export { default as UiSpinner } from './components/UiSpinner.vue';
 export { default as UiToasts } from './components/UiToasts.vue';
 export { default as UiAvatar } from './components/UiAvatar.vue';
 export { default as UiBrandLogo } from './components/UiBrandLogo.vue';
+export { default as UiIcon } from './components/UiIcon.vue';
+export { default as UiIconPicker } from './components/UiIconPicker.vue';
 export { default as UiStatCard } from './components/UiStatCard.vue';
 export { default as UiChart } from './components/UiChart.vue';
 export { default as UiAuditHistory } from './components/UiAuditHistory.vue';
@@ -61,7 +63,10 @@ export { lookupPostalCode, usePostalCode, type Address } from './composables/use
 
 // Utilitários
 export { centsToInput, formatCents, toCents, typeMoney } from './utils/money';
-export { configureLocale, formatDate, formatDateTime, isoDay, parseDate } from './utils/dates';
+export { configureLocale, currentTimeZone, formatDate, formatDateTime, isoDay, parseDate, toLocalInput } from './utils/dates';
 export { applyMask, digits, documentProblem, isCnpj, isCpf, type MaskName } from './utils/masks';
 
 export type { AuditEntry, ChartSeries, CheckboxGroup, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';
+export { ICONS, ICON_NAMES, iconPath } from './icons';
+export { RESOURCE_CHANGED_EVENT } from './resource/events';
+export { SCREEN_HELP, type ScreenHelp } from './help';

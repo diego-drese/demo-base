@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, isoDay, parseDate } from './dates';
+import { configureLocale, formatDate, formatDateTime, isoDay, parseDate, toLocalInput } from './dates';
 import { applyMask, documentProblem, isCnpj, isCpf } from './masks';
 import { centsToInput, formatCents, toCents, typeMoney } from './money';
 
@@ -48,5 +48,16 @@ describe('dates', () => {
     expect(formatDate(null)).toBe('—');
     expect(parseDate('lixo')).toBeNull();
     expect(isoDay(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+
+  it('a API manda em UTC e a tela mostra no fuso da pessoa, que vem do /me (ADR-033)', () => {
+    configureLocale('America/Mexico_City', 'pt-BR');
+    expect(formatDateTime('2026-11-25T01:30:00+00:00').replace(',', '')).toBe('24/11/2026 19:30');
+    expect(toLocalInput('2026-11-25T01:30:00+00:00')).toBe('2026-11-24T19:30');
+    // Data sem hora não tem fuso.
+    expect(formatDate('2026-11-26')).toBe('26/11/2026');
+    configureLocale('America/Sao_Paulo', 'pt-BR');
+    expect(toLocalInput('2026-11-25T01:30:00Z')).toBe('2026-11-24T22:30');
+    expect(toLocalInput(null)).toBe('');
   });
 });

@@ -74,6 +74,22 @@ export const SCREENS: Screen[] = [
     empty: 'Nenhum aceite com esse filtro.',
     permission: 'system.panel',
   },
+  {
+    path: '/plataforma/menus',
+    resource: 'menus',
+    title: 'Menus',
+    description: 'Os menus vêm do código. Aqui se troca nome, ícone, grupo, ordem e "escondido", por cima do código.',
+    empty: 'Nenhum item com esse filtro.',
+    permission: 'system.panel',
+  },
+  {
+    path: '/plataforma/permissoes',
+    resource: 'permissoes',
+    title: 'Permissões',
+    description: 'As permissões vêm do código. Aqui se troca como aparecem em Perfis, e se apagam as órfãs.',
+    empty: 'Nenhuma permissão com esse filtro.',
+    permission: 'system.panel',
+  },
 ];
 
 export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {
@@ -82,6 +98,7 @@ export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {
     name: `screen.${screen.resource}`,
     component: ResourceScreen,
     props: { resource: screen.resource, title: screen.title, description: screen.description, empty: screen.empty },
-    meta: { permission: screen.permission },
+    // A ajuda da tela é a do Resource (resources/manual/web/telas/<chave>.md, ADR-032).
+    meta: { permission: screen.permission, help: screen.resource },
   }));
 }

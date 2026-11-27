@@ -62,6 +62,8 @@ export interface NavItem {
 
 export interface NavGroup {
   label: string;
+  /** Ícone do grupo (src/icons.ts). */
+  icon?: string;
   items: NavItem[];
 }
 

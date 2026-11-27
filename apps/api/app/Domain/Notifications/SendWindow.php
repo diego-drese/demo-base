@@ -12,9 +12,15 @@ use Carbon\CarbonImmutable;
  */
 final class SendWindow
 {
+    /** O próximo instante dentro do horário comercial, em UTC (pronto para gravar, ADR-033). */
     public function nextOpening(?CarbonImmutable $from = null): CarbonImmutable
     {
-        $now = ($from ?? CarbonImmutable::now())->setTimezone((string) config('app.timezone'));
+        return $this->opening(($from ?? CarbonImmutable::now())->setTimezone((string) config('app.display_timezone')))->utc();
+    }
+
+    /** As contas no fuso local: "8h" e "sexta-feira" são da instalação, não de UTC. */
+    private function opening(CarbonImmutable $now): CarbonImmutable
+    {
         [$startH, $startM] = array_map('intval', explode(':', (string) config('notifications.business_hours.start', '08:00')));
         [$endH, $endM] = array_map('intval', explode(':', (string) config('notifications.business_hours.end', '18:00')));
         $days = (array) config('notifications.business_hours.days', [1, 2, 3, 4, 5]);

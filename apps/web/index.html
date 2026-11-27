@@ -6,6 +6,12 @@
     <title>Demo Base</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#f4f6f9" />
+    <!-- O app instalável (ADR-034): manifesto e ícones gerados pela API com a aparência da instalação. -->
+    <link rel="manifest" href="/api/v1/brand/manifest.webmanifest?app=web" />
+    <link rel="apple-touch-icon" href="/api/v1/brand/app-icon/apple-180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <!-- Claro/escuro escolhido pela pessoa, antes de desenhar (sem piscar). Mesma chave do @demo-base/auth/theme.ts. -->
     <script>
       try {

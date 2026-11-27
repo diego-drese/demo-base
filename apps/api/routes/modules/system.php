@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\System\Appearance\AppIcons;
 use App\Http\Controllers\Api\V1\System\AppearanceController;
 use App\Http\Controllers\Api\V1\System\BackupsController;
 use App\Http\Controllers\Api\V1\System\BrandController;
@@ -14,13 +15,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('system', fn () => response()->json([
     'name' => config('app.name'),
     'locale' => config('app.locale'),
-    'timezone' => config('app.timezone'),
+    'timezone' => config('app.display_timezone'),
 ]))->name('system.show');
 
 // Identidade pública (ADR-028), sem login: nome, cores (CSS), logo e ícone. As telas de entrar e o portal usam.
 Route::middleware('throttle:240,1')->prefix('brand')->group(function (): void {
     Route::get('/', [BrandController::class, 'show'])->name('brand.show');
     Route::get('tokens.css', [BrandController::class, 'tokens'])->name('brand.tokens');
+    // O app instalado (ADR-034): o manifesto de cada app e os ícones gerados da aparência.
+    Route::get('manifest.webmanifest', [BrandController::class, 'manifest'])->name('brand.manifest');
+    Route::get('app-icon/{variant}.png', [BrandController::class, 'appIcon'])->whereIn('variant', array_keys(AppIcons::VARIANTS))->name('brand.app-icon');
     Route::get('{kind}', [BrandController::class, 'file'])->whereIn('kind', ['logo', 'icon'])->name('brand.file');
 });
 

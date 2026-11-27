@@ -152,7 +152,7 @@ Uma classe PHP e uma linha em cada app. Nada de Vue. **O exemplo vivo é o Conta
 3. **Registrar** em `config/screens.php` (`'resources' => [...]`).
 4. **No app:**
    - uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão); a rota sai sozinha;
-   - o item do menu em `apps/web/src/nav.ts`.
+   - o menu entra sozinho: ícone e grupo no Resource (`icon()`, `menuGroup()`; receita "Pôr uma tela no menu").
 5. **Teste** em `tests/Feature/Customers/CustomersTest.php`: lista, Novo, Editar, as regras e a permissão. Exemplo:
    `tests/Feature/Example/ContactsTest.php`.
 
@@ -223,7 +223,8 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
 
 ## Criar uma tela no portal
 1. `apps/portal/src/views/PedidosView.vue` com os componentes de `@demo-base/ui`.
-2. Uma rota em `apps/portal/src/router.ts` (dentro da moldura) e uma linha em `apps/portal/src/nav.ts`.
+2. Uma rota em `apps/portal/src/router.ts` (dentro da moldura) e o item no `menu()` do módulo, com `app: 'portal'`
+   (receita "Pôr uma tela no menu").
 3. A API: rota com `auth:portal`, nome começando com `portal.`, debaixo do prefixo `portal` (como em
    `routes/modules/identity.php`). No controller, `$request->user()` é o `PortalUser`.
 
@@ -267,6 +268,98 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
      `apps/api/resources/terms/termos-de-uso-cliente-windows.md`;
    - o bloqueio (`EnsureTermsAccepted`), a tela de aceitar e a página pública valem sozinhos.
 4. Teste: `tests/Feature/Terms/TermsTest.php` publica pelo painel, confere o bloqueio, o aceite e o aviso.
+
+## Escrever a ajuda de uma tela
+Toda tela tem a sua; o teste barra a que não tem (ADR-032).
+1. **Tela Resource:** `apps/api/resources/manual/web/telas/<chave do Resource>.md`. A rota já leva a chave
+   (`screens.ts`).
+2. **Tela Vue:** escolha a chave, ponha `meta: { help: 'painel-financeiro' }` na rota, a chave em `config/help.php` →
+   `screens` e o `.md` em `telas/`.
+3. **O texto:**
+   - `# Título`, uma frase de para que serve e `## Como usar` em tópicos curtos;
+   - links do sistema como caminho (`[Perfis](/administracao/perfis)`);
+   - `{produto}` para o nome da instalação.
+4. **Página do manual** (uma tarefa que passa por várias telas): `resources/manual/web/<página>.md` e a linha em
+   `config/help.php` → `pages`.
+5. **Portal:** o mesmo, em `resources/manual/portal/`.
+
+## Mudar o convite de instalação (e o app instalado)
+O sistema se instala como app (ADR-034). O que se ajusta, e onde:
+- **Nome do app no aparelho, descrição e atalhos do ícone:** `apps/api/config/pwa.php`, por app (`web`, `portal`).
+  Atalho: `['name' => 'Contatos', 'url' => '/cadastros/contatos']`.
+- **Ícone e cores:** Administração → Aparência. Os ícones do app saem de lá sozinhos; não há arquivo para trocar.
+- **De quanto em quanto tempo o convite volta:** `INVITE_DAYS` em `packages/auth/src/install.ts`.
+- **Os textos do convite e do cartão:** `packages/auth/src/InstallInvite.vue` e `InstallCard.vue`.
+- **Telas em que o convite não aparece:** a lista `QUIET` do `InstallInvite.vue`.
+- **Um app novo** (ex.: um terceiro front):
+  - a entrada em `config/pwa.php`;
+  - no `index.html`, o `<link rel="manifest" href="/api/v1/brand/manifest.webmanifest?app=<chave>">` e o
+    `apple-touch-icon`;
+  - o `public/service-worker.js`;
+  - `startInstall()` no `main.ts`;
+  - o `<InstallInvite />` na moldura;
+  - o `<InstallCard />` no perfil.
+- **Testar a instalação no dev:** o `*.localhost` conta como endereço seguro. O Chrome mostra o ícone de instalar na
+  barra de endereço.
+
+## Datas e fusos (gravar, mostrar, filtrar)
+O banco e o Laravel são UTC; a pessoa vê e digita no fuso dela (ADR-033). Passe sempre pelo `LocalTime`:
+```php
+use App\Support\Time\LocalTime;
+
+$time = app(LocalTime::class);
+$model->starts_at = Field::moment($data['starts_at']);   // hora digitada (local) → UTC
+$time->format($model->starts_at);                        // "24/11/2026 14:30" no fuso de quem vê
+$time->now()->startOfMonth()->utc();                     // "este mês" é o mês local; compare em UTC
+$query->where('created_at', '>=', $time->dayStart('2026-11-24'));
+```
+- **Nunca grave um Carbon em fuso local.** O Eloquent não converte, só formata. Termine com `->utc()`.
+- **Na API, mande o instante em UTC** (`Resource::dateTime()`, ISO). O front mostra com `formatDateTime()`, no fuso
+  que veio do `/me`.
+- **Data sem hora** (nascimento, vencimento): coluna `date`, `Field::date`, sem conversão nenhuma.
+- **Tarefa agendada com hora marcada:** `->dailyAt('02:00')->timezone($local)` no `routes/console.php`.
+- **Fuso por pessoa ou por cliente:**
+  - crie uma classe que estende `LocalTime` e troca o `zone()` (ex.: o fuso do perfil da pessoa);
+  - faça o bind dela no `AppServiceProvider`.
+  - O `/me` já manda o fuso para o app.
+- O fuso da instalação é o `APP_DISPLAY_TIMEZONE` no `.env`. Não existe `APP_TIMEZONE`: o Laravel é sempre UTC.
+
+## Pôr uma tela no menu
+O menu vem da API (ADR-031); não existe mais lista de menu no front.
+1. **Tela Resource:** já entra sozinha. Ajuste no Resource:
+   ```php
+   public static function icon(): string { return 'truck'; }        // packages/ui/src/icons.ts
+   public static function menuGroup(): string { return 'Cadastros'; } // padrão: o group()
+   public static function menuOrder(): int { return 30; }            // menor vem antes
+   ```
+   E a linha em `apps/web/src/screens.ts`, como sempre.
+2. **Tela Vue:** no módulo dono:
+   ```php
+   public function menu(): array
+   {
+       return [MenuEntry::make('/financeiro/painel', 'Painel', 'Financeiro', 'chart', 'billing.view', 10)];
+   }
+   ```
+   E a rota em `router.ts`.
+3. **Grupo novo:** ícone e ordem em `config/menu.php` → `groups`. Endereço que começa com `/plataforma` vai para o
+   menu da plataforma.
+4. `make migrate` (ou `make artisan c="permissions:sync"`) e recarregue a página.
+5. **Ícone que não existe:** acrescente uma linha em `packages/ui/src/icons.ts` (traço em 24×24).
+6. O super administrador ainda pode trocar nome, ícone, grupo, ordem ou esconder em Plataforma → Menus. A troca vale
+   por cima do código.
+
+## Criar uma permissão sem rota (ex.: atualizar o preço de um produto)
+1. No módulo dono:
+   ```php
+   public function permissions(): array
+   {
+       return ['products.update_price' => ['Produtos', 'Atualizar o preço']];
+   }
+   ```
+2. Confira onde a regra acontece: na Action, `if (! $user->can('products.update_price')) throw new DomainException(...)`.
+   Na tela, a ação com `permission(): 'products.update_price'` some de quem não tem.
+3. `make migrate`: a permissão aparece em Perfis. Se sair do código, fica órfã (Plataforma → Permissões → Órfãs).
+4. O mesmo nome declarado de dois jeitos (outro grupo ou rótulo) para o sync, com a explicação de onde está cada um.
 
 ## Chamar a API num front
 ```ts
@@ -351,7 +444,8 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 
 ## Pôr uma tela na área da plataforma (super administrador)
 1. A tela (`.vue` ou Resource) num endereço que começa com `/plataforma/` e com a permissão `system.panel`.
-2. O item no `PLATFORM.nav` do `apps/web/src/nav.ts`. O menu da plataforma aparece sozinho em todo `/plataforma/...`.
+2. O menu entra sozinho (receita "Pôr uma tela no menu"): todo endereço que começa com `/plataforma` vai para o menu da
+   plataforma, e o menu da plataforma aparece em todo `/plataforma/...`.
 3. A API: rota com `can:system.panel`, ou Resource com `permission(): 'system.panel'`. Nem o Administrador passa.
 4. O botão de voltar: `PLATFORM.back` no mesmo arquivo (ex.: `{ label: 'Voltar ao escritório', to: '/' }`).
 
@@ -384,7 +478,7 @@ Painel, assistente, tela com gráfico: uma `.vue` escrita à mão com os compone
 1. `apps/web/src/views/<assunto>/<Nome>View.vue`. Dados pela API com `api(...)` (receita "Chamar a API num front").
    Exemplo: `views/example/ContactsDashboardView.vue`.
 2. A rota em `apps/web/src/router.ts`, dentro da moldura (`children`), com `meta: { permission: '...' }`.
-3. O item no `apps/web/src/nav.ts` (ou no `PLATFORM.nav`, se for da plataforma).
+3. O item no `menu()` do módulo dono (receita "Pôr uma tela no menu").
 4. Um teste em `apps/web/src/*.test.ts` com a API de mentira (`vi.mock('@demo-base/api-client')`).
 
 ## Criar um tipo de campo novo no Resource

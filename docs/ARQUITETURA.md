@@ -200,6 +200,60 @@ docs/         Esta documentação.
 | `POST`/`DELETE push` | ligar e desligar o push neste aparelho |
 | `POST test` | notificação de teste |
 
+## Menus, ícones e permissões (ADR-031)
+- **O menu vem da API** (`GET /me/menu`, `GET /portal/me/menu`), com ícones e já filtrado pelo que a pessoa pode ver.
+  Um app futuro usa o mesmo.
+- **Declarado no código:**
+  - tela Resource: `icon()`, `menuGroup()`, `menuLabel()`, `menuOrder()`;
+  - tela Vue: o `menu()` do módulo (`MenuEntry::make(...)`);
+  - o resto, e o ícone e a ordem de cada grupo: `config/menu.php`.
+  - Endereço que começa com `/plataforma` vai para o menu da plataforma.
+- **Editável** pelo super administrador em Plataforma → **Menus** (nome, ícone, grupo, ordem, escondido) e
+  **Permissões** (rótulo e grupo em Perfis; apagar de vez as órfãs).
+  - A troca fica por cima do código, e o sync continua atualizando o padrão. "Voltar ao padrão do código" desfaz.
+  - A coluna **Origem** diz de onde cada item vem no código ("Rota example.home-charts", "Tela Usuários", "Módulo
+    Products", "config/permissions.php"), e dá para filtrar por ela.
+  - Ícone é do **menu** (Plataforma → Menus), não da permissão. Todos os ícones: `packages/ui/src/icons.ts` e o
+    Catálogo de componentes (só no dev).
+- **Permissão sem rota** (ex.: atualizar o preço): no `permissions()` do módulo dono. O código confere com
+  `$user->can(...)`.
+- **Único:** permissão declarada de dois jeitos ou endereço de menu repetido para o `permissions:sync`; um teste barra
+  nome de rota repetido e duas telas no mesmo endereço.
+- **Ícones:** `packages/ui/src/icons.ts` (`UiIcon`). Ícone novo é uma linha lá. No computador, o menu recolhe e fica só
+  com os ícones.
+
+## Instalar como app (PWA, ADR-034)
+- **O manifesto e os ícones vêm da API**, com a aparência da instalação:
+  - `GET /api/v1/brand/manifest.webmanifest?app=web|portal` e `GET /api/v1/brand/app-icon/<tipo>.png`;
+  - os ícones são PNG leves, gerados uma vez por versão;
+  - o nome do app e os atalhos do ícone ficam em `config/pwa.php`.
+- **O service worker** (`public/service-worker.js`) é registrado ao abrir o app (`startInstall()`). Ele cuida do push
+  e da tela "Sem conexão". Não guarda nada no aparelho.
+- **O convite** (`InstallInvite`, na moldura) aparece no rodapé com o que o aparelho pode fazer: Instalar, os passos do
+  iPhone ou "Ativar avisos". "Agora não" esconde por 7 dias neste navegador.
+- **Meu perfil → "App no celular e no computador"** (`InstallCard`): se está instalado e como instalar.
+- **No iPhone, o push só funciona com o app instalado.**
+
+## Datas e fusos (ADR-033)
+- **O banco e o Laravel são sempre UTC**, fixos no código (`config/app.php`, a conexão do MySQL em `+00:00`). O
+  `TimezoneTest` barra a troca.
+- **O fuso de quem usa** é o `APP_DISPLAY_TIMEZONE` (padrão `America/Sao_Paulo`). Toda conversão passa por
+  `App\Support\Time\LocalTime`:
+  - o que se digita é hora local e vira UTC ao gravar (`Field::moment()`);
+  - o que se mostra (tela, CSV, e-mail) sai no fuso local;
+  - o filtro "de 24/11 a 24/11" é o dia local.
+- **A API manda em UTC;** o `/auth/me` manda `locale.timezone`, e o app mostra nesse fuso.
+- **Fuso por pessoa ou por cliente:** o projeto troca só o `LocalTime::zone()`.
+- **Data sem hora** (`date`) não tem fuso.
+- **O agendador** roda em UTC, e o que tem hora marcada é na hora local (`->timezone(...)`).
+
+## Ajuda de cada tela e central de ajuda (ADR-032)
+- **Toda tela tem o "?"** ao lado do título: para que serve e como usar. A **central de ajuda** fica em `/ajuda`, com o
+  manual (item "Ajuda" no menu). O portal tem a sua.
+- **Textos em Markdown**, em `apps/api/resources/manual/<web|portal>/`: `telas/<chave>.md` (a chave do Resource ou o
+  `meta.help` da rota) e as páginas do manual (lista em `config/help.php`). `{produto}` vira o nome da instalação.
+- **Os testes barram tela sem ajuda** (API: o `.md`; front: o `meta.help` da rota).
+
 ## Termos e políticas (módulo Terms, ADR-030)
 - **Plataforma → Termos e políticas** (super administrador):
   - cada documento tem nome, endereço público, para qual front vale e se o aceite é obrigatório ou informativo;

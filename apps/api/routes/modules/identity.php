@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\Identity\AccessLinkController;
 use App\Http\Controllers\Api\V1\Identity\AvatarController;
+use App\Http\Controllers\Api\V1\Identity\MenuController;
 use App\Http\Controllers\Api\V1\Identity\MfaController;
 use App\Http\Controllers\Api\V1\Identity\NotMeController;
 use App\Http\Controllers\Api\V1\Identity\ProfileController;
@@ -37,6 +38,8 @@ Route::middleware('auth:sanctum')->prefix('me')->group(function (): void {
     Route::post('profile', [ProfileController::class, 'update'])->name('me.profile');
     Route::put('password', [ProfileController::class, 'password'])->middleware('throttle:10,1')->name('me.password');
     Route::put('preferences', [ProfileController::class, 'preferences'])->name('me.preferences');
+    // O menu do app, com ícones, só com o que a pessoa pode ver (ADR-031).
+    Route::get('menu', MenuController::class)->name('me.menu');
     Route::get('sessions', [ProfileController::class, 'sessions'])->name('me.sessions');
     Route::delete('sessions', [ProfileController::class, 'revokeOthers'])->name('me.sessions.others');
     Route::delete('sessions/{id}', [ProfileController::class, 'revoke'])->whereNumber('id')->name('me.sessions.revoke');
@@ -80,6 +83,8 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
         Route::post('profile', [ProfileController::class, 'update'])->name('me.profile');
         Route::put('password', [ProfileController::class, 'password'])->middleware('throttle:10,1')->name('me.password');
         Route::put('preferences', [ProfileController::class, 'preferences'])->name('me.preferences');
+        // O menu do app, com ícones, só com o que a pessoa pode ver (ADR-031).
+        Route::get('menu', MenuController::class)->name('me.menu');
         Route::get('sessions', [ProfileController::class, 'sessions'])->name('me.sessions');
         Route::delete('sessions', [ProfileController::class, 'revokeOthers'])->name('me.sessions.others');
         Route::delete('sessions/{id}', [ProfileController::class, 'revoke'])->whereNumber('id')->name('me.sessions.revoke');

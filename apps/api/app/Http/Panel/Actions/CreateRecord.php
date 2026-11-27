@@ -46,6 +46,11 @@ final class CreateRecord extends Action
         return $this->resource->managePermission();
     }
 
+    public function visible(User $user, ?Model $record): bool
+    {
+        return $this->resource->creatable($user);
+    }
+
     public function fields(User $user, ?Model $record): array
     {
         return $this->resource->form($user, null);

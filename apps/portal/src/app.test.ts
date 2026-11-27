@@ -20,6 +20,7 @@ vi.mock('@demo-base/api-client', async (original) => {
 
         return { data: me };
       }
+      if (path === '/me/menu') return { data: { main: [{ label: 'Portal', icon: 'home', items: [{ label: 'Início', to: '/', icon: 'home' }, { label: 'Meu perfil', to: '/perfil', icon: 'user' }] }], platform: [] } };
 
       return { data: {} };
     }),
@@ -73,6 +74,9 @@ describe('portal do cliente', () => {
 
     expect(wrapper.find('[data-test="portal-home"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('Olá, Carla');
+    // O menu vem da API (ADR-031), com ícones.
+    await flushPromises();
+    expect(wrapper.find('[data-test="nav-/perfil"] [data-icon="user"]').exists()).toBe(true);
     wrapper.unmount();
   });
 });

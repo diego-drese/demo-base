@@ -8,6 +8,8 @@ import UiRichText from '../components/UiRichText.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSelect2 from '../components/UiSelect2.vue';
 import UiTextarea from '../components/UiTextarea.vue';
+import UiIconPicker from '../components/UiIconPicker.vue';
+import { toLocalInput } from '../utils/dates';
 import { optionsSource } from './optionsSource';
 import type { FieldInfo } from './types';
 
@@ -37,7 +39,13 @@ const waiting = computed(() => {
 });
 
 const text = computed({
-  get: () => (model.value === null || model.value === undefined ? '' : (model.value as string | number)),
+  get: () => {
+    if (model.value === null || model.value === undefined) return '';
+    // Data e hora: a API manda o instante em UTC; o campo mostra a hora local da pessoa (ADR-033).
+    if (props.field.type === 'datetime' && typeof model.value === 'string' && /[zZ]|[+-]\d{2}:?\d{2}$/.test(model.value)) return toLocalInput(model.value);
+
+    return model.value as string | number;
+  },
   set: (value: string | number | null | undefined) => (model.value = value),
 });
 const htmlType = computed(() => ({ email: 'email', date: 'date', datetime: 'datetime-local', number: 'number' })[props.field.type as string] ?? 'text');
@@ -78,6 +86,7 @@ function onFile(event: Event): void {
   <UiFormGroup v-else v-slot="{ id, invalid }" :label="field.label" :required="field.required" :error="error" :hint="field.help">
     <UiMoneyInput v-if="field.type === 'money'" :id="id" v-model="model as number | null" :signed="field.signed" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />
     <UiRichText v-else-if="field.type === 'richtext'" :id="id" v-model="model as string" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />
+    <UiIconPicker v-else-if="field.type === 'icon'" :id="id" v-model="model as string" :invalid="invalid" :disabled="field.readonly" />
     <UiSelect v-else-if="field.type === 'select'" :id="id" v-model="model" :options="field.options ?? []" :multiple="field.multiple" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />
     <UiSelect2
       v-else-if="field.type === 'select2' && source"

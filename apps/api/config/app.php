@@ -66,13 +66,15 @@ return [
     | Application Timezone
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | O Laravel e o banco trabalham SEMPRE em UTC (ADR-033): fixo aqui, sem
+    | variável de ambiente, e o TimezoneTest barra a troca. O fuso em que as
+    | pessoas veem e digitam as datas é o display_timezone (App\Support\Time\LocalTime).
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
+    'timezone' => 'UTC',
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Sao_Paulo'),
 
     /*
     |--------------------------------------------------------------------------

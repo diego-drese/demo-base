@@ -10,6 +10,7 @@ use App\Domain\Terms\Models\TermAcceptance;
 use App\Domain\Terms\Models\TermDocument;
 use App\Http\Panel\Filter;
 use App\Http\Panel\Resource;
+use App\Support\Time\LocalTime;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -34,6 +35,26 @@ final class TermAcceptancesScreen extends Resource
     public static function label(): string
     {
         return 'Aceites dos termos';
+    }
+
+    public static function icon(): string
+    {
+        return 'check';
+    }
+
+    public static function menuGroup(): string
+    {
+        return 'Termos e políticas';
+    }
+
+    public static function menuLabel(): string
+    {
+        return 'Aceites';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 20;
     }
 
     public static function group(): string
@@ -85,7 +106,7 @@ final class TermAcceptancesScreen extends Resource
 
     public function subtitle(Model $record): ?string
     {
-        return 'Versão '.$record->version_number.' · '.$record->accepted_at->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i:s');
+        return 'Versão '.$record->version_number.' · '.app(LocalTime::class)->format($record->accepted_at, 'd/m/Y H:i:s');
     }
 
     public function filters(): array

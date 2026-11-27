@@ -12,3 +12,8 @@ Route::middleware('auth:sanctum')->prefix('example/contacts')->group(function ()
     Route::get('{contact}/photo', [ContactsController::class, 'photo'])->whereNumber('contact')
         ->permission('example.contacts.view', 'Cadastros', 'Ver contatos')->name('example.contacts.photo');
 });
+
+// Os gráficos de contatos no Início (EXEMPLO de permissão que muda o que a tela mostra, ADR-032): quem tem a permissão
+// vê os gráficos; quem não tem, só as boas-vindas. Dá para testar ligando e desligando no perfil (Administração → Perfis).
+Route::middleware('auth:sanctum')->get('example/home-charts', [ContactsController::class, 'summary'])
+    ->permission('example.dashboard.view', 'Cadastros', 'Ver os gráficos de contatos no Início')->name('example.home-charts');

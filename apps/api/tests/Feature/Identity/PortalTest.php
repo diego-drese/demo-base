@@ -53,7 +53,7 @@ final class PortalTest extends TestCase
 
         $this->getJson('/api/v1/portal/auth/me')->assertOk();
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
-        // As datas da sessão saem no fuso da instalação (antes vinham do padrão do MySQL, em UTC: 3 h adiantadas).
+        // O que o MySQL preenche sozinho e o que o Laravel grava estão no mesmo fuso (UTC, ADR-033).
         $device = DeviceSession::query()->latest('id')->firstOrFail();
         $this->assertLessThan(120, abs($device->created_at->diffInSeconds(now())));
         $this->assertLessThan(120, abs(Carbon::parse(DB::selectOne('select now() as n')->n)->diffInSeconds(now())));

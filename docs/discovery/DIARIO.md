@@ -602,3 +602,37 @@ gerado de novo.
 README). Ao criar o projeto, ajustar os fronts em `config/terms.php` e rodar `make terms-seed`. Melhorias da casca
 entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
 
+## 2026-11-27 — Rodada 09 e bloco 17 (menus com ícones, menus editáveis, permissões sem rota)
+- Rodada 09 avaliada (todas "a") → ADR-031. Base: os ícones do rodaro e os "resources" do sulradio, sem o defeito de o
+  sync só criar.
+- **O menu vem da API** (`GET /me/menu`, `GET /portal/me/menu`), com ícones e já filtrado pelo que a pessoa vê.
+  - Declarado no código: o Resource (`icon()`, `menuGroup()`…), o `menu()` do módulo para telas Vue e o
+    `config/menu.php` (o Início e o ícone e a ordem de cada grupo).
+  - O `permissions:sync` monta o menu; o padrão sempre acompanha o código.
+- **Plataforma → Menus:** nome, ícone (grade), grupo, ordem e escondido, por cima do código, com "voltar ao padrão do
+  código". **Plataforma → Permissões:** rótulo e grupo em Perfis, e as órfãs se apagam de vez (saem dos perfis).
+- **Permissão sem rota:** no `permissions()` do módulo. Declarada de dois jeitos, ou com endereço de menu repetido, o
+  sync para e diz onde. Um teste barra nome de rota repetido e duas telas no mesmo endereço.
+- **Front:** `UiIcon` (48 ícones em `icons.ts`), `UiIconPicker`, menu recolhível (só ícones) no computador, menu do
+  portal também da API.
+- **Achado:** a máquina estava sobrecarregada (carga 23, 53 containers) e os testes travavam. Com o ok do Diego, parei
+  os containers de dev do seadv2, rodaro, atto e travacerca; o travacerca-prod continuou. Eles voltam com `make up` em
+  cada projeto.
+- Conferido: 136 testes da API e 161 do front; no Chrome, o menu com ícones, o recolher, a troca de ícone pela grade
+  (o menu mudou na hora) e o "voltar ao padrão".
+
+## 2026-11-27 — Bloco 18 (ajuda de cada tela e central de ajuda)
+- Pedido do Diego, "como no travacerca" → ADR-032 (sem rodada: o desenho já existia lá).
+- **O "?" ao lado do título** de toda tela abre o "para que serve e como usar". A **central de ajuda** (`/ajuda`)
+  tem o manual: como o sistema funciona, primeiros passos, perfis e permissões, notificações, plataforma. O portal tem
+  a sua.
+- Textos em Markdown em `apps/api/resources/manual/<web|portal>/`. Um teste da API barra tela sem `.md`; um do front
+  barra rota sem `meta.help`.
+- **Exemplo de permissão:** "Ver os gráficos de contatos no Início" (`example.dashboard.view`): com ela, o Início mostra
+  os gráficos; sem ela, só as boas-vindas.
+- Conferido: 140 testes da API e 165 do front; no Chrome, o "?" de Usuários e a central de ajuda.
+- **Teste do Diego no projeto Demonstração:**
+  - a dúvida "onde edito o ícone de uma permissão?" se resolveu: ícone é do menu (Plataforma → Menus);
+  - a coluna "Situação" não dizia de onde vinha a permissão. Entrou a coluna **Origem** (rota, tela, módulo ou config),
+    com filtro, nas telas Permissões e Menus.
+
