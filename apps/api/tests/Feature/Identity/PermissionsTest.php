@@ -26,7 +26,7 @@ final class PermissionsTest extends TestCase
         'me.notifications.index', 'me.notifications.unread', 'me.notifications.read-all', 'me.notifications.read',
         'me.notifications.preferences', 'me.notifications.preferences.save', 'me.notifications.push.subscribe',
         'me.notifications.push.unsubscribe', 'me.notifications.test', 'me.sessions', 'me.sessions.others', 'me.sessions.revoke',
-        'me.terms.index', 'me.terms.accept',
+        'me.terms.index', 'me.terms.accept', 'me.menu',
         'resources.index', 'resources.show', 'resources.run', 'resources.export', 'options',
     ];
 

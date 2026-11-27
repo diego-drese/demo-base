@@ -38,6 +38,16 @@ final class RolesScreen extends Resource
         return 'Perfis';
     }
 
+    public static function icon(): string
+    {
+        return 'key';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 20;
+    }
+
     public static function group(): string
     {
         return 'Administração';
@@ -175,8 +185,8 @@ final class RolesScreen extends Resource
     private static function catalog(): array
     {
         $catalog = [];
-        foreach (Permission::query()->current()->orderBy('group')->orderBy('label')->get() as $permission) {
-            $catalog[$permission->group][$permission->name] = $permission->label;
+        foreach (Permission::query()->current()->get()->sortBy(fn (Permission $permission) => $permission->effectiveGroup().' '.$permission->effectiveLabel()) as $permission) {
+            $catalog[$permission->effectiveGroup()][$permission->name] = $permission->effectiveLabel();
         }
 
         return $catalog;

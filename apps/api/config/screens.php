@@ -13,6 +13,8 @@ use App\Http\Panel\Resources\Audit\AuditScreen;
 use App\Http\Panel\Resources\Identity\PortalUsersScreen;
 use App\Http\Panel\Resources\Identity\RolesScreen;
 use App\Http\Panel\Resources\Identity\UsersScreen;
+use App\Http\Panel\Resources\Platform\MenusScreen;
+use App\Http\Panel\Resources\Platform\PermissionsScreen;
 use App\Http\Panel\Resources\Terms\TermAcceptancesScreen;
 use App\Http\Panel\Resources\Terms\TermsScreen;
 
@@ -26,6 +28,8 @@ return [
         AuditScreen::class,
         TermsScreen::class,
         TermAcceptancesScreen::class,
+        MenusScreen::class,
+        PermissionsScreen::class,
     ],
 
     'options' => [

@@ -17,6 +17,7 @@ import type { DateRange } from '../types';
 import ActionForm from './ActionForm.vue';
 import { optionsSource } from './optionsSource';
 import RecordDetail from './RecordDetail.vue';
+import { RESOURCE_CHANGED_EVENT } from './events';
 import type { ActionInfo, FilterInfo, ListMeta, Outcome, ResourceRow } from './types';
 
 /**
@@ -130,8 +131,16 @@ function clearFilters(): void {
 
 const exportUrl = (format: 'csv' | 'xlsx') => `${API}/resources/${props.resource}/export?${new URLSearchParams({ ...query.value, formato: format })}`;
 
+/** Uma ação da ficha terminou: avisa quem depende desta tela e recarrega a lista. */
+function changed(): void {
+  window.dispatchEvent(new CustomEvent(RESOURCE_CHANGED_EVENT, { detail: { resource: props.resource } }));
+  void load();
+}
+
 async function done(result: Outcome): Promise<void> {
   running.value = null;
+  // Quem depende desta tela fica sabendo (ex.: depois de editar em Plataforma → Menus, o menu lateral recarrega).
+  window.dispatchEvent(new CustomEvent(RESOURCE_CHANGED_EVENT, { detail: { resource: props.resource } }));
   outcome.value = result;
   selected.value = [];
   if (result.download) window.location.assign(result.download);
@@ -221,7 +230,7 @@ async function done(result: Outcome): Promise<void> {
     </div>
 
     <UiDrawer :open="opened !== null" bare @close="setQuery({ abrir: null })">
-      <RecordDetail v-if="opened !== null" :resource="resource" :id="opened" @changed="load">
+      <RecordDetail v-if="opened !== null" :resource="resource" :id="opened" @changed="changed">
         <template #extra="{ detail }"><slot name="detail" :detail="detail" /></template>
       </RecordDetail>
     </UiDrawer>

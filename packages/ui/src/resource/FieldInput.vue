@@ -8,6 +8,7 @@ import UiRichText from '../components/UiRichText.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSelect2 from '../components/UiSelect2.vue';
 import UiTextarea from '../components/UiTextarea.vue';
+import UiIconPicker from '../components/UiIconPicker.vue';
 import { optionsSource } from './optionsSource';
 import type { FieldInfo } from './types';
 
@@ -78,6 +79,7 @@ function onFile(event: Event): void {
   <UiFormGroup v-else v-slot="{ id, invalid }" :label="field.label" :required="field.required" :error="error" :hint="field.help">
     <UiMoneyInput v-if="field.type === 'money'" :id="id" v-model="model as number | null" :signed="field.signed" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />
     <UiRichText v-else-if="field.type === 'richtext'" :id="id" v-model="model as string" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />
+    <UiIconPicker v-else-if="field.type === 'icon'" :id="id" v-model="model as string" :invalid="invalid" :disabled="field.readonly" />
     <UiSelect v-else-if="field.type === 'select'" :id="id" v-model="model" :options="field.options ?? []" :multiple="field.multiple" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />
     <UiSelect2
       v-else-if="field.type === 'select2' && source"

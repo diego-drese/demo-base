@@ -14,7 +14,7 @@ export interface ResourceRow {
 export interface FieldInfo {
   key: string;
   label: string;
-  type: 'text' | 'email' | 'mask' | 'textarea' | 'richtext' | 'date' | 'datetime' | 'money' | 'number' | 'select' | 'select2' | 'checkbox_groups' | 'boolean' | 'file' | 'note';
+  type: 'text' | 'email' | 'mask' | 'textarea' | 'richtext' | 'date' | 'datetime' | 'money' | 'number' | 'select' | 'select2' | 'checkbox_groups' | 'boolean' | 'file' | 'note' | 'icon';
   required?: boolean;
   default?: unknown;
   help?: string;

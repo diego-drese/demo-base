@@ -37,6 +37,16 @@ final class AuditScreen extends Resource
         return 'Auditoria';
     }
 
+    public static function icon(): string
+    {
+        return 'shield';
+    }
+
+    public static function menuGroup(): string
+    {
+        return 'Segurança';
+    }
+
     public static function group(): string
     {
         return 'Sistema';

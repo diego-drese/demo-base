@@ -74,6 +74,22 @@ export const SCREENS: Screen[] = [
     empty: 'Nenhum aceite com esse filtro.',
     permission: 'system.panel',
   },
+  {
+    path: '/plataforma/menus',
+    resource: 'menus',
+    title: 'Menus',
+    description: 'Os menus vêm do código. Aqui se troca nome, ícone, grupo, ordem e "escondido", por cima do código.',
+    empty: 'Nenhum item com esse filtro.',
+    permission: 'system.panel',
+  },
+  {
+    path: '/plataforma/permissoes',
+    resource: 'permissoes',
+    title: 'Permissões',
+    description: 'As permissões vêm do código. Aqui se troca como aparecem em Perfis, e se apagam as órfãs.',
+    empty: 'Nenhuma permissão com esse filtro.',
+    permission: 'system.panel',
+  },
 ];
 
 export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {

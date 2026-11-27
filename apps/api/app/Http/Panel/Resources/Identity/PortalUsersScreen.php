@@ -43,6 +43,16 @@ final class PortalUsersScreen extends Resource
         return 'Clientes do portal';
     }
 
+    public static function icon(): string
+    {
+        return 'users';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 30;
+    }
+
     public static function group(): string
     {
         return 'Administração';

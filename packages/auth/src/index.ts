@@ -11,4 +11,5 @@ export { default as ProfileView } from './views/ProfileView.vue';
 export { default as NotificationsView } from './views/NotificationsView.vue';
 export { default as NotificationSettings } from './NotificationSettings.vue';
 export { useNotificationsStore } from './notifications';
+export { useMenuStore, type Menu } from './menu';
 export { disablePush, enablePush, pushSupported } from './push';

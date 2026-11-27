@@ -181,6 +181,12 @@ final class Field
         return $field->rules(['in:'.implode(',', $values)]);
     }
 
+    /** Um ícone do menu, escolhido numa grade (UiIconPicker; os nomes estão em packages/ui/src/icons.ts). ADR-031. */
+    public static function icon(string $key, string $label): self
+    {
+        return (new self($key, $label, 'icon'))->rules(['string', 'max:40', 'regex:/^[a-z0-9-]+$/']);
+    }
+
     public static function boolean(string $key, string $label): self
     {
         return (new self($key, $label, 'boolean'))->rules(['boolean'])->default(false);
