@@ -8,6 +8,7 @@ use App\Domain\System\Appearance\Appearance;
 use App\Domain\System\Listeners\AlertBackupProblem;
 use App\Domain\System\Listeners\AlertFailedJob;
 use App\Domain\System\Ports\Branding;
+use App\Support\Menu\MenuEntry;
 use App\Support\Modules\Module;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\View;
@@ -35,6 +36,16 @@ final class SystemModule extends Module
             CleanupHasFailed::class => [AlertBackupProblem::class],
             UnhealthyBackupWasFound::class => [AlertBackupProblem::class],
             JobFailed::class => [AlertFailedJob::class],
+        ];
+    }
+
+    /** As telas Vue do módulo (ADR-031): aparência no menu do sistema; saúde e backups na plataforma. */
+    public function menu(): array
+    {
+        return [
+            MenuEntry::make('/administracao/aparencia', 'Aparência', 'Administração', 'palette', 'system.panel', 40),
+            MenuEntry::make('/plataforma/saude', 'Saúde do sistema', 'Operação', 'activity', 'system.panel', 10),
+            MenuEntry::make('/plataforma/backups', 'Backups', 'Operação', 'database', 'system.panel', 20),
         ];
     }
 

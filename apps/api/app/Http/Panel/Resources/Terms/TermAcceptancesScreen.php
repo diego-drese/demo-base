@@ -36,6 +36,26 @@ final class TermAcceptancesScreen extends Resource
         return 'Aceites dos termos';
     }
 
+    public static function icon(): string
+    {
+        return 'check';
+    }
+
+    public static function menuGroup(): string
+    {
+        return 'Termos e políticas';
+    }
+
+    public static function menuLabel(): string
+    {
+        return 'Aceites';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 20;
+    }
+
     public static function group(): string
     {
         return 'Sistema';

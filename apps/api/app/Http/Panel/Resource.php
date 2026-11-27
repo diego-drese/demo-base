@@ -39,6 +39,36 @@ abstract class Resource
         return 'Cadastros';
     }
 
+    /** Ícone no menu (nome do UiIcon, packages/ui/src/icons.ts). ADR-031. */
+    public static function icon(): string
+    {
+        return 'list';
+    }
+
+    /** Grupo no menu (padrão: o mesmo da lista de permissões). */
+    public static function menuGroup(): string
+    {
+        return static::group();
+    }
+
+    /** Nome no menu (padrão: o da tela). */
+    public static function menuLabel(): string
+    {
+        return static::label();
+    }
+
+    /** Ordem dentro do grupo no menu (menor vem antes). */
+    public static function menuOrder(): int
+    {
+        return 50;
+    }
+
+    /** Se a tela aparece no menu (uma tela aberta só por link de outra pode ficar fora). */
+    public static function inMenu(): bool
+    {
+        return true;
+    }
+
     /** Permissão para abrir a tela e ver os registros. Ex.: "contacts.view". */
     abstract public function permission(): string;
 
@@ -186,6 +216,12 @@ abstract class Resource
         }
 
         return $values;
+    }
+
+    /** Se o botão Novo aparece (ex.: uma tela que só edita o que vem do código, como Menus). */
+    public function creatable(User $user): bool
+    {
+        return true;
     }
 
     /**

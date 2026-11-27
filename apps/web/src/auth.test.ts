@@ -162,18 +162,36 @@ describe('login e sessão', () => {
     wrapper.unmount();
   });
 
-  it('o menu e a rota respeitam a permissão; o Administrador ("*") vê tudo', async () => {
-    handler = (_method, path) => (path === '/auth/me' ? { data: me } : {});
-    const { wrapper, router } = await boot('/administracao/usuarios');
+  it('o menu vem da API com ícones; a rota respeita a permissão; na plataforma o menu troca', async () => {
+    const main = [{ label: 'Geral', icon: 'home', items: [{ label: 'Início', to: '/', icon: 'home' }] }];
+    const admin = [{ label: 'Administração', icon: 'settings', items: [{ label: 'Usuários', to: '/administracao/usuarios', icon: 'user' }] }];
+    const platform = [{ label: 'Operação', icon: 'activity', items: [{ label: 'Saúde do sistema', to: '/plataforma/saude', icon: 'activity' }] }];
 
+    handler = (_method, path) => (path === '/auth/me' ? { data: me } : path === '/me/menu' ? { data: { main, platform: [] } } : {});
+    const { wrapper, router } = await boot('/administracao/usuarios');
     expect(router.currentRoute.value.path).toBe('/');
+    await flushPromises();
+    expect(wrapper.find('[data-test="nav-/"]').exists()).toBe(true);
     expect(wrapper.find('[data-test="nav-/administracao/usuarios"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="nav-group-Geral"] [data-icon="home"]').exists()).toBe(true);
     wrapper.unmount();
 
-    handler = (_method, path) => (path === '/auth/me' ? { data: { ...me, permissions: ['*'] } } : {});
-    const admin = await boot('/');
-    expect(admin.wrapper.find('[data-test="nav-/administracao/usuarios"]').exists()).toBe(true);
-    admin.wrapper.unmount();
+    // O Administrador recebe da API o menu com Administração (a API já filtra).
+    handler = (_method, path) => (path === '/auth/me' ? { data: { ...me, permissions: ['*'] } } : path === '/me/menu' ? { data: { main: [...main, ...admin], platform: [] } } : {});
+    const full = await boot('/');
+    await flushPromises();
+    expect(full.wrapper.find('[data-test="nav-/administracao/usuarios"] [data-icon="user"]').exists()).toBe(true);
+    full.wrapper.unmount();
+
+    // Super administrador na plataforma: o menu dela e o botão de voltar.
+    const superMe = { ...me, user: { ...me.user, is_superadmin: true }, permissions: ['*'] };
+    handler = (_method, path) => (path === '/auth/me' ? { data: superMe } : path === '/me/menu' ? { data: { main, platform } } : path === '/system/status' ? { data: {} } : {});
+    const plat = await boot('/plataforma/backups');
+    await flushPromises();
+    expect(plat.wrapper.find('[data-test="nav-back"]').text()).toContain('Voltar para o sistema');
+    expect(plat.wrapper.find('[data-test="nav-/plataforma/saude"]').exists()).toBe(true);
+    expect(plat.wrapper.find('[data-test="nav-/"]').exists()).toBe(false);
+    plat.wrapper.unmount();
   });
 
   it('quem precisa de MFA vai para a verificação antes de qualquer tela e volta depois do código', async () => {

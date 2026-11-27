@@ -38,6 +38,16 @@ final class ContactsScreen extends Resource
         return 'Contatos';
     }
 
+    public static function icon(): string
+    {
+        return 'contact';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 10;
+    }
+
     public function permission(): string
     {
         return 'example.contacts.view';

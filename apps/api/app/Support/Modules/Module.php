@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Modules;
 
+use App\Support\Menu\MenuEntry;
 use Illuminate\Support\Str;
 
 /**
@@ -38,6 +39,29 @@ abstract class Module
      * @return array<class-string, list<class-string>>
      */
     public function listeners(): array
+    {
+        return [];
+    }
+
+    /**
+     * Permissões que não vêm de rota nem de tela (ADR-031): o código confere com `$user->can('products.update_price')`.
+     * O `permissions:sync` as cadastra; se saírem daqui, ficam órfãs.
+     *
+     *   return ['products.update_price' => ['Produtos', 'Atualizar o preço']];
+     *
+     * @return array<string, array{0: string, 1: string}> nome => [grupo, rótulo]
+     */
+    public function permissions(): array
+    {
+        return [];
+    }
+
+    /**
+     * Itens de menu das telas Vue deste módulo (as telas Resource entram sozinhas). ADR-031.
+     *
+     * @return list<MenuEntry>
+     */
+    public function menu(): array
     {
         return [];
     }

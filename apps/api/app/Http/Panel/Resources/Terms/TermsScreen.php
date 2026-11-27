@@ -45,6 +45,26 @@ final class TermsScreen extends Resource
         return 'Termos e políticas';
     }
 
+    public static function icon(): string
+    {
+        return 'file';
+    }
+
+    public static function menuGroup(): string
+    {
+        return 'Termos e políticas';
+    }
+
+    public static function menuLabel(): string
+    {
+        return 'Documentos';
+    }
+
+    public static function menuOrder(): int
+    {
+        return 10;
+    }
+
     public static function group(): string
     {
         return 'Sistema';

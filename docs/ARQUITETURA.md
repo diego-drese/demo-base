@@ -200,6 +200,24 @@ docs/         Esta documentação.
 | `POST`/`DELETE push` | ligar e desligar o push neste aparelho |
 | `POST test` | notificação de teste |
 
+## Menus, ícones e permissões (ADR-031)
+- **O menu vem da API** (`GET /me/menu`, `GET /portal/me/menu`), com ícones e já filtrado pelo que a pessoa pode ver.
+  Um app futuro usa o mesmo.
+- **Declarado no código:**
+  - tela Resource: `icon()`, `menuGroup()`, `menuLabel()`, `menuOrder()`;
+  - tela Vue: o `menu()` do módulo (`MenuEntry::make(...)`);
+  - o resto, e o ícone e a ordem de cada grupo: `config/menu.php`.
+  - Endereço que começa com `/plataforma` vai para o menu da plataforma.
+- **Editável** pelo super administrador em Plataforma → **Menus** (nome, ícone, grupo, ordem, escondido) e
+  **Permissões** (rótulo e grupo em Perfis; apagar de vez as órfãs).
+  - A troca fica por cima do código, e o sync continua atualizando o padrão. "Voltar ao padrão do código" desfaz.
+- **Permissão sem rota** (ex.: atualizar o preço): no `permissions()` do módulo dono. O código confere com
+  `$user->can(...)`.
+- **Único:** permissão declarada de dois jeitos ou endereço de menu repetido para o `permissions:sync`; um teste barra
+  nome de rota repetido e duas telas no mesmo endereço.
+- **Ícones:** `packages/ui/src/icons.ts` (`UiIcon`). Ícone novo é uma linha lá. No computador, o menu recolhe e fica só
+  com os ícones.
+
 ## Termos e políticas (módulo Terms, ADR-030)
 - **Plataforma → Termos e políticas** (super administrador):
   - cada documento tem nome, endereço público, para qual front vale e se o aceite é obrigatório ou informativo;
