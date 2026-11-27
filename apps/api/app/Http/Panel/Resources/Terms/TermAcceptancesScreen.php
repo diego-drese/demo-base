@@ -10,6 +10,7 @@ use App\Domain\Terms\Models\TermAcceptance;
 use App\Domain\Terms\Models\TermDocument;
 use App\Http\Panel\Filter;
 use App\Http\Panel\Resource;
+use App\Support\Time\LocalTime;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -105,7 +106,7 @@ final class TermAcceptancesScreen extends Resource
 
     public function subtitle(Model $record): ?string
     {
-        return 'Versão '.$record->version_number.' · '.$record->accepted_at->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i:s');
+        return 'Versão '.$record->version_number.' · '.app(LocalTime::class)->format($record->accepted_at, 'd/m/Y H:i:s');
     }
 
     public function filters(): array

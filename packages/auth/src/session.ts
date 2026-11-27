@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { api, ApiError } from '@demo-base/api-client';
+import { configureLocale } from '@demo-base/ui';
 import { applyTheme, currentTheme, isThemeChoice, type ThemeChoice } from './theme';
 
 export interface SessionUser {
@@ -25,6 +26,8 @@ export interface Me {
   /** Termos obrigatórios publicados que a pessoa ainda não aceitou (ADR-030): o app leva para /termos/aceitar. */
   terms_pending?: number;
   product: { name: string };
+  /** O fuso e o idioma das datas da pessoa (ADR-033): a API manda em UTC e a tela mostra neste fuso. */
+  locale?: { timezone: string; language: string };
 }
 
 /**
@@ -79,6 +82,7 @@ export const useSessionStore = defineStore('session', {
       this.mfa = me.mfa;
       this.termsPending = me.terms_pending ?? 0;
       this.productName = me.product.name;
+      if (me.locale) configureLocale(me.locale.timezone, me.locale.language);
       // O tema da pessoa vale em qualquer aparelho em que ela entrar.
       const theme = me.preferences?.theme;
       if (isThemeChoice(theme) && theme !== currentTheme()) applyTheme(theme);

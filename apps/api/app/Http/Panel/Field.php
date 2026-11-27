@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Panel;
 
+use App\Support\Time\LocalTime;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 
@@ -97,10 +98,10 @@ final class Field
         return (new self($key, $label, 'datetime'))->rules(['date']);
     }
 
-    /** "2026-11-24T14:30" (fuso da instalação) → Carbon no fuso da aplicação, pronto para salvar. */
+    /** "2026-11-24T14:30" (hora local de quem digitou) → instante em UTC, pronto para salvar (ADR-033). */
     public static function moment(string $value): CarbonImmutable
     {
-        return CarbonImmutable::parse($value, (string) config('app.timezone'));
+        return app(LocalTime::class)->fromLocal($value);
     }
 
     /** Dinheiro em CENTAVOS (inteiro), como a tela manda e o banco guarda (ADR-012). Negativo só com $signed. */

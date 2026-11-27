@@ -13,6 +13,7 @@ use App\Http\Panel\Field;
 use App\Http\Panel\Filter;
 use App\Http\Panel\Resource;
 use App\Http\Panel\Resources\Platform\Actions\ResetToCode;
+use App\Support\Time\LocalTime;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -143,7 +144,7 @@ final class PermissionsScreen extends Resource
                 self::item('Nome técnico', $record->name, copy: true),
                 self::item('Origem (onde o código declara)', $record->source === null ? null : str_replace(' · ', "\n", $record->source), 'multiline'),
                 self::item('Perfis que têm', $roles === [] ? 'Nenhum (o Administrador pode tudo)' : implode(', ', $roles)),
-                self::item('Situação', $record->orphaned_at === null ? 'Ativa' : 'Órfã desde '.$record->orphaned_at->setTimezone((string) config('app.timezone'))->format('d/m/Y').': sumiu do código'),
+                self::item('Situação', $record->orphaned_at === null ? 'Ativa' : 'Órfã desde '.app(LocalTime::class)->format($record->orphaned_at, 'd/m/Y').': sumiu do código'),
             ]],
             [
                 'title' => 'Código e troca',

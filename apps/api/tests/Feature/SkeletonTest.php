@@ -23,7 +23,7 @@ final class SkeletonTest extends TestCase
         $this->getJson('/api/v1/system')
             ->assertOk()
             ->assertJsonPath('name', config('app.name'))
-            ->assertJsonPath('timezone', 'America/Sao_Paulo');
+            ->assertJsonPath('timezone', config('app.display_timezone'));
     }
 
     public function test_csrf_cookie_lives_under_api(): void

@@ -63,7 +63,7 @@ export { lookupPostalCode, usePostalCode, type Address } from './composables/use
 
 // Utilitários
 export { centsToInput, formatCents, toCents, typeMoney } from './utils/money';
-export { configureLocale, formatDate, formatDateTime, isoDay, parseDate } from './utils/dates';
+export { configureLocale, currentTimeZone, formatDate, formatDateTime, isoDay, parseDate, toLocalInput } from './utils/dates';
 export { applyMask, digits, documentProblem, isCnpj, isCpf, type MaskName } from './utils/masks';
 
 export type { AuditEntry, ChartSeries, CheckboxGroup, DateRange, NavGroup, NavItem, Select2Page, SelectOption, TableCell, TableColumn, TableRow, Tone } from './types';

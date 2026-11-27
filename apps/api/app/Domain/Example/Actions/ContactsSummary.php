@@ -7,19 +7,22 @@ namespace App\Domain\Example\Actions;
 use App\Domain\Example\Enums\ContactKind;
 use App\Domain\Example\Models\Contact;
 use App\Domain\Territory\Ports\PlaceNames;
+use App\Support\Time\LocalTime;
 use Carbon\CarbonImmutable;
 
 /** Os números do painel de contatos (EXEMPLO de painel, ADR-026): totais, por mês, por estado e por etiqueta. */
 final class ContactsSummary
 {
-    public function __construct(private readonly PlaceNames $places) {}
+    public function __construct(private readonly PlaceNames $places, private readonly LocalTime $time) {}
 
     /** @return array<string, mixed> */
     public function __invoke(): array
     {
-        $months = collect(range(5, 0))->map(fn (int $back) => CarbonImmutable::now()->startOfMonth()->subMonths($back));
-        $created = Contact::query()->where('created_at', '>=', $months->first())->get(['created_at'])
-            ->countBy(fn (Contact $contact) => $contact->created_at->format('Y-m'));
+        // O mês é o do fuso de quem vê (ADR-033): um cadastro de 31/10 às 22h em Brasília é de outubro, não de novembro.
+        $now = $this->time->now();
+        $months = collect(range(5, 0))->map(fn (int $back) => $now->startOfMonth()->subMonths($back));
+        $created = Contact::query()->where('created_at', '>=', $months->first()->utc())->get(['created_at'])
+            ->countBy(fn (Contact $contact) => $this->time->toLocal($contact->created_at)->format('Y-m'));
 
         $byState = Contact::query()->whereNotNull('state_id')->selectRaw('state_id, count(*) as total')->groupBy('state_id')
             ->orderByDesc('total')->limit(8)->pluck('total', 'state_id');
@@ -36,7 +39,7 @@ final class ContactsSummary
             'total' => Contact::query()->count(),
             'people' => Contact::query()->where('kind', ContactKind::Person)->count(),
             'companies' => Contact::query()->where('kind', ContactKind::Company)->count(),
-            'new_this_month' => (int) ($created[CarbonImmutable::now()->format('Y-m')] ?? 0),
+            'new_this_month' => (int) ($created[$now->format('Y-m')] ?? 0),
             'credit_limit_cents' => (int) Contact::query()->sum('credit_limit_cents'),
             'by_month' => [
                 'labels' => $months->map(fn (CarbonImmutable $month) => $month->locale('pt_BR')->isoFormat('MMM/YY'))->all(),

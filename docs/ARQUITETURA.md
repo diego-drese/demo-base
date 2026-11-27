@@ -222,6 +222,19 @@ docs/         Esta documentação.
 - **Ícones:** `packages/ui/src/icons.ts` (`UiIcon`). Ícone novo é uma linha lá. No computador, o menu recolhe e fica só
   com os ícones.
 
+## Datas e fusos (ADR-033)
+- **O banco e o Laravel são sempre UTC**, fixos no código (`config/app.php`, a conexão do MySQL em `+00:00`). O
+  `TimezoneTest` barra a troca.
+- **O fuso de quem usa** é o `APP_DISPLAY_TIMEZONE` (padrão `America/Sao_Paulo`). Toda conversão passa por
+  `App\Support\Time\LocalTime`:
+  - o que se digita é hora local e vira UTC ao gravar (`Field::moment()`);
+  - o que se mostra (tela, CSV, e-mail) sai no fuso local;
+  - o filtro "de 24/11 a 24/11" é o dia local.
+- **A API manda em UTC;** o `/auth/me` manda `locale.timezone`, e o app mostra nesse fuso.
+- **Fuso por pessoa ou por cliente:** o projeto troca só o `LocalTime::zone()`.
+- **Data sem hora** (`date`) não tem fuso.
+- **O agendador** roda em UTC, e o que tem hora marcada é na hora local (`->timezone(...)`).
+
 ## Ajuda de cada tela e central de ajuda (ADR-032)
 - **Toda tela tem o "?"** ao lado do título: para que serve e como usar. A **central de ajuda** fica em `/ajuda`, com o
   manual (item "Ajuda" no menu). O portal tem a sua.

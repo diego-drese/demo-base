@@ -100,6 +100,10 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - O "?" em toda tela, a central de ajuda (/ajuda) nos dois apps, os textos em Markdown e o teste que barra tela sem
   ajuda. Exemplo de permissão que muda o Início (gráficos).
 
+## 19. Datas e fusos — FEITO (2026-11-27, ADR-033)
+- Banco e Laravel sempre em UTC, fuso de exibição no `.env` (`APP_DISPLAY_TIMEZONE`), conversão num só lugar
+  (`LocalTime`), filtro por dia local, agendador na hora local e testes que barram.
+
 ## Fica para quando um projeto precisar
 Multi-empresa/revenda · imagens de produção (ADR-013) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
 login social para a equipe (nunca).

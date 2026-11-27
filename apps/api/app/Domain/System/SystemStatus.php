@@ -98,7 +98,7 @@ final class SystemStatus
             ['label' => 'Endereço', 'value' => (string) config('app.frontend_url')],
             ['label' => 'PHP', 'value' => PHP_VERSION],
             ['label' => 'Laravel', 'value' => Application::VERSION],
-            ['label' => 'Fuso e idioma', 'value' => config('app.timezone').' · '.config('app.locale')],
+            ['label' => 'Fuso e idioma', 'value' => 'banco e servidor em UTC; telas em '.config('app.display_timezone').' · '.config('app.locale')],
             ['label' => 'Cache / sessão / fila', 'value' => config('cache.default').' / '.config('session.driver').' / '.config('queue.default')],
             ['label' => 'E-mail', 'value' => (string) config('mail.default')],
             ['label' => 'Backup', 'value' => 'disco '.implode(', ', (array) config('backup.backup.destination.disks')).(config('backup.backup.password') ? ', zip com senha' : ', zip sem senha')],

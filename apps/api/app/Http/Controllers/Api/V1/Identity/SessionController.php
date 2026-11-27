@@ -13,6 +13,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\System\Ports\Branding;
 use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Ports\PendingTerms;
+use App\Support\Time\LocalTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -99,6 +100,8 @@ final class SessionController
             // Termos obrigatórios publicados que a pessoa ainda não aceitou: o app leva para /termos/aceitar (ADR-030).
             'terms_pending' => count(app(PendingTerms::class)->pending(Fronts::of($request, $user->accountType()), $user->accountType(), (int) $user->id)),
             'product' => ['name' => app(Branding::class)->name()],
+            // O fuso e o idioma em que a pessoa vê e digita as datas: a API manda em UTC, o app converte (ADR-033).
+            'locale' => ['timezone' => app(LocalTime::class)->zone(), 'language' => str_replace('_', '-', (string) config('app.locale'))],
         ]]);
     }
 }

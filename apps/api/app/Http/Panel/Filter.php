@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Panel;
 
+use App\Support\Time\LocalTime;
 use Closure;
 use Illuminate\Contracts\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 
 /**
  * Um filtro visível na barra da lista (o rodaro só tinha filtros pela URL). O valor vai na URL da tela e na chamada da
@@ -50,16 +50,19 @@ final class Filter
         return $filter;
     }
 
-    /** Período sobre uma coluna de data. O fim é inclusivo (até o fim do dia). Parâmetros: {key}_de e {key}_ate. */
+    /**
+     * Período sobre uma coluna de data. O fim é inclusivo (até o fim do dia). Parâmetros: {key}_de e {key}_ate.
+     * O dia é o do fuso de quem usa: "24/11" vai das 0h às 23h59 locais, convertidas para UTC (ADR-033).
+     */
     public static function dateRange(string $key, string $label, string $column): self
     {
         return new self($key, $label, 'date_range', static function (Builder $query, string $value) use ($column): Builder {
             [$from, $to] = array_pad(explode('|', $value, 2), 2, '');
             if ($from !== '') {
-                $query->where($column, '>=', Carbon::parse($from)->startOfDay());
+                $query->where($column, '>=', app(LocalTime::class)->dayStart($from));
             }
             if ($to !== '') {
-                $query->where($column, '<=', Carbon::parse($to)->endOfDay());
+                $query->where($column, '<=', app(LocalTime::class)->dayEnd($to));
             }
 
             return $query;

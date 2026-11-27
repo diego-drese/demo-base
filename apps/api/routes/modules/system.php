@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('system', fn () => response()->json([
     'name' => config('app.name'),
     'locale' => config('app.locale'),
-    'timezone' => config('app.timezone'),
+    'timezone' => config('app.display_timezone'),
 ]))->name('system.show');
 
 // Identidade pública (ADR-028), sem login: nome, cores (CSS), logo e ícone. As telas de entrar e o portal usam.
