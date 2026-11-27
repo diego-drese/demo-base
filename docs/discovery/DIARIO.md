@@ -502,6 +502,9 @@ projeto novo.
   - `carla@cliente.test`: cliente do portal.
   - As senhas não ficam no repositório.
 
+- **Correção pedida:** trocar de tela Resource pelo menu (Documentos → Aceites, Usuários → Perfis) mantinha a lista da
+  tela anterior. O `ResourceScreen` agora recarrega quando o `resource` muda (PR próprio, com teste).
+
 **Próximo passo:** usar a casca no primeiro projeto de verdade. O texto para colar no agente está no README, e o
 roteiro em `docs/NOVO-PROJETO.md`. Melhorias da casca entram aqui, num PR para a `homolog`, e o `make docs-bundle` é
 gerado de novo.
