@@ -146,6 +146,9 @@ Uma classe PHP e uma linha em cada app. Nada de Vue. **O exemplo vivo é o Conta
    }
    public function create(User $user, array $data): Model { return app(SaveCustomer::class)(null, $data); }
    ```
+   - Texto longo: `Field::richtext` (editor visual, guarda HTML) ou `Field::markdown` (caixa de texto em Markdown, com a
+     sintaxe explicada embaixo). Para mostrar o Markdown: `Str::markdown(...)` + `SafeHtml::clean(...)`, como em
+     `Domain/Terms/TermsText`, e no front o `UiRichContent`.
 3. **Registrar** em `config/screens.php` (`'resources' => [...]`).
 4. **No app:**
    - uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão); a rota sai sozinha;
@@ -223,6 +226,47 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
 2. Uma rota em `apps/portal/src/router.ts` (dentro da moldura) e uma linha em `apps/portal/src/nav.ts`.
 3. A API: rota com `auth:portal`, nome começando com `portal.`, debaixo do prefixo `portal` (como em
    `routes/modules/identity.php`). No controller, `$request->user()` é o `PortalUser`.
+
+## Mandar uma notificação (e criar um tipo novo)
+1. Declare o tipo em `config/notifications.php`:
+   ```php
+   'billing.invoice_due' => ['label' => 'Fatura vencendo', 'group' => 'Financeiro', 'channels' => ['in_app', 'email', 'push'],
+       'critical' => false, 'audience' => ['user']],
+   ```
+   - `critical: true` sai na hora; senão, e-mail e push esperam o horário comercial.
+   - `audience`: `user`, `portal_user`, `superadmin`.
+2. Na Action onde o fato acontece:
+   ```php
+   app(Notifier::class)->notify('billing.invoice_due', [$pessoa], 'Fatura 123 vence amanhã', 'R$ 150,00', '/financeiro/faturas?abrir=123');
+   ```
+   - A pessoa precisa implementar `Recipient`; `User` e `PortalUser` já implementam.
+   - Para os super administradores: `app(People::class)->superadmins()`.
+3. Pronto: aparece no sino, e a pessoa escolhe e-mail e push em "Meu perfil".
+4. Teste: `Notification::query()->where('type', ...)` e `Mail::assertSent(NotificationMail::class)` (veja
+   `tests/Feature/Notifications/NotificationsTest.php`).
+
+## Ligar o push numa instalação
+1. `make artisan c="notifications:vapid"` e cole as duas linhas no `apps/api/.env`. A chave privada não vai para o Git.
+2. `make up` de novo. Em "Meu perfil → Notificações": **Ligar neste aparelho** (o navegador pede permissão) e **Enviar
+   teste**.
+3. **No celular:** abra o site e "Adicionar à tela inicial"; depois ligue o push por ele. O iPhone exige isso.
+4. Precisa de HTTPS em produção; no dev, `*.localhost` vale.
+
+## Publicar um termo e pôr o link num front
+1. Plataforma → Termos e políticas → o documento → **Editar rascunho** (texto em Markdown e "o que mudou") →
+   **Publicar versão**.
+   - Antes de confirmar aparece quantas pessoas aceitaram a versão anterior; marque os canais do aviso.
+   - Publicada, a versão não muda. Para corrigir, escreva outro rascunho e publique a versão seguinte.
+2. Link no rodapé, no cadastro ou num app: `/termos/{endereço}`. A página é pública e mostra as versões anteriores.
+3. **Um front novo** (ex.: um app do Windows para o cliente):
+   - acrescente em `config/terms.php` → `fronts`, com a chave, o nome e o tipo de conta:
+     `'cliente-windows' => ['label' => 'Cliente Windows', 'account' => 'customer']`;
+   - no app: `setFront('cliente-windows')` antes de chamar a API (ou o cabeçalho `X-Front: cliente-windows`, num app que não
+     usa o `@demo-base/api-client`);
+   - `make terms-seed` cria o rascunho "Termos de uso (Cliente Windows)". Um texto próprio:
+     `apps/api/resources/terms/termos-de-uso-cliente-windows.md`;
+   - o bloqueio (`EnsureTermsAccepted`), a tela de aceitar e a página pública valem sozinhos.
+4. Teste: `tests/Feature/Terms/TermsTest.php` publica pelo painel, confere o bloqueio, o aceite e o aviso.
 
 ## Chamar a API num front
 ```ts
@@ -327,6 +371,10 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 
 ## O app ficou em branco depois de trocar de branch
 O Vite do dev guardou a versão antiga de `@demo-base/ui`. `docker compose restart web` e recarregue a página.
+
+## Um job falhou com "tipo desconhecido" (ou outra configuração velha)
+O worker (Horizon) carrega o código e o `config/` quando sobe. Mudou config, Action ou Job: `docker compose restart worker
+scheduler`. Depois, `make artisan c="queue:retry all"` reenvia o que falhou.
 
 ## Rodar um comando no Laravel
 `make artisan c="route:list"` · `make composer c="require pacote"` · `make pnpm c="--filter @demo-base/web add pacote"`

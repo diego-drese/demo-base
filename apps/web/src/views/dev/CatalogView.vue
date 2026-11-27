@@ -27,6 +27,7 @@ import {
   UiPageHeader,
   UiPagination,
   UiPasswordInput,
+  UiRichContent,
   UiRichText,
   UiSelect,
   UiSelect2,
@@ -239,6 +240,10 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
       <UiCard :id="anchor('Editor de texto')" title="Editor de texto" description="UiRichText (Tiptap): negrito, itálico, sublinhado, títulos, listas, citação, linha. O servidor limpa o HTML de novo ao salvar.">
         <UiRichText v-model="form.html" />
         <details class="mt-3 text-sm"><summary class="text-secondary">HTML gerado</summary><pre class="mt-2 overflow-x-auto rounded-md bg-elevated p-3 text-xs whitespace-pre-wrap">{{ form.html }}</pre></details>
+      </UiCard>
+
+      <UiCard :id="anchor('Texto formatado')" title="Texto formatado" description="UiRichContent: mostra o HTML que veio da API, já limpo pelo SafeHtml (ex.: um termo publicado). Nunca o que acabou de ser digitado.">
+        <UiRichContent html="<h2>Termos de uso</h2><p>Um parágrafo com <strong>negrito</strong> e <em>itálico</em>.</p><ul><li>Primeiro item</li><li>Segundo item</li></ul>" />
       </UiCard>
 
       <!-- Datas -->

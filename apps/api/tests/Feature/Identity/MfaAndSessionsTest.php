@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Identity;
 
 use App\Domain\Identity\DeviceSessions;
-use App\Domain\Identity\Mail\NewDeviceMail;
 use App\Domain\Identity\Mail\SessionReportedMail;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\DeviceSession;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
+use App\Domain\Notifications\Mail\NotificationMail;
+use App\Domain\Notifications\Models\Notification;
 use App\Http\Middleware\EnsureMfaCompleted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -105,6 +106,26 @@ final class MfaAndSessionsTest extends TestCase
         $this->getJson('/api/v1/resources/usuarios')->assertForbidden()->assertJsonPath('code', 'mfa_required');
     }
 
+    public function test_the_administrator_can_require_mfa_from_one_person_and_the_superadmin_always_has_it(): void
+    {
+        $admin = User::factory()->administrator()->create();
+        $role = Role::query()->create(['key' => 'equipe', 'name' => 'Equipe', 'permissions' => []]);
+
+        $this->actingAs($admin)->postJson('/api/v1/resources/usuarios/actions/novo', ['name' => 'Bia', 'email' => 'bia@empresa.com', 'role_id' => $role->id, 'requires_mfa' => true])->assertOk();
+        $bia = User::query()->where('email', 'bia@empresa.com')->firstOrFail();
+        $this->assertTrue($bia->requiresMfa());
+        $this->actingAs($bia)->getJson('/api/v1/auth/me')->assertJsonPath('data.mfa.required', true);
+
+        $this->actingAs($admin)->postJson('/api/v1/resources/usuarios/actions/editar', ['ids' => [$bia->id], 'name' => 'Bia', 'email' => 'bia@empresa.com', 'role_id' => $role->id, 'home_path' => '/', 'active' => true, 'requires_mfa' => false])->assertOk();
+        $this->assertFalse($bia->fresh()->requiresMfa());
+
+        // Super administrador: no formulário, só o aviso de que é obrigatória (não dá para desmarcar).
+        $super = $this->superadmin();
+        $fields = collect(collect($this->actingAs($admin)->getJson('/api/v1/resources/usuarios/'.$super->id)->json('data.actions'))->firstWhere('key', 'editar')['fields'])->pluck('key');
+        $this->assertNotContains('requires_mfa', $fields->all());
+        $this->assertTrue($super->requiresMfa());
+    }
+
     public function test_a_role_that_requires_mfa_and_who_is_obliged_cannot_turn_it_off(): void
     {
         $role = Role::query()->create(['key' => 'financeiro', 'name' => 'Financeiro', 'requires_mfa' => true, 'permissions' => []]);
@@ -126,22 +147,20 @@ final class MfaAndSessionsTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('errors.code.0', 'Para você a verificação em duas etapas é obrigatória.');
     }
 
-    public function test_login_opens_a_device_session_and_a_new_device_sends_the_not_me_email(): void
+    public function test_login_opens_a_device_session_and_a_new_device_notifies_with_not_me(): void
     {
         $user = User::factory()->create(['name' => 'Ana', 'email' => 'ana@empresa.com', 'password' => $this->pw]);
 
         $this->postJson('/api/v1/auth/login', ['email' => 'ana@empresa.com', 'password' => $this->pw])->assertOk();
         $this->assertSame(1, DeviceSession::query()->where('user_id', $user->id)->count());
-        Mail::assertNotQueued(NewDeviceMail::class);
+        $this->assertSame(0, Notification::query()->count());
 
         // Outro aparelho (sem o cookie do primeiro).
         $this->postJson('/api/v1/auth/login', ['email' => 'ana@empresa.com', 'password' => $this->pw])->assertOk();
-        $url = null;
-        Mail::assertQueued(NewDeviceMail::class, function (NewDeviceMail $mail) use (&$url): bool {
-            $url = $mail->notMeUrl;
-
-            return $mail->hasTo('ana@empresa.com');
-        });
+        // Aparelho novo: notificação no sino e por e-mail (tipo crítico: sai na hora), com o botão "Não fui eu".
+        $notification = Notification::query()->where('type', 'security.new_device')->where('recipient_id', $user->id)->sole();
+        $url = $notification->url;
+        Mail::assertSent(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo('ana@empresa.com') && $mail->actionLabel === 'Não fui eu' && $mail->url === $url);
         $this->assertStringStartsWith(config('app.frontend_url').'/nao-fui-eu/', $url);
 
         $admin = User::factory()->administrator()->create(['email' => 'admin@empresa.com']);

@@ -22,7 +22,11 @@ final class PermissionsTest extends TestCase
     private const array ONLY_LOGGED_IN = [
         'auth.me', 'auth.logout', 'avatars.show',
         'auth.mfa.setup', 'auth.mfa.confirm', 'auth.mfa.verify', 'auth.mfa.disable',
-        'me.profile', 'me.password', 'me.preferences', 'me.sessions', 'me.sessions.others', 'me.sessions.revoke',
+        'me.profile', 'me.password', 'me.preferences',
+        'me.notifications.index', 'me.notifications.unread', 'me.notifications.read-all', 'me.notifications.read',
+        'me.notifications.preferences', 'me.notifications.preferences.save', 'me.notifications.push.subscribe',
+        'me.notifications.push.unsubscribe', 'me.notifications.test', 'me.sessions', 'me.sessions.others', 'me.sessions.revoke',
+        'me.terms.index', 'me.terms.accept',
         'resources.index', 'resources.show', 'resources.run', 'resources.export', 'options',
     ];
 

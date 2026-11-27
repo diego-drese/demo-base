@@ -15,6 +15,8 @@ import UiBrandLogo from './UiBrandLogo.vue';
  * - `back`: o botão de voltar no topo do menu (ex.: "Voltar para o sistema", "Voltar ao escritório");
  * - `note`: uma frase sob o botão, dizendo onde a pessoa está;
  * - `shortcuts`: atalhos no rodapé, acima da pessoa (ex.: "Plataforma", só para quem tem a permissão).
+ *
+ * No rodapé, abaixo da pessoa: "Sair" e, com `theme`, o botão do tema (base: rodaro), que emite o próximo.
  */
 const props = withDefaults(
   defineProps<{
@@ -30,10 +32,20 @@ const props = withDefaults(
     shortcuts?: NavItem[];
     /** A logo da instalação (Administração → Aparência); sem ela, o símbolo + o nome. */
     logo?: string | null;
+    /** Segunda linha sob o nome (ex.: o perfil da pessoa). */
+    userSubtitle?: string | null;
+    /** O tema da pessoa: com ele, aparece o botão que alterna Automático → Claro → Escuro (emite `theme`). */
+    theme?: 'auto' | 'light' | 'dark' | null;
+    /** O sino: número de não lidas e o endereço da central de notificações (ADR-029). */
+    bell?: { count: number; to: string } | null;
   }>(),
-  { can: () => true, userName: null, userPhoto: null, profileTo: '/perfil', back: null, note: null, shortcuts: () => [], logo: null },
+  { can: () => true, userName: null, userPhoto: null, profileTo: '/perfil', back: null, note: null, shortcuts: () => [], logo: null, userSubtitle: null, theme: null, bell: null },
 );
-const emit = defineEmits<{ logout: [] }>();
+const emit = defineEmits<{ logout: []; theme: [choice: 'auto' | 'light' | 'dark'] }>();
+const THEME_LABELS = { auto: 'Automático', light: 'Claro', dark: 'Escuro' } as const;
+const themeLabel = computed(() => THEME_LABELS[props.theme ?? 'auto']);
+const NEXT_THEME = { auto: 'light', light: 'dark', dark: 'auto' } as const;
+const nextTheme = computed(() => NEXT_THEME[props.theme ?? 'auto']);
 const route = useRoute();
 const open = ref(false);
 
@@ -60,9 +72,21 @@ const activeTo = computed(() => {
   <div class="min-h-dvh lg:flex">
     <header class="sticky top-0 z-20 flex items-center justify-between border-b border-default bg-surface px-4 py-3 lg:hidden" data-print-hide>
       <RouterLink to="/" class="text-lg"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
-      <button type="button" class="rounded-md p-2 hover:bg-elevated" :aria-expanded="open" aria-label="Abrir menu" data-test="menu-toggle" @click="open = !open">
+      <div class="flex items-center gap-1">
+      <RouterLink
+        v-if="bell"
+        :to="bell.to"
+        class="relative inline-grid size-9 shrink-0 place-items-center rounded-md text-secondary hover:bg-elevated hover:text-primary"
+        :aria-label="bell.count ? `Notificações: ${bell.count} não lida(s)` : 'Notificações'"
+        data-test="bell-mobile"
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
+        <span v-if="bell.count" class="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-danger px-1 text-center text-[0.65rem] leading-5 font-bold text-white tabular-nums" data-test="bell-count-mobile">{{ bell.count > 99 ? '99+' : bell.count }}</span>
+      </RouterLink>
+            <button type="button" class="rounded-md p-2 hover:bg-elevated" :aria-expanded="open" aria-label="Abrir menu" data-test="menu-toggle" @click="open = !open">
         <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" /></svg>
       </button>
+      </div>
     </header>
 
     <div v-if="open" class="fixed inset-0 z-30 bg-primary/30 lg:hidden" @click="open = false" />
@@ -72,7 +96,19 @@ const activeTo = computed(() => {
       class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-default bg-surface transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 2xl:w-72"
       :class="open ? 'translate-x-0' : '-translate-x-full'"
     >
-      <RouterLink to="/" class="px-5 pt-5 pb-4 text-xl"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
+      <div class="flex items-center justify-between gap-2 px-5 pt-5 pb-4">
+        <RouterLink to="/" class="min-w-0 text-xl"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
+        <RouterLink
+        v-if="bell"
+        :to="bell.to"
+        class="relative inline-grid size-9 shrink-0 place-items-center rounded-md text-secondary hover:bg-elevated hover:text-primary"
+        :aria-label="bell.count ? `Notificações: ${bell.count} não lida(s)` : 'Notificações'"
+        data-test="bell"
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
+        <span v-if="bell.count" class="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-danger px-1 text-center text-[0.65rem] leading-5 font-bold text-white tabular-nums" data-test="bell-count">{{ bell.count > 99 ? '99+' : bell.count }}</span>
+      </RouterLink>
+      </div>
 
       <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Menu" data-test="nav">
         <RouterLink v-if="back" :to="back.to" class="mb-2 flex items-center gap-2 rounded-md bg-action px-3 py-2 text-sm font-semibold text-on-action hover:brightness-110" data-test="nav-back">
@@ -96,25 +132,49 @@ const activeTo = computed(() => {
         </div>
       </nav>
 
-      <div v-if="visibleShortcuts.length" class="border-t border-default px-3 pt-3">
+      <!-- Rodapé (como no rodaro): atalhos, a pessoa e, abaixo, Sair e o tema. Tudo na mesma coluna de ícones. -->
+      <div v-if="userName || visibleShortcuts.length" class="space-y-1 border-t border-default p-3" data-test="shell-footer">
         <RouterLink
           v-for="item in visibleShortcuts"
           :key="item.to"
           :to="item.to"
-          class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-secondary hover:bg-elevated hover:text-primary"
+          class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-secondary hover:bg-elevated hover:text-primary"
           :data-test="`shortcut-${item.to}`"
         >
-          <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+          <span class="flex size-8 shrink-0 items-center justify-center" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+          </span>
           {{ item.label }}
         </RouterLink>
-      </div>
 
-      <div v-if="userName" class="flex items-center gap-2 border-t border-default p-3">
-        <RouterLink :to="profileTo" class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-2 hover:bg-elevated" data-test="profile-link">
-          <UiAvatar :name="userName" :src="userPhoto" />
-          <span class="truncate text-sm font-semibold">{{ userName }}</span>
-        </RouterLink>
-        <button type="button" class="rounded-md px-2 py-2 text-sm text-secondary hover:bg-elevated hover:text-primary" data-test="logout" @click="emit('logout')">Sair</button>
+        <template v-if="userName">
+          <RouterLink :to="profileTo" class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated" data-test="profile-link">
+            <UiAvatar :name="userName" :src="userPhoto" />
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-semibold">{{ userName }}</span>
+              <span v-if="userSubtitle" class="block truncate text-xs text-muted" data-test="user-subtitle">{{ userSubtitle }}</span>
+            </span>
+          </RouterLink>
+          <div class="flex gap-1">
+            <button type="button" class="flex-1 rounded-md px-3 py-2 text-left text-sm font-semibold text-secondary hover:bg-elevated hover:text-primary" data-test="logout" @click="emit('logout')">Sair</button>
+            <button
+              v-if="theme"
+              type="button"
+              class="flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold text-secondary hover:bg-elevated hover:text-primary"
+              :title="`Tema: ${themeLabel} (clique para trocar)`"
+              :aria-label="`Tema: ${themeLabel}. Trocar tema`"
+              data-test="theme-toggle"
+              @click="emit('theme', nextTheme)"
+            >
+              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path v-if="theme === 'dark'" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8" />
+                <path v-else-if="theme === 'light'" d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+                <path v-else d="M12 21a9 9 0 1 0 0-18v18" />
+              </svg>
+              {{ themeLabel }}
+            </button>
+          </div>
+        </template>
       </div>
     </aside>
 

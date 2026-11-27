@@ -8,3 +8,7 @@ export { default as SessionEvents } from './SessionEvents.vue';
 export { default as AuthLayout } from './AuthLayout.vue';
 export { default as MfaSetup } from './MfaSetup.vue';
 export { default as ProfileView } from './views/ProfileView.vue';
+export { default as NotificationsView } from './views/NotificationsView.vue';
+export { default as NotificationSettings } from './NotificationSettings.vue';
+export { useNotificationsStore } from './notifications';
+export { disablePush, enablePush, pushSupported } from './push';

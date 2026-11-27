@@ -19,9 +19,20 @@ export function apiBase(): string {
   return base;
 }
 
-/** Eventos de janela que o app escuta para redirecionar (sessão encerrada, MFA pendente). */
+let front: string | null = null;
+
+/**
+ * Qual app está falando com a API (cabeçalho X-Front): a chave em config/terms.php da API. Decide quais termos valem
+ * (ADR-030). Chame uma vez no main.ts: setFront('equipe'), setFront('portal'), setFront('cliente-windows')...
+ */
+export function setFront(key: string): void {
+  front = key;
+}
+
+/** Eventos de janela que o app escuta para redirecionar (sessão encerrada, MFA pendente, termo para aceitar). */
 export const SESSION_ENDED_EVENT = 'demo:session-ended';
 export const MFA_REQUIRED_EVENT = 'demo:mfa-required';
+export const TERMS_REQUIRED_EVENT = 'demo:terms-required';
 
 export class ApiError extends Error {
   constructor(
@@ -76,6 +87,9 @@ function errorFrom(status: number, payload: Record<string, unknown>): ApiError {
   if (payload.code === 'mfa_required' || payload.code === 'mfa_setup_required') {
     window.dispatchEvent(new CustomEvent(MFA_REQUIRED_EVENT));
   }
+  if (payload.code === 'terms_pending') {
+    window.dispatchEvent(new CustomEvent(TERMS_REQUIRED_EVENT));
+  }
 
   return new ApiError(
     status,
@@ -104,6 +118,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
       headers: {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
+        ...(front !== null ? { 'X-Front': front } : {}),
         ...(multipart || body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(writes && token !== null ? { 'X-XSRF-TOKEN': token } : {}),
       },
@@ -137,6 +152,7 @@ export async function upload<T = unknown>(path: string, form: FormData, onProgre
     xhr.withCredentials = true;
     xhr.setRequestHeader('Accept', 'application/json');
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    if (front !== null) xhr.setRequestHeader('X-Front', front);
     if (token !== null) xhr.setRequestHeader('X-XSRF-TOKEN', token);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
     xhr.onerror = () => reject(new ApiError(0, 'Sem conexão. Verifique a internet e tente de novo.'));

@@ -463,3 +463,121 @@ projeto novo.
   - O dev voltou ao tema Azul e ao Automático.
 
 **Próximo passo:** PR #16 (README) e este bloco, para a `main` quando o Diego quiser.
+
+## 2026-11-26 — Fechamento do dia: v1 na `main` e a aparência
+
+**O que foi feito hoje** (o detalhe de cada bloco está nas entradas acima):
+- **Blocos 7 a 13**, cada um num PR para a `homolog`, com squash merge depois do ok do Diego:
+  - #7 Meu perfil, MFA e sessões por aparelho;
+  - #8 auditoria;
+  - #9 estados e cidades do IBGE;
+  - #10 painel do sistema e backup;
+  - #11 portal do cliente e o pacote `@demo-base/auth`;
+  - #12 exemplo Contatos, `make remove-example` e a área da plataforma com menu próprio (ADR-027, pedido do Diego);
+  - #13 consolidação da documentação e o `make new-project` testado de ponta a ponta.
+- **v1 na `main`:** PR #14 (`homolog` → `main`), com merge comum.
+- **README** com a instrução para o agente usar a casca a partir de outro projeto (#15). Some do README dos projetos
+  novos.
+- **Rodada 06 → bloco 14, aparência** (#17, ADR-028): 10 temas com claro e escuro, logo, ícone e o tema de cada pessoa.
+- **#16 (`homolog` → `main`)**, com merge comum: a `main` tem tudo, e o CI ficou verde nela.
+- **`make docs-bundle`** gerado da `main` (commit `93e614c`, 57 kB), para trocar no projeto do ChatGPT.
+
+**Defeitos achados e corrigidos no caminho:**
+- login novo não pedia o MFA quando o navegador já tinha passado por ele;
+- horas das sessões 3 h adiantadas: o MySQL usava UTC;
+- desativar em lote não entrava na auditoria;
+- `UiSelect2` mostrava o número em vez do nome;
+- `make new-project` copiava backups e fotos do dev;
+- o Pint movia o marcador `[exemplo]`;
+- testes instáveis por tempo.
+
+**Estado:**
+- `main` = `homolog`, CI verde.
+- 106 testes da API e 151 do front.
+- ADR-001 a ADR-028. Nenhuma decisão em aberto (`17-OPEN-DECISIONS.md`).
+- **Contas do dev:**
+  - `tecnico@demo-base.test`: super admin com MFA;
+  - `admin@demo-base.test`: Administrador; o link de primeiro acesso não foi usado (gerar outro com
+    `make admin-create`);
+  - `carla@cliente.test`: cliente do portal.
+  - As senhas não ficam no repositório.
+
+**Próximo passo:** usar a casca no primeiro projeto de verdade. O texto para colar no agente está no README, e o
+roteiro em `docs/NOVO-PROJETO.md`. Melhorias da casca entram aqui, num PR para a `homolog`, e o `make docs-bundle` é
+gerado de novo.
+### 2026-11-26 — Correção: Pulse quebrando ("incomplete object")
+- O Laravel 13 vem com `cache.serializable_classes => false`: o cache não devolve objeto nenhum. O Pulse guarda listas
+  (`Collection` de `stdClass`) e datas no cache, e na segunda carga dava "incomplete object".
+- Liberadas só essas classes em `config/cache.php`; o resto continua bloqueado. Há um teste (`CacheSerializationTest`).
+- Conferido no Chrome: o Pulse abre e se atualiza sem erro novo.
+### 2026-11-26 — Ajustes pedidos: tema no rodapé, rodapé alinhado e MFA por pessoa
+- **Botão do tema no rodapé**, como no rodaro: ao lado do "Sair", mostra o tema e alterna Automático → Claro → Escuro
+  (equipe e portal). O perfil aparece sob o nome.
+- **Rodapé alinhado:** o atalho "Plataforma" ficava fora da coluna da foto; agora ícone, foto, "Sair" e tema seguem a
+  mesma coluna.
+- **MFA por pessoa:** "Exige verificação em duas etapas" no cadastro da tela Usuários (`users.requires_mfa`). Para o
+  super administrador a opção não aparece (é sempre obrigatória), e some ao marcar "Super administrador".
+- Conferido no Chrome: o botão trocou Claro → Escuro na hora e gravou na pessoa; a opção de MFA some ao marcar super
+  admin. 107 testes da API e 152 do front.
+
+## 2026-11-26 — Rodada 07 e bloco 15 (Notificações e push)
+
+- O Diego pediu a central de notificações e o push. Registrou também que a casca é um **guia, não um pacote**: os
+  projetos podem mexer nos módulos da base. Isso foi para o ARQUITETURA e o CLAUDE.md.
+- **Módulo `Notifications`** (ADR-029, base: seadv2):
+  - portas `Notifier`, `Recipient` e `PushSender` (Web Push com VAPID); porta `Identity\Ports\People`;
+  - sino com consulta a cada 30 s, tela "Notificações", preferências de e-mail e push por tipo, botão de teste;
+  - horário comercial para o que não é crítico;
+  - entrega pela fila e pelo agendador (chega com a fila parada), com três tentativas;
+  - as lidas são apagadas depois de 90 dias.
+- **Prontas:** aparelho novo (substitui o `NewDeviceMail`), sessões encerradas pelo administrador, e para os super
+  administradores: backup falhou (substitui o e-mail do pacote), fila parou, tarefa falhou.
+- **Achado:** o `Module::listeners()` nunca tinha sido ligado no `ModulesServiceProvider`. Agora é.
+- Conferido:
+  - 118 testes da API e 155 do front;
+  - no Chrome: o sino no topo do menu, "Enviar teste" → o sino com 1 e a notificação na central, "Marcar todas" zerou.
+  - O push no aparelho depende de o navegador pedir permissão, então o Diego liga em "Meu perfil".
+- **Novo pedido**, a seguir: central de termos e políticas (bloco 16).
+
+## 2026-11-26 — Rodada 08 e bloco 16 (Termos e políticas)
+- Rodada 08 avaliada (todas "a") → ADR-030.
+- **Módulo `Terms`:**
+  - documentos por front (equipe, portal ou os dois), obrigatórios ou informativos;
+  - versões: o rascunho se edita, a publicada congela (o model recusa mudar e apagar);
+  - aceite com prova: quem, versão, quando, IP e aparelho. Nada se apaga.
+  - Já vêm como rascunho "Termos de uso" e "Política de privacidade".
+- **Bloqueio na API:** o `EnsureTermsAccepted` responde 403 `terms_pending`, e o front leva para `/termos/aceitar`.
+  "Não aceito" faz sair.
+- **Aviso:** a tela de publicar mostra quantas pessoas aceitaram a versão anterior e os canais (e-mail e push
+  marcados). O envio sai pela fila em lotes de 200. O `Notifier` passou a aceitar os canais na hora.
+- **Página pública** `/termos/{endereço}` nos dois apps, com as versões anteriores. Componente novo `UiRichContent`.
+- Conferido:
+  - 126 testes da API e 156 do front;
+  - no Chrome, publiquei as versões 1 e 2 de "Termos de uso" no dev:
+    - quem publicou caiu na tela de aceitar;
+    - a versão 2 mostrou "1 pessoa aceitou" e os canais, e o aviso chegou ao sino;
+    - o e-mail espera o horário comercial;
+    - a página pública e a lista de aceites funcionam.
+- **Achados:**
+  - o worker guardava a configuração antiga e o primeiro aviso falhou: o alerta de "tarefa falhou" avisou. Virou
+    receita no PADROES;
+  - o endereço de volta da tela de aceitar ficava repetido: corrigido.
+- **No dev:** "Termos de uso" está publicado (versão 2). O admin e a Carla vão ver a tela de aceitar no próximo acesso.
+- **Mesclados:** #22 e #23 (squash) na `homolog`. O PR #21 (para a `main`) agora inclui os dois.
+- **Ajuste pedido: termos em Markdown.**
+  - O editor dos termos virou uma caixa de texto em Markdown (`Field::markdown`, que serve para outras telas), com a
+    sintaxe explicada embaixo.
+  - A API entrega o HTML com formatação mínima e o Markdown original.
+  - Uma migration converteu os textos já gravados em HTML.
+  - Conferido no Chrome: o editor e a página pública. 126 testes da API e 156 do front.
+- **Ajustes pedidos: fronts configuráveis e seed dos termos.**
+  - Os fronts viraram configuração (`config/terms.php`): hoje Equipe e Portal, mais "Todos". Num projeto com um app do
+    Windows, por exemplo: Equipe, Portal, Cliente web e Cliente Windows.
+  - Cada app manda o cabeçalho `X-Front` (`setFront()`), porque dois apps podem ter o mesmo tipo de conta. O aceite
+    guarda de qual front veio.
+  - `make terms-seed` (também no `setup`) cria, como rascunho, os modelos do prospek adaptados: um "Termos de uso" por
+    front (a equipe tem o seu) e a "Política de privacidade" para Todos.
+  - Nas telas e na auditoria o front aparece pelo nome ("Todos"), não pela chave; os registros antigos da auditoria
+    foram corrigidos.
+  - 127 testes da API e 156 do front; conferido no Chrome (a lista com Equipe, Portal e Todos, e a auditoria).
+

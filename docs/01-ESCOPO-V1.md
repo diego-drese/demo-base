@@ -84,6 +84,14 @@ A ordem abaixo é a de construção. Cada bloco termina com:
   conferido, logo e ícone; vale para os dois apps e os e-mails.
 - Claro / escuro / automático por pessoa em "Meu perfil".
 
+## 15. Notificações e push — FEITO (2026-11-26, ADR-029)
+- Sino, tela "Notificações", e-mail e push por tipo com as preferências de cada pessoa, horário comercial, portal.
+- Aparelho novo, sessões encerradas e os alertas da plataforma; o botão "Enviar teste".
+
+## 16. Termos e políticas — FEITO (2026-11-26, ADR-030)
+- Documentos por front, versões imutáveis, novo aceite a cada versão (a API barra), "Não aceito" faz sair.
+- Prova do aceite com exportar, página pública com as versões, aviso pela fila a quem aceitou a anterior.
+
 ## Fica para quando um projeto precisar
 Multi-empresa/revenda · imagens de produção (ADR-013) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
 login social para a equipe (nunca).

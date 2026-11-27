@@ -1,4 +1,4 @@
-import { authRoutes, installAuthGuards, ProfileView } from '@demo-base/auth';
+import { authRoutes, installAuthGuards, NotificationsView, ProfileView } from '@demo-base/auth';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import AppLayout from './layouts/AppLayout.vue';
 import { PLATFORM } from './nav';
@@ -18,6 +18,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'home', component: HomeView },
       { path: 'perfil', name: 'profile', component: ProfileView },
+      { path: 'notificacoes', name: 'notifications', component: NotificationsView },
       // Área da plataforma: só super administrador, com menu próprio (ADR-019/024/027). A Auditoria é uma tela Resource (screens.ts).
       // Aparência: no menu do sistema (Administração), mas só para super administrador (ADR-028).
       { path: 'administracao/aparencia', name: 'appearance', component: () => import('./views/system/AppearanceView.vue'), meta: { permission: 'system.panel' } },

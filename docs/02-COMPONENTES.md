@@ -25,6 +25,7 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 | `UiSelect` | O "select2" para **lista curta** (filtra na tela): única ou `multiple` com etiquetas, dica na segunda linha, etiqueta colorida, teclado | rodaro |
 | `UiSelect2` | **Busca no servidor**: única ou `multiple`, traz 10 por vez ("mostrando 10 de 5.570, continue digitando"), espera 250 ms entre teclas, **dependente** (`params`: estados → cidades; tirar o estado tira as cidades) | novo, sobre o `UiSelect` |
 | `UiRichText` | **Editor de texto** (Tiptap): negrito, itálico, sublinhado, títulos, listas, citação, linha. O servidor limpa o HTML de novo | rodaro |
+| `UiRichContent` | **Mostra** um texto formatado que veio da API (ex.: um termo publicado), com a tipografia do editor. Só HTML já limpo pelo `SafeHtml` | demo-base |
 | `UiDateRange` | Período "de … até" com atalhos (hoje, ontem, 7 dias, 30 dias, este mês, mês passado) | novo |
 | `UiCheckboxGroups` | Vários itens marcados em grupos, com "marcar o grupo todo", contagem e busca (ex.: as permissões de um perfil) | novo |
 | `UiAvatarUpload` | **Foto com recorte**: escolher, arrastar para enquadrar, zoom; entrega um arquivo quadrado (o servidor reduz de novo) | novo (ADR-005) |
@@ -43,7 +44,7 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 ## Estrutura e retorno
 | Componente | Para quê | Fonte |
 |---|---|---|
-| `UiAppShell` | Moldura de quem está logado: menu lateral em grupos (item com `permission` some de quem não tem), cabeçalho no celular, pessoa e "Sair" no rodapé. Para a área da plataforma: `back` (botão de voltar no topo), `note` (onde a pessoa está) e `shortcuts` (atalhos no rodapé, ex.: "Plataforma") | seadv2 / rodaro |
+| `UiAppShell` | Moldura de quem está logado: menu lateral em grupos (item com `permission` some de quem não tem), cabeçalho no celular, pessoa e "Sair" no rodapé. Para a área da plataforma: `back` (botão de voltar no topo), `note` (onde a pessoa está) e `shortcuts` (atalhos no rodapé, ex.: "Plataforma"); `user-subtitle` (o perfil sob o nome), `theme` (o botão que alterna Automático/Claro/Escuro, emite `theme`) e `bell` (o sino com as não lidas) | seadv2 / rodaro |
 | `UiPageHeader` | Título da tela, descrição, botões à direita | seadv2 |
 | `UiCard` | Cartão com título, descrição e ações | seadv2 |
 | `UiDrawer` | Painel lateral empilhável (Esc fecha o de cima) | seadv2 |

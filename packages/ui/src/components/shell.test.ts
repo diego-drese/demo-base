@@ -49,6 +49,35 @@ describe('UiAppShell', () => {
     expect(wrapper.emitted('logout')).toHaveLength(1);
   });
 
+  it('no rodapé, abaixo da pessoa: Sair e o tema, que alterna Automático → Claro → Escuro', async () => {
+    const router = routerAt('/');
+    await router.isReady();
+    const wrapper = mount(UiAppShell, { props: { productName: 'Demo', nav, userName: 'Ana', userSubtitle: 'Administrador', theme: 'auto' }, global: { plugins: [router] } });
+
+    expect(wrapper.get('[data-test="user-subtitle"]').text()).toBe('Administrador');
+    const toggle = wrapper.get('[data-test="theme-toggle"]');
+    expect(toggle.text()).toBe('Automático');
+    await toggle.trigger('click');
+    expect(wrapper.emitted('theme')?.[0]).toEqual(['light']);
+    await wrapper.setProps({ theme: 'dark' });
+    await wrapper.get('[data-test="theme-toggle"]').trigger('click');
+    expect(wrapper.emitted('theme')?.[1]).toEqual(['auto']);
+
+    const noTheme = mount(UiAppShell, { props: { productName: 'Demo', nav, userName: 'Ana' }, global: { plugins: [router] } });
+    expect(noTheme.find('[data-test="theme-toggle"]').exists()).toBe(false);
+  });
+
+  it('o sino mostra as não lidas e leva para a central', async () => {
+    const router = routerAt('/');
+    await router.isReady();
+    const wrapper = mount(UiAppShell, { props: { productName: 'Demo', nav, userName: 'Ana', bell: { count: 120, to: '/notificacoes' } }, global: { plugins: [router] } });
+
+    expect(wrapper.get('[data-test="bell"]').attributes('href')).toBe('/notificacoes');
+    expect(wrapper.get('[data-test="bell-count"]').text()).toBe('99+');
+    await wrapper.setProps({ bell: { count: 0, to: '/notificacoes' } });
+    expect(wrapper.find('[data-test="bell-count"]').exists()).toBe(false);
+  });
+
   it('atalho no rodapé só para quem pode; na outra área, o botão de voltar no topo', async () => {
     const router = routerAt('/');
     await router.isReady();

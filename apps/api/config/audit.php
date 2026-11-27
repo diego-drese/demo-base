@@ -16,6 +16,8 @@ return [
         'role' => 'Perfil',
         'portal_user' => 'Cliente do portal',
         'contact' => 'Contato', // [exemplo]
+        'term_document' => 'Termo ou política',
+        'term_version' => 'Versão de termo',
     ],
 
     // O que aconteceu com o registro (Audited): "<tipo>.<evento>".
@@ -78,6 +80,18 @@ return [
         'device' => 'Aparelho',
         'new_device' => 'Aparelho novo',
         'method' => 'Forma de entrar',
+        // Termos e políticas (ADR-030)
+        'slug' => 'Endereço público',
+        'audience' => 'Vale para',
+        'mandatory' => 'Aceite obrigatório',
+        'description' => 'Descrição',
+        'summary' => 'O que mudou',
+        'number' => 'Versão',
+        'published_at' => 'Publicada em',
+        'published_by_id' => 'Publicada por (nº)',
+        'published_by_name' => 'Publicada por',
+        'notify_channels' => 'Avisar também por',
+        'document_id' => 'Documento (nº)',
         'resource' => 'Tela',
         'format' => 'Formato',
         'filters' => 'Filtros',

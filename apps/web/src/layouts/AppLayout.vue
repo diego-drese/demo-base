@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useSessionStore } from '@demo-base/auth';
+import { useNotificationsStore, useSessionStore } from '@demo-base/auth';
 import { UiAppShell } from '@demo-base/ui';
 import { NAV, PLATFORM, SHORTCUTS } from '@/nav';
 
@@ -12,6 +12,10 @@ import { NAV, PLATFORM, SHORTCUTS } from '@/nav';
 const session = useSessionStore();
 const route = useRoute();
 const router = useRouter();
+// O sino: consulta as não lidas a cada 30 s enquanto a moldura está na tela (ADR-029).
+const notifications = useNotificationsStore();
+onMounted(() => notifications.start());
+onBeforeUnmount(() => notifications.stop());
 const inPlatform = computed(() => route.path === PLATFORM.prefix || route.path.startsWith(`${PLATFORM.prefix}/`));
 
 async function logout(): Promise<void> {
@@ -31,6 +35,10 @@ async function logout(): Promise<void> {
     :can="(permission: string) => session.can(permission)"
     :user-name="session.user?.name"
     :user-photo="session.user?.avatar"
+    :user-subtitle="session.user?.is_superadmin ? 'Super administrador' : session.roleName"
+    :theme="session.theme"
+    :bell="{ count: notifications.unread, to: '/notificacoes' }"
+    @theme="(choice) => void session.setTheme(choice).catch(() => undefined)"
     @logout="logout"
   >
     <RouterView />

@@ -6,6 +6,11 @@ Junto com `PADROES.md` (como fazer), é tudo o que alguém precisa para manter o
 ## Em uma frase
 Uma API Laravel e dois fronts Vue que falam com ela pelo mesmo endereço. A instalação é de um cliente só.
 
+**É um guia, não um pacote** (ao contrário do Laravel Nova):
+- a API é organizada em módulos e há um front de admin pronto;
+- depois pode vir um app ou um executável, porque tudo passa pela API;
+- o projeto copia e adapta, e pode mexer, trocar ou tirar os módulos da base à vontade.
+
 ## Stack
 | Parte | Tecnologia |
 |---|---|
@@ -56,7 +61,8 @@ docs/         Esta documentação.
   `/api/v1/portal/me/avatar/{tamanho}`.
 - Quem é desativado sai na próxima requisição. O app trata o `session_ended` e volta para Entrar.
 - **Verificação em duas etapas** (TOTP, ADR-021):
-  - obrigatória para super administrador e para perfil com "exige MFA"; opcional para os outros, em "Meu perfil";
+  - obrigatória para super administrador, para perfil com "exige MFA" e para a pessoa marcada com "Exige verificação em
+    duas etapas" na tela Usuários; opcional para os outros, em "Meu perfil";
   - sem passar pelo código, a API responde `mfa_required` ou `mfa_setup_required` e o app leva para `/verificacao`.
 - **Sessões por aparelho:**
   - duram `SESSION_DAYS` (30);
@@ -166,6 +172,56 @@ docs/         Esta documentação.
 | `GET /api/v1/system/backups/download?disco=&arquivo=` | baixar um backup que está na lista |
 | `GET`/`PUT /api/v1/system/appearance`, `POST`/`DELETE /api/v1/system/appearance/{logo\|icon}` | a aparência (ADR-028) |
 
+## Notificações e push (módulo Notifications, ADR-029)
+- **O sino** (no topo do menu) mostra as não lidas, consultando a API a cada 30 s. A tela **Notificações** traz as não
+  lidas e todas, marcar como lida e abrir o que a notificação aponta. Vale para a equipe e para o portal.
+- **Canais:** no sistema (sempre), e-mail e push.
+  - Cada tipo vem com os canais padrão.
+  - Cada pessoa liga e desliga o e-mail e o push, por tipo, em "Meu perfil", e liga o push no aparelho.
+  - Há o botão "Enviar teste".
+- **Horário comercial:** e-mail e push do que não é crítico esperam o horário (`NOTIFICATIONS_BUSINESS_*`; padrão:
+  segunda a sexta, das 8h às 18h). O crítico sai na hora.
+- **Mandar:** `app(Notifier::class)->notify('tipo', $pessoas, 'Título', 'Texto', '/endereco')`. O tipo fica declarado
+  em `config/notifications.php`.
+- **Entrega:** pela fila e pelo agendador a cada minuto, então chega até com a fila parada. Três tentativas. As lidas
+  são apagadas depois de 90 dias.
+- **Push:** Web Push com as chaves VAPID (`notifications:vapid`), atrás da porta `PushSender`. Um app nativo liga outro
+  adaptador.
+- **Prontas:**
+  - aparelho novo (com "Não fui eu");
+  - sessões encerradas pelo administrador;
+  - para os super administradores: backup falhou, fila parou, tarefa falhou.
+
+| API (equipe em `/api/v1/me/notifications`, portal em `/api/v1/portal/me/notifications`) | Para quê |
+|---|---|
+| `GET /` (`?filtro=nao-lidas\|todas`), `GET unread` | a lista; o número do sino |
+| `POST {id}/read`, `POST read-all` | marcar como lida |
+| `GET`/`PUT preferences` | e-mail e push por tipo; se o push está disponível e a chave pública |
+| `POST`/`DELETE push` | ligar e desligar o push neste aparelho |
+| `POST test` | notificação de teste |
+
+## Termos e políticas (módulo Terms, ADR-030)
+- **Plataforma → Termos e políticas** (super administrador):
+  - cada documento tem nome, endereço público, para qual front vale e se o aceite é obrigatório ou informativo;
+  - **os fronts ficam em `config/terms.php`** (hoje Equipe e Portal, mais "Todos"). Cada app se identifica pelo
+    cabeçalho `X-Front` (`setFront()` do `@demo-base/api-client`);
+  - rascunhos de exemplo (modelos do prospek) pelo `make terms-seed`, um "Termos de uso" por front e uma "Política de
+    privacidade" para Todos;
+  - o texto fica nas versões, **em Markdown**: o rascunho se edita; **publicar congela** e vale na hora;
+  - a API entrega o HTML com formatação mínima (títulos, negrito, itálico, listas, citação) e o Markdown original.
+- **Nova versão = novo aceite:** sem aceitar um termo obrigatório, a API recusa (403 `terms_pending`) e o app leva
+  para `/termos/aceitar`. "Não aceito" faz sair.
+- **Aviso:** antes de publicar, a tela mostra quantas pessoas aceitaram uma versão anterior e deixa escolher e-mail e
+  push (o sino sempre vai). O aviso sai pela fila, em lotes de 200 (tipo `terms.updated`).
+- **Prova:** quem, qual versão, quando, IP e aparelho, na tela **Aceites** (com exportar). Nada se apaga.
+- **Página pública** sem login: `/termos/{endereço}` e `/termos/{endereço}/versao/{n}`, nos dois apps.
+
+| API (portal: os mesmos caminhos debaixo de `/api/v1/portal`) | Para quê |
+|---|---|
+| `GET terms`, `GET terms/{endereço}`, `GET terms/{endereço}/{n}` | público: os documentos do front, a versão em vigor e as anteriores |
+| `GET me/terms` | o que a pessoa logada ainda precisa aceitar, com o texto |
+| `POST me/terms/{versão}/accept` | aceitar (guarda IP e aparelho) |
+
 ## Estados e cidades (módulo Territory, ADR-023)
 - Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse
   código.
@@ -251,6 +307,9 @@ Telas que não cabem no molde (painel, perfil, gráficos) são `.vue` escritas �
 Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
 - Erros sempre em JSON em `/api/*`. Validação devolve 422 com `errors` por campo, que o `http.ts` transforma em `ApiError`.
 - `/up` só responde 200 com MySQL e Redis acessíveis.
+- **O cache só desserializa as classes listadas** em `config/cache.php` (`serializable_classes`: o Laravel 13 bloqueia
+  todas por padrão). Hoje são só as do Pulse: `Collection`, `stdClass` e as datas. Guardar no cache um objeto de outra
+  classe? Acrescente-a ali, ou ela volta "incompleta".
 - Horizon (`/horizon`) e Pulse (`/pulse`) ficam fechados fora do ambiente local. Abrem só para o super administrador
   (`system.panel`, ADR-019).
 
@@ -263,7 +322,8 @@ Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
   - Vale na hora para os dois apps e os e-mails (`GET /api/v1/brand` e `/api/v1/brand/tokens.css`, públicos; o
     `loadBrand()` aplica).
   - O `packages/brand/tokens.css` é o padrão até a API responder.
-- **Claro / escuro / automático** por pessoa, em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
+- **Claro / escuro / automático** por pessoa: no botão do rodapé do menu, ao lado do "Sair" (alterna a cada clique,
+  como no rodaro), ou em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
   o `index.html` aplica antes de desenhar.
 
 ## Ambiente de desenvolvimento

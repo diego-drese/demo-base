@@ -59,6 +59,21 @@ export const SCREENS: Screen[] = [
     empty: 'Nada registrado com esse filtro.',
     permission: 'system.panel',
   },
+  {
+    path: '/plataforma/termos',
+    resource: 'termos',
+    title: 'Termos e políticas',
+    description: 'Cada documento vale para um front. Publicar congela a versão e pede o aceite de novo; quem aceitou a anterior é avisado.',
+    permission: 'system.panel',
+  },
+  {
+    path: '/plataforma/termos/aceites',
+    resource: 'termos-aceites',
+    title: 'Aceites dos termos',
+    description: 'A prova de cada aceite: quem, qual versão, quando, de qual IP e aparelho. Nada se apaga.',
+    empty: 'Nenhum aceite com esse filtro.',
+    permission: 'system.panel',
+  },
 ];
 
 export function screenRoutes(screens: Screen[] = SCREENS): RouteRecordRaw[] {
