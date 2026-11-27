@@ -43,7 +43,7 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 ## Estrutura e retorno
 | Componente | Para quê | Fonte |
 |---|---|---|
-| `UiAppShell` | Moldura de quem está logado: menu lateral em grupos (item com `permission` some de quem não tem), cabeçalho no celular, pessoa e "Sair" no rodapé. Para a área da plataforma: `back` (botão de voltar no topo), `note` (onde a pessoa está) e `shortcuts` (atalhos no rodapé, ex.: "Plataforma"); `user-subtitle` (o perfil sob o nome) e `theme` (o botão que alterna Automático/Claro/Escuro, emite `theme`) | seadv2 / rodaro |
+| `UiAppShell` | Moldura de quem está logado: menu lateral em grupos (item com `permission` some de quem não tem), cabeçalho no celular, pessoa e "Sair" no rodapé. Para a área da plataforma: `back` (botão de voltar no topo), `note` (onde a pessoa está) e `shortcuts` (atalhos no rodapé, ex.: "Plataforma"); `user-subtitle` (o perfil sob o nome), `theme` (o botão que alterna Automático/Claro/Escuro, emite `theme`) e `bell` (o sino com as não lidas) | seadv2 / rodaro |
 | `UiPageHeader` | Título da tela, descrição, botões à direita | seadv2 |
 | `UiCard` | Cartão com título, descrição e ações | seadv2 |
 | `UiDrawer` | Painel lateral empilhável (Esc fecha o de cima) | seadv2 |

@@ -6,6 +6,7 @@ namespace App\Domain\Identity;
 
 use App\Domain\Identity\Models\PortalUser;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Ports\People;
 use App\Support\Modules\Module;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -19,6 +20,11 @@ final class IdentityModule extends Module
     public function name(): string
     {
         return 'Identity';
+    }
+
+    public function bindings(): array
+    {
+        return [People::class => EloquentPeople::class];
     }
 
     public function boot(): void

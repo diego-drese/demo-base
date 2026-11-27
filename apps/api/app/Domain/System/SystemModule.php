@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace App\Domain\System;
 
 use App\Domain\System\Appearance\Appearance;
+use App\Domain\System\Listeners\AlertBackupProblem;
+use App\Domain\System\Listeners\AlertFailedJob;
 use App\Domain\System\Ports\Branding;
 use App\Support\Modules\Module;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\View;
+use Spatie\Backup\Events\BackupHasFailed;
+use Spatie\Backup\Events\CleanupHasFailed;
+use Spatie\Backup\Events\UnhealthyBackupWasFound;
 
 /** Módulo System: a instalação em si (nome, aparência, fuso, idioma) e a operação (saúde, backups). */
 final class SystemModule extends Module
@@ -20,6 +26,16 @@ final class SystemModule extends Module
     public function bindings(): array
     {
         return [Branding::class => Appearance::class];
+    }
+
+    public function listeners(): array
+    {
+        return [
+            BackupHasFailed::class => [AlertBackupProblem::class],
+            CleanupHasFailed::class => [AlertBackupProblem::class],
+            UnhealthyBackupWasFound::class => [AlertBackupProblem::class],
+            JobFailed::class => [AlertFailedJob::class],
+        ];
     }
 
     public function boot(): void

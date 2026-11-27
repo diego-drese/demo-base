@@ -24,3 +24,7 @@ $backups = static fn (): bool => (bool) config('backup.enabled');
 Schedule::command('backup:clean')->dailyAt('02:00')->onOneServer()->when($backups);
 Schedule::command('backup:run')->dailyAt('02:10')->onOneServer()->when($backups);
 Schedule::command('backup:monitor')->dailyAt('06:00')->onOneServer()->when($backups);
+
+// Notificações (ADR-029): entrega o e-mail e o push na vez (mesmo com a fila parada) e confere se a fila parou.
+Schedule::command('notifications:send')->everyMinute()->withoutOverlapping()->name('notifications-send');
+Schedule::command('notifications:platform-check')->everyFiveMinutes()->name('notifications-platform-check');

@@ -33,6 +33,7 @@ O que a casca já resolve e NÃO deve ser reinventado nem perguntado de novo:
   exigem; opcional para os outros), sessões por dispositivo, usuários com foto, perfis com permissões agrupadas (vindas
   das rotas), auditoria, backup, estados e cidades do IBGE.
 - Área da plataforma (super administrador) com menu próprio: saúde, backups, auditoria, Horizon e Pulse.
+- Central de notificações (sino, e-mail, push com Web Push) com as preferências de cada pessoa e o horário comercial.
 - Aparência sem deploy (só super administrador): 10 temas prontos com claro e escuro, cores, logo e ícone; cada pessoa
   escolhe claro, escuro ou automático.
 - Exemplo "Contatos" (cadastro completo + painel com gráficos) para copiar; `make remove-example` tira.

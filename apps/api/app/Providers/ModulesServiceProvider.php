@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Support\Modules\ModuleRegistry;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +27,13 @@ final class ModulesServiceProvider extends ServiceProvider
 
             foreach ($module->bindings() as $abstract => $concrete) {
                 $this->app->bind($abstract, $concrete);
+            }
+
+            // Os ouvintes do módulo (Module::listeners()): reagem a eventos de qualquer módulo ou do Laravel.
+            foreach ($module->listeners() as $event => $listeners) {
+                foreach ($listeners as $listener) {
+                    Event::listen($event, $listener);
+                }
             }
 
             $module->boot();

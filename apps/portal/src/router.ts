@@ -1,4 +1,4 @@
-import { authRoutes, installAuthGuards, ProfileView } from '@demo-base/auth';
+import { authRoutes, installAuthGuards, NotificationsView, ProfileView } from '@demo-base/auth';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import PortalLayout from './layouts/PortalLayout.vue';
 import HomeView from './views/HomeView.vue';
@@ -16,6 +16,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'home', component: HomeView },
       { path: 'perfil', name: 'profile', component: ProfileView },
+      { path: 'notificacoes', name: 'notifications', component: NotificationsView },
       { path: ':path(.*)*', name: 'not-found', component: NotFoundView },
     ],
   },

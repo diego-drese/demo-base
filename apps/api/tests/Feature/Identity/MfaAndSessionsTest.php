@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Identity;
 
 use App\Domain\Identity\DeviceSessions;
-use App\Domain\Identity\Mail\NewDeviceMail;
 use App\Domain\Identity\Mail\SessionReportedMail;
 use App\Domain\Identity\Mfa;
 use App\Domain\Identity\Models\DeviceSession;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
+use App\Domain\Notifications\Mail\NotificationMail;
+use App\Domain\Notifications\Models\Notification;
 use App\Http\Middleware\EnsureMfaCompleted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -146,22 +147,20 @@ final class MfaAndSessionsTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('errors.code.0', 'Para você a verificação em duas etapas é obrigatória.');
     }
 
-    public function test_login_opens_a_device_session_and_a_new_device_sends_the_not_me_email(): void
+    public function test_login_opens_a_device_session_and_a_new_device_notifies_with_not_me(): void
     {
         $user = User::factory()->create(['name' => 'Ana', 'email' => 'ana@empresa.com', 'password' => $this->pw]);
 
         $this->postJson('/api/v1/auth/login', ['email' => 'ana@empresa.com', 'password' => $this->pw])->assertOk();
         $this->assertSame(1, DeviceSession::query()->where('user_id', $user->id)->count());
-        Mail::assertNotQueued(NewDeviceMail::class);
+        $this->assertSame(0, Notification::query()->count());
 
         // Outro aparelho (sem o cookie do primeiro).
         $this->postJson('/api/v1/auth/login', ['email' => 'ana@empresa.com', 'password' => $this->pw])->assertOk();
-        $url = null;
-        Mail::assertQueued(NewDeviceMail::class, function (NewDeviceMail $mail) use (&$url): bool {
-            $url = $mail->notMeUrl;
-
-            return $mail->hasTo('ana@empresa.com');
-        });
+        // Aparelho novo: notificação no sino e por e-mail (tipo crítico: sai na hora), com o botão "Não fui eu".
+        $notification = Notification::query()->where('type', 'security.new_device')->where('recipient_id', $user->id)->sole();
+        $url = $notification->url;
+        Mail::assertSent(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo('ana@empresa.com') && $mail->actionLabel === 'Não fui eu' && $mail->url === $url);
         $this->assertStringStartsWith(config('app.frontend_url').'/nao-fui-eu/', $url);
 
         $admin = User::factory()->administrator()->create(['email' => 'admin@empresa.com']);

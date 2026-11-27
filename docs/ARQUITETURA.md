@@ -6,6 +6,11 @@ Junto com `PADROES.md` (como fazer), é tudo o que alguém precisa para manter o
 ## Em uma frase
 Uma API Laravel e dois fronts Vue que falam com ela pelo mesmo endereço. A instalação é de um cliente só.
 
+**É um guia, não um pacote** (ao contrário do Laravel Nova):
+- a API é organizada em módulos e há um front de admin pronto;
+- depois pode vir um app ou um executável, porque tudo passa pela API;
+- o projeto copia e adapta, e pode mexer, trocar ou tirar os módulos da base à vontade.
+
 ## Stack
 | Parte | Tecnologia |
 |---|---|
@@ -166,6 +171,34 @@ docs/         Esta documentação.
 | `POST /api/v1/system/backups` | fazer agora (vai para a fila; no máximo 3 a cada 10 minutos) |
 | `GET /api/v1/system/backups/download?disco=&arquivo=` | baixar um backup que está na lista |
 | `GET`/`PUT /api/v1/system/appearance`, `POST`/`DELETE /api/v1/system/appearance/{logo\|icon}` | a aparência (ADR-028) |
+
+## Notificações e push (módulo Notifications, ADR-029)
+- **O sino** (no topo do menu) mostra as não lidas, consultando a API a cada 30 s. A tela **Notificações** traz as não
+  lidas e todas, marcar como lida e abrir o que a notificação aponta. Vale para a equipe e para o portal.
+- **Canais:** no sistema (sempre), e-mail e push.
+  - Cada tipo vem com os canais padrão.
+  - Cada pessoa liga e desliga o e-mail e o push, por tipo, em "Meu perfil", e liga o push no aparelho.
+  - Há o botão "Enviar teste".
+- **Horário comercial:** e-mail e push do que não é crítico esperam o horário (`NOTIFICATIONS_BUSINESS_*`; padrão:
+  segunda a sexta, das 8h às 18h). O crítico sai na hora.
+- **Mandar:** `app(Notifier::class)->notify('tipo', $pessoas, 'Título', 'Texto', '/endereco')`. O tipo fica declarado
+  em `config/notifications.php`.
+- **Entrega:** pela fila e pelo agendador a cada minuto, então chega até com a fila parada. Três tentativas. As lidas
+  são apagadas depois de 90 dias.
+- **Push:** Web Push com as chaves VAPID (`notifications:vapid`), atrás da porta `PushSender`. Um app nativo liga outro
+  adaptador.
+- **Prontas:**
+  - aparelho novo (com "Não fui eu");
+  - sessões encerradas pelo administrador;
+  - para os super administradores: backup falhou, fila parou, tarefa falhou.
+
+| API (equipe em `/api/v1/me/notifications`, portal em `/api/v1/portal/me/notifications`) | Para quê |
+|---|---|
+| `GET /` (`?filtro=nao-lidas\|todas`), `GET unread` | a lista; o número do sino |
+| `POST {id}/read`, `POST read-all` | marcar como lida |
+| `GET`/`PUT preferences` | e-mail e push por tipo; se o push está disponível e a chave pública |
+| `POST`/`DELETE push` | ligar e desligar o push neste aparelho |
+| `POST test` | notificação de teste |
 
 ## Estados e cidades (módulo Territory, ADR-023)
 - Tabelas `states` e `cities`. **O id é o código do IBGE** (RS = 43, Porto Alegre = 4314902); o CEP já traz esse

@@ -15,7 +15,8 @@ use RecursiveIteratorIterator;
  */
 class MailIsQueuedTest extends TestCase
 {
-    private const array WORKERS = [];
+    /** O worker das notificações já roda fora da requisição (fila ou agendador): manda o e-mail direto (ADR-029). */
+    private const array WORKERS = ['Domain/Notifications/Actions/DispatchDeliveries.php'];
 
     public function test_requests_never_send_mail_synchronously(): void
     {

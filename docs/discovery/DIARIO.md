@@ -519,3 +519,22 @@ gerado de novo.
   super administrador a opção não aparece (é sempre obrigatória), e some ao marcar "Super administrador".
 - Conferido no Chrome: o botão trocou Claro → Escuro na hora e gravou na pessoa; a opção de MFA some ao marcar super
   admin. 107 testes da API e 152 do front.
+
+## 2026-11-26 — Rodada 07 e bloco 15 (Notificações e push)
+
+- O Diego pediu a central de notificações e o push. Registrou também que a casca é um **guia, não um pacote**: os
+  projetos podem mexer nos módulos da base. Isso foi para o ARQUITETURA e o CLAUDE.md.
+- **Módulo `Notifications`** (ADR-029, base: seadv2):
+  - portas `Notifier`, `Recipient` e `PushSender` (Web Push com VAPID); porta `Identity\Ports\People`;
+  - sino com consulta a cada 30 s, tela "Notificações", preferências de e-mail e push por tipo, botão de teste;
+  - horário comercial para o que não é crítico;
+  - entrega pela fila e pelo agendador (chega com a fila parada), com três tentativas;
+  - as lidas são apagadas depois de 90 dias.
+- **Prontas:** aparelho novo (substitui o `NewDeviceMail`), sessões encerradas pelo administrador, e para os super
+  administradores: backup falhou (substitui o e-mail do pacote), fila parou, tarefa falhou.
+- **Achado:** o `Module::listeners()` nunca tinha sido ligado no `ModulesServiceProvider`. Agora é.
+- Conferido:
+  - 118 testes da API e 155 do front;
+  - no Chrome: o sino no topo do menu, "Enviar teste" → o sino com 1 e a notificação na central, "Marcar todas" zerou.
+  - O push no aparelho depende de o navegador pedir permissão, então o Diego liga em "Meu perfil".
+- **Novo pedido**, a seguir: central de termos e políticas (bloco 16).
