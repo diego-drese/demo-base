@@ -151,7 +151,7 @@ final class TermsScreen extends Resource
             : ['title' => 'Rascunho', 'items' => [
                 self::item('Situação', 'Ainda não vale para ninguém. "Publicar versão" congela e pede o aceite.'),
                 self::item('O que mudou', $draft->summary, 'multiline'),
-                self::item('Texto', trim(strip_tags(str_replace(['</p>', '<br>', '</li>', '</h2>', '</h3>'], "\n", $draft->body))), 'multiline'),
+                self::item('Texto (Markdown)', $draft->body, 'multiline'),
                 self::item('Atualizado em', self::dateTime($draft->updated_at), 'datetime'),
             ]];
 

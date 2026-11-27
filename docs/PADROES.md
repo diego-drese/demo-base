@@ -146,6 +146,9 @@ Uma classe PHP e uma linha em cada app. Nada de Vue. **O exemplo vivo é o Conta
    }
    public function create(User $user, array $data): Model { return app(SaveCustomer::class)(null, $data); }
    ```
+   - Texto longo: `Field::richtext` (editor visual, guarda HTML) ou `Field::markdown` (caixa de texto em Markdown, com a
+     sintaxe explicada embaixo). Para mostrar o Markdown: `Str::markdown(...)` + `SafeHtml::clean(...)`, como em
+     `Domain/Terms/TermsText`, e no front o `UiRichContent`.
 3. **Registrar** em `config/screens.php` (`'resources' => [...]`).
 4. **No app:**
    - uma linha em `apps/web/src/screens.ts` (endereço, chave, título, permissão); a rota sai sozinha;
@@ -250,7 +253,8 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
 4. Precisa de HTTPS em produção; no dev, `*.localhost` vale.
 
 ## Publicar um termo e pôr o link num front
-1. Plataforma → Termos e políticas → o documento → **Editar rascunho** (texto e "o que mudou") → **Publicar versão**.
+1. Plataforma → Termos e políticas → o documento → **Editar rascunho** (texto em Markdown e "o que mudou") →
+   **Publicar versão**.
    - Antes de confirmar aparece quantas pessoas aceitaram a versão anterior; marque os canais do aviso.
    - Publicada, a versão não muda. Para corrigir, escreva outro rascunho e publique a versão seguinte.
 2. Link no rodapé, no cadastro ou num app: `/termos/{endereço}`. A página é pública e mostra as versões anteriores.

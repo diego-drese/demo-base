@@ -17,7 +17,7 @@ use LogicException;
  * @property int $id
  * @property int $document_id
  * @property ?int $number
- * @property string $body HTML já limpo (SafeHtml)
+ * @property string $body o texto em Markdown (TermsText::html() mostra)
  * @property ?string $summary "o que mudou"
  * @property ?CarbonImmutable $published_at
  * @property ?int $published_by_id

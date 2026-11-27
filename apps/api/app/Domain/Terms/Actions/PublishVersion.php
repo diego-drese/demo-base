@@ -34,7 +34,7 @@ final class PublishVersion
             if ($draft === null) {
                 throw new DomainException('Não há rascunho para publicar. Edite o rascunho primeiro.');
             }
-            if (trim(strip_tags($draft->body)) === '') {
+            if (trim($draft->body) === '') {
                 throw new DomainException('O rascunho está vazio.');
             }
 

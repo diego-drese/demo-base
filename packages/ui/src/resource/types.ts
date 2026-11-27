@@ -35,6 +35,9 @@ export interface FieldInfo {
   signed?: boolean;
   accept?: string;
   width?: 'small' | 'half' | 'full';
+  /** Caixa de texto: linhas e letra de código (Field::markdown). */
+  rows?: number;
+  monospace?: boolean;
   readonly?: boolean;
   /** Só aparece enquanto outro campo tem um destes valores. */
   when?: { field: string; values: (string | number | boolean)[] };

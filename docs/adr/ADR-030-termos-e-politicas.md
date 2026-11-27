@@ -28,6 +28,11 @@
 9. **Bloco 16.**
 
 ## Como é
+- **Texto em Markdown** (pedido do Diego depois do bloco 16):
+  - o editor é uma caixa de texto (`Field::markdown`), com a sintaxe explicada embaixo;
+  - a versão guarda o Markdown, e a API entrega o HTML (`TermsText::html()`: `Str::markdown` com o HTML digitado
+    escapado, mais `SafeHtml`) e o `markdown` original, para um app que renderize o seu;
+  - o que já estava gravado em HTML foi convertido por uma migration.
 - **Módulo `Terms`:**
   - tabelas `term_documents`, `term_versions` (`number` nulo = rascunho) e `term_acceptances`;
   - quem aceitou é guardado como tipo + id, sem chave estrangeira para o Identity.

@@ -73,7 +73,7 @@ function onFile(event: Event): void {
     :data-test="`field-${field.key}`"
   />
 
-  <UiTextarea v-else-if="field.type === 'textarea'" v-model="model as string" :label="field.label" :required="field.required" :error="error" :hint="field.help" :data-test="`field-${field.key}`" />
+  <UiTextarea v-else-if="field.type === 'textarea'" v-model="model as string" :label="field.label" :rows="field.rows" :monospace="field.monospace" :required="field.required" :error="error" :hint="field.help" :data-test="`field-${field.key}`" />
 
   <UiFormGroup v-else v-slot="{ id, invalid }" :label="field.label" :required="field.required" :error="error" :hint="field.help">
     <UiMoneyInput v-if="field.type === 'money'" :id="id" v-model="model as number | null" :signed="field.signed" :invalid="invalid" :disabled="field.readonly" :data-test="`field-${field.key}`" />

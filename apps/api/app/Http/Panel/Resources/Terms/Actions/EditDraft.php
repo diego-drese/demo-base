@@ -43,7 +43,7 @@ final class EditDraft extends Action
     public function fields(User $user, ?Model $record): array
     {
         return [
-            Field::richtext('body', 'Texto')->required(),
+            Field::markdown('body', 'Texto (Markdown)')->required(),
             Field::textarea('summary', 'O que mudou', 1000)->help('Aparece para quem aceitou a versão anterior, no aviso e na tela de aceitar.'),
         ];
     }

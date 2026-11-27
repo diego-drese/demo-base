@@ -48,7 +48,7 @@ final class SaveDocument
             ])->save();
 
             if ($new) {
-                TermVersion::query()->create(['document_id' => $document->id, 'body' => '<h2>'.e($name).'</h2><p>Escreva aqui o texto.</p>']);
+                TermVersion::query()->create(['document_id' => $document->id, 'body' => "# {$name}\n\nEscreva aqui o texto."]);
             }
             CurrentTerms::forget();
 

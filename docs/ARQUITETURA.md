@@ -204,7 +204,8 @@ docs/         Esta documentação.
 - **Plataforma → Termos e políticas** (super administrador):
   - cada documento tem nome, endereço público, para qual front vale (equipe, portal ou os dois) e se o aceite é
     obrigatório ou informativo;
-  - o texto fica nas versões: o rascunho se edita; **publicar congela** e vale na hora.
+  - o texto fica nas versões, **em Markdown**: o rascunho se edita; **publicar congela** e vale na hora;
+  - a API entrega o HTML com formatação mínima (títulos, negrito, itálico, listas, citação) e o Markdown original.
 - **Nova versão = novo aceite:** sem aceitar um termo obrigatório, a API recusa (403 `terms_pending`) e o app leva
   para `/termos/aceitar`. "Não aceito" faz sair.
 - **Aviso:** antes de publicar, a tela mostra quantas pessoas aceitaram uma versão anterior e deixa escolher e-mail e

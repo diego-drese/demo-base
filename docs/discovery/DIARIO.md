@@ -563,4 +563,11 @@ gerado de novo.
     receita no PADROES;
   - o endereço de volta da tela de aceitar ficava repetido: corrigido.
 - **No dev:** "Termos de uso" está publicado (versão 2). O admin e a Carla vão ver a tela de aceitar no próximo acesso.
+- **Mesclados:** #22 e #23 (squash) na `homolog`. O PR #21 (para a `main`) agora inclui os dois.
+- **Ajuste pedido: termos em Markdown.**
+  - O editor dos termos virou uma caixa de texto em Markdown (`Field::markdown`, que serve para outras telas), com a
+    sintaxe explicada embaixo.
+  - A API entrega o HTML com formatação mínima e o Markdown original.
+  - Uma migration converteu os textos já gravados em HTML.
+  - Conferido no Chrome: o editor e a página pública. 126 testes da API e 156 do front.
 
