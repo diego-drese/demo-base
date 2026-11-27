@@ -7,6 +7,7 @@ namespace App\Domain\Example\Actions;
 use App\Domain\Example\Enums\ContactKind;
 use App\Domain\Example\Models\Contact;
 use App\Domain\Territory\Ports\PlaceNames;
+use App\Support\Cache\AppCache;
 use App\Support\Time\LocalTime;
 use Carbon\CarbonImmutable;
 
@@ -15,8 +16,19 @@ final class ContactsSummary
 {
     public function __construct(private readonly PlaceNames $places, private readonly LocalTime $time) {}
 
-    /** @return array<string, mixed> */
+    /**
+     * Os números ficam no cache por até 1 minuto (grupo "paineis", ADR-035): o painel abre muitas vezes e as contas leem
+     * a tabela inteira. Cadastrar, mudar ou apagar um contato limpa na hora (Contact::booted).
+     *
+     * @return array<string, mixed>
+     */
     public function __invoke(): array
+    {
+        return AppCache::remember('paineis', 'contatos:'.$this->time->zone(), fn (): array => $this->compute());
+    }
+
+    /** @return array<string, mixed> */
+    private function compute(): array
     {
         // O mês é o do fuso de quem vê (ADR-033): um cadastro de 31/10 às 22h em Brasília é de outubro, não de novembro.
         $now = $this->time->now();

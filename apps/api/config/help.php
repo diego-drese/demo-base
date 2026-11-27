@@ -29,7 +29,7 @@ return [
     // Telas que não são Resource (as Resource usam a chave delas). As mesmas do `meta.help` das rotas do app.
     'screens' => [
         'web' => [
-            'inicio', 'perfil', 'notificacoes', 'aparencia', 'saude', 'backups',
+            'inicio', 'perfil', 'notificacoes', 'aparencia', 'saude', 'backups', 'cache',
             'painel-de-contatos', // [exemplo]
         ],
         'portal' => ['inicio', 'perfil', 'notificacoes'],

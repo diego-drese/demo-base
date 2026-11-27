@@ -6,6 +6,7 @@ namespace App\Domain\Identity;
 
 use App\Domain\Identity\Models\MenuItem;
 use App\Domain\Identity\Models\User;
+use App\Support\Cache\AppCache;
 
 /**
  * O menu de um app para uma pessoa (ADR-031): grupos com ícone e itens com ícone, na ordem, só com o que ela pode ver
@@ -18,6 +19,20 @@ final class MenuTree
      * @return array{main: list<array{label: string, icon: string, items: list<array{label: string, to: string, icon: string}>}>, platform: list<array{label: string, icon: string, items: list<array{label: string, to: string, icon: string}>}>}
      */
     public function for(Account $account, string $app): array
+    {
+        // Quem vê o quê depende só do perfil (ou de ser super administrador): o menu pronto fica no cache por app e perfil
+        // (grupo "menu", ADR-035). Mudou um item de menu ou um perfil, o grupo é limpo.
+        $who = match (true) {
+            ! $account instanceof User => 'cliente',
+            $account->is_superadmin => 'super',
+            default => 'perfil-'.($account->role_id ?? 'nenhum'),
+        };
+
+        return AppCache::remember('menu', "{$app}:{$who}", fn (): array => $this->build($account, $app));
+    }
+
+    /** @return array{main: list<array<string, mixed>>, platform: list<array<string, mixed>>} */
+    private function build(Account $account, string $app): array
     {
         $rows = MenuItem::query()->current()->where('app', $app)->get();
         // O item guarda o grupo pelo nome do código (default_label do grupo), mesmo que o grupo tenha sido renomeado.

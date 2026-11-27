@@ -7,7 +7,7 @@ namespace App\Domain\Terms;
 use App\Domain\Terms\Models\TermAcceptance;
 use App\Domain\Terms\Models\TermDocument;
 use App\Domain\Terms\Ports\PendingTerms;
-use Illuminate\Support\Facades\Cache;
+use App\Support\Cache\AppCache;
 
 /**
  * As versões em vigor de cada front, guardadas no cache até a próxima publicação (ADR-030). Conferir se alguém tem
@@ -15,8 +15,6 @@ use Illuminate\Support\Facades\Cache;
  */
 final class CurrentTerms implements PendingTerms
 {
-    private const string CACHE = 'terms.current.';
-
     /**
      * Os documentos publicados que valem para este front (config/terms.php), com a versão em vigor.
      *
@@ -24,7 +22,7 @@ final class CurrentTerms implements PendingTerms
      */
     public function current(string $front): array
     {
-        return Cache::rememberForever(self::CACHE.$front, static fn (): array => TermDocument::query()
+        return AppCache::remember('termos', $front, static fn (): array => TermDocument::query()
             ->with('currentVersion')
             ->whereNotNull('current_version_id')
             ->whereIn('audience', Fronts::reaching($front))
@@ -47,9 +45,7 @@ final class CurrentTerms implements PendingTerms
     /** Publicou, mudou o front ou o "obrigatório": todos conferem de novo. */
     public static function forget(): void
     {
-        foreach (array_keys(Fronts::all()) as $front) {
-            Cache::forget(self::CACHE.$front);
-        }
+        AppCache::forget('termos');
     }
 
     public function pending(string $front, string $accountType, int $accountId): array

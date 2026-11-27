@@ -6,6 +6,7 @@ namespace App\Domain\Territory\Actions;
 
 use App\Domain\Territory\Models\City;
 use App\Domain\Territory\Ports\IbgeSource;
+use App\Support\Cache\AppCache;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +48,9 @@ final class SyncPlaces
                     'updated_at' => $now,
                 ], $chunk), ['id'], ['state_id', 'name', 'search_name', 'updated_at']);
             }
+
+            // As listas de estado e cidade em cache saem (ADR-035).
+            AppCache::forget('territorio');
 
             return ['states' => count($states), 'cities' => count($rows), 'new_cities' => DB::table('cities')->count() - $before];
         });

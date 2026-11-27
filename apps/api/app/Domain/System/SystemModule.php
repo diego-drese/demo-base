@@ -46,6 +46,7 @@ final class SystemModule extends Module
             MenuEntry::make('/administracao/aparencia', 'Aparência', 'Administração', 'palette', 'system.panel', 40),
             MenuEntry::make('/plataforma/saude', 'Saúde do sistema', 'Operação', 'activity', 'system.panel', 10),
             MenuEntry::make('/plataforma/backups', 'Backups', 'Operação', 'database', 'system.panel', 20),
+            MenuEntry::make('/plataforma/cache', 'Cache', 'Operação', 'layers', 'system.panel', 30),
         ];
     }
 

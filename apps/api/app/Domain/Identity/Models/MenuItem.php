@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Models;
 
 use App\Domain\Shared\Audit\Audited;
+use App\Support\Cache\AppCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,14 @@ final class MenuItem extends Model
     }
 
     /** @param  Builder<self>  $query */
+    protected static function booted(): void
+    {
+        // Mudou um item (Plataforma → Menus ou o sync): os menus prontos em cache saem (ADR-035).
+        // Só se mudou de fato: o sync salva todos os itens a cada `make migrate`.
+        self::saved(static fn (self $item) => $item->wasRecentlyCreated || $item->wasChanged() ? AppCache::forget('menu') : null);
+        self::deleted(static fn () => AppCache::forget('menu'));
+    }
+
     public function scopeCurrent(Builder $query): void
     {
         $query->whereNull('orphaned_at');

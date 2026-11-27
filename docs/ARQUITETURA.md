@@ -222,6 +222,18 @@ docs/         Esta documentação.
 - **Ícones:** `packages/ui/src/icons.ts` (`UiIcon`). Ícone novo é uma linha lá. No computador, o menu recolhe e fica só
   com os ícones.
 
+## Cache (ADR-035)
+- **Sempre no Redis** (banco 1), nunca em arquivo nem no banco. O sistema não sobe com outro store.
+- **O cache da aplicação** fica em grupos (`config/app_cache.php`, `App\Support\Cache\AppCache`):
+  - perfis (as permissões de cada perfil, conferidas a cada requisição), menus, catálogo de permissões;
+  - aparência, termos em vigor, ajuda, estados e cidades;
+  - o número do sino e os painéis.
+- **Cada grupo se limpa sozinho** quando o dado muda (o model ou a Action avisa, depois do commit). Todo `migrate`
+  (deploy) limpa tudo.
+- **Limpar na mão:** Plataforma → Cache (super administrador, fica na auditoria) ou `make cache-clear [g=grupo]`.
+  Limpar troca a versão do grupo: sessões e fila não são tocadas.
+- **A pessoa logada não fica em cache:** desativar alguém ou trocar o perfil vale na hora.
+
 ## Instalar como app (PWA, ADR-034)
 - **O manifesto e os ícones vêm da API**, com a aparência da instalação:
   - `GET /api/v1/brand/manifest.webmanifest?app=web|portal` e `GET /api/v1/brand/app-icon/<tipo>.png`;

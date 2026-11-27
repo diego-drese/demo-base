@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Panel;
 
 use App\Domain\Identity\Models\User;
+use App\Http\Options\OptionSource;
 use App\Http\Panel\Screens;
+use App\Support\Cache\AppCache;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,12 +47,24 @@ final class OptionsController
         foreach ($options->params() as $param) {
             $params[$param] = array_values($input[$param] ?? []);
         }
-        $query = $options->query($user, $params);
+        $group = $options->cacheGroup();
+        $answer = fn (): array => $this->answer($options, $options->query($user, $params), $input);
 
+        return response()->json($group === null ? $answer() : AppCache::remember($group, 'options:'.$source.':'.md5((string) json_encode([$params, $input])), $answer));
+    }
+
+    /**
+     * @param  OptionSource<Model>  $options
+     * @param  Builder<Model>  $query
+     * @param  array<string, mixed>  $input
+     * @return array{items: mixed, total: int}
+     */
+    private function answer(OptionSource $options, Builder $query, array $input): array
+    {
         if (isset($input['ids'])) {
             $items = $options->order($query->whereKey($input['ids']))->get()->map(fn (Model $record) => $options->option($record))->values();
 
-            return response()->json(['items' => $items, 'total' => $items->count()]);
+            return ['items' => $items->all(), 'total' => $items->count()];
         }
 
         $term = trim((string) ($input['q'] ?? ''));
@@ -59,6 +74,6 @@ final class OptionsController
         $total = (clone $query)->count();
         $items = $options->order($query)->limit((int) ($input['limit'] ?? 10))->get()->map(fn (Model $record) => $options->option($record))->values();
 
-        return response()->json(['items' => $items, 'total' => $total]);
+        return ['items' => $items->all(), 'total' => $total];
     }
 }

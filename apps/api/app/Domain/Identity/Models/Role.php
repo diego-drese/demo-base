@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Models;
 
 use App\Domain\Shared\Audit\Audited;
+use App\Support\Cache\AppCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -32,6 +33,34 @@ final class Role extends Model
     protected function casts(): array
     {
         return ['is_system' => 'boolean', 'requires_mfa' => 'boolean', 'permissions' => 'array'];
+    }
+
+    /**
+     * O perfil pelo id, do cache (grupo "perfis", ADR-035): as permissões de um perfil só mudam quando alguém salva o
+     * perfil, e salvar limpa o cache. Volta um Role montado dos atributos guardados (só para ler).
+     */
+    public static function cached(int $id): ?self
+    {
+        $attributes = AppCache::remember('perfis', "role:{$id}", static fn (): ?array => self::query()->find($id)?->getAttributes());
+
+        return is_array($attributes) ? (new self)->newFromBuilder($attributes) : null;
+    }
+
+    /** Lista para os campos de escolha (Administrador primeiro), do cache. @return array<int, string> */
+    public static function options(): array
+    {
+        return AppCache::remember('perfis', 'options', static fn (): array => self::query()->orderByDesc('is_system')->orderBy('name')->pluck('name', 'id')->all());
+    }
+
+    protected static function booted(): void
+    {
+        // Mudou um perfil: as permissões em cache e os menus (que dependem das permissões) saem.
+        $flush = static function (): void {
+            AppCache::forget('perfis');
+            AppCache::forget('menu');
+        };
+        self::saved(static fn (self $role) => $role->wasRecentlyCreated || $role->wasChanged() ? $flush() : null);
+        self::deleted($flush);
     }
 
     public static function administrator(): self

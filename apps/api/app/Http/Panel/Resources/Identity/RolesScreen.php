@@ -185,8 +185,8 @@ final class RolesScreen extends Resource
     private static function catalog(): array
     {
         $catalog = [];
-        foreach (Permission::query()->current()->get()->sortBy(fn (Permission $permission) => $permission->effectiveGroup().' '.$permission->effectiveLabel()) as $permission) {
-            $catalog[$permission->effectiveGroup()][$permission->name] = $permission->effectiveLabel();
+        foreach (Permission::catalog() as $permission) {
+            $catalog[$permission['group']][$permission['name']] = $permission['label'];
         }
 
         return $catalog;

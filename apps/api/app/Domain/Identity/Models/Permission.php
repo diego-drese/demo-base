@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Support\Cache\AppCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,26 @@ final class Permission extends Model
     }
 
     /** @param Builder<self> $query */
+    protected static function booted(): void
+    {
+        // Mudou o nome, o grupo ou a situação: o catálogo em cache sai (ADR-035).
+        self::saved(static fn (self $permission) => $permission->wasRecentlyCreated || $permission->wasChanged() ? AppCache::forget('permissoes') : null);
+        self::deleted(static fn () => AppCache::forget('permissoes'));
+    }
+
+    /**
+     * O catálogo atual (sem as órfãs), do cache: a tela de Perfis monta os grupos com ele.
+     *
+     * @return list<array{name: string, group: string, label: string}>
+     */
+    public static function catalog(): array
+    {
+        return AppCache::remember('permissoes', 'catalog', static fn (): array => self::query()->current()->get()
+            ->sortBy(fn (self $permission) => $permission->effectiveGroup().' '.$permission->effectiveLabel())
+            ->map(fn (self $permission): array => ['name' => $permission->name, 'group' => $permission->effectiveGroup(), 'label' => $permission->effectiveLabel()])
+            ->values()->all());
+    }
+
     public function scopeCurrent(Builder $query): void
     {
         $query->whereNull('orphaned_at');

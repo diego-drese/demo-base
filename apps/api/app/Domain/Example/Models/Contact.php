@@ -7,6 +7,7 @@ namespace App\Domain\Example\Models;
 use App\Domain\Example\Enums\ContactKind;
 use App\Domain\Shared\Audit\Audited;
 use App\Domain\Territory\Ports\PlaceNames;
+use App\Support\Cache\AppCache;
 use Carbon\CarbonImmutable;
 use Database\Factories\ContactFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -48,6 +49,14 @@ final class Contact extends Model
     protected $attributes = ['tags' => '[]', 'credit_limit_cents' => 0];
 
     protected array $auditIgnored = ['photo_path'];
+
+    protected static function booted(): void
+    {
+        // Mudou um contato: os números do painel em cache saem (ADR-035).
+        self::saved(static fn () => AppCache::forget('paineis'));
+        self::deleted(static fn () => AppCache::forget('paineis'));
+        self::restored(static fn () => AppCache::forget('paineis'));
+    }
 
     protected function casts(): array
     {

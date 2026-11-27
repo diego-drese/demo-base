@@ -74,15 +74,24 @@ class User extends Authenticatable implements Account, Recipient
         return $this->belongsTo(Role::class);
     }
 
+    /**
+     * O perfil para conferir permissões (ADR-035): vem do cache, não do banco, a cada requisição. Para mostrar ou editar
+     * o perfil, use a relação `role`.
+     */
+    public function profile(): ?Role
+    {
+        return $this->role_id === null ? null : Role::cached((int) $this->role_id);
+    }
+
     public function isAdministrator(): bool
     {
-        return $this->role?->isAdministrator() === true;
+        return $this->profile()?->isAdministrator() === true;
     }
 
     /** Super administrador passa em tudo (ADR-019); os outros, o que o perfil concede. Sem perfil, nada. */
     public function grants(string $permission): bool
     {
-        return $this->is_superadmin || $this->role?->grants($permission) === true;
+        return $this->is_superadmin || $this->profile()?->grants($permission) === true;
     }
 
     /** Pode tudo: super administrador ou perfil Administrador. */
@@ -131,7 +140,7 @@ class User extends Authenticatable implements Account, Recipient
     /** Super administrador sempre; os outros, se o perfil exige ou se foi exigido da pessoa (ADR-019/021). */
     public function requiresMfa(): bool
     {
-        return $this->is_superadmin || $this->requires_mfa || $this->role?->requires_mfa === true;
+        return $this->is_superadmin || $this->requires_mfa || $this->profile()?->requires_mfa === true;
     }
 
     protected static function newFactory(): UserFactory

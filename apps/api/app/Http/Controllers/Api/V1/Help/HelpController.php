@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Help;
 
 use App\Domain\System\Ports\Branding;
 use App\Http\Controllers\Api\V1\Identity\AccountType;
+use App\Support\Cache\AppCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ final class HelpController
         $file = self::folder($request).'/telas/'.$key.'.md';
         abort_unless(is_file($file), 404, 'Esta tela ainda não tem ajuda.');
 
-        return response()->json(['data' => ['html' => self::html((string) file_get_contents($file))]]);
+        return response()->json(['data' => ['html' => self::html($file)]]);
     }
 
     public function manual(Request $request, ?string $page = null): JsonResponse
@@ -36,7 +37,7 @@ final class HelpController
         return response()->json(['data' => [
             'pages' => array_map(static fn (string $key, string $title) => ['key' => $key, 'title' => $title], array_keys($pages), $pages),
             'current' => $page,
-            'html' => self::html((string) file_get_contents(self::folder($request).'/'.$page.'.md')),
+            'html' => self::html(self::folder($request).'/'.$page.'.md'),
         ]]);
     }
 
@@ -50,9 +51,20 @@ final class HelpController
         return resource_path('manual/'.self::app($request));
     }
 
-    private static function html(string $markdown): string
+    /**
+     * O Markdown do arquivo já convertido, do cache (grupo "ajuda", ADR-035). A chave leva a data do arquivo e o nome do
+     * produto: texto alterado no código ou nome trocado em Aparência entram sozinhos.
+     */
+    private static function html(string $file): string
     {
-        $markdown = str_replace('{produto}', app(Branding::class)->name(), $markdown);
+        $product = app(Branding::class)->name();
+
+        return AppCache::remember('ajuda', md5($file.'|'.filemtime($file).'|'.$product), static fn (): string => self::render((string) file_get_contents($file), $product));
+    }
+
+    private static function render(string $markdown, string $product): string
+    {
+        $markdown = str_replace('{produto}', $product, $markdown);
 
         return Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
