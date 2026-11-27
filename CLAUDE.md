@@ -45,7 +45,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 <!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
-- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-033).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-034).
 - Fontes de código para reaproveitar (ler antes de escrever):
   - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
   - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;

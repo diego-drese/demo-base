@@ -222,6 +222,18 @@ docs/         Esta documentação.
 - **Ícones:** `packages/ui/src/icons.ts` (`UiIcon`). Ícone novo é uma linha lá. No computador, o menu recolhe e fica só
   com os ícones.
 
+## Instalar como app (PWA, ADR-034)
+- **O manifesto e os ícones vêm da API**, com a aparência da instalação:
+  - `GET /api/v1/brand/manifest.webmanifest?app=web|portal` e `GET /api/v1/brand/app-icon/<tipo>.png`;
+  - os ícones são PNG leves, gerados uma vez por versão;
+  - o nome do app e os atalhos do ícone ficam em `config/pwa.php`.
+- **O service worker** (`public/service-worker.js`) é registrado ao abrir o app (`startInstall()`). Ele cuida do push
+  e da tela "Sem conexão". Não guarda nada no aparelho.
+- **O convite** (`InstallInvite`, na moldura) aparece no rodapé com o que o aparelho pode fazer: Instalar, os passos do
+  iPhone ou "Ativar avisos". "Agora não" esconde por 7 dias neste navegador.
+- **Meu perfil → "App no celular e no computador"** (`InstallCard`): se está instalado e como instalar.
+- **No iPhone, o push só funciona com o app instalado.**
+
 ## Datas e fusos (ADR-033)
 - **O banco e o Laravel são sempre UTC**, fixos no código (`config/app.php`, a conexão do MySQL em `+00:00`). O
   `TimezoneTest` barra a troca.

@@ -18,6 +18,7 @@ import {
   useToasts,
 } from '@demo-base/ui';
 import MfaSetup from '../MfaSetup.vue';
+import InstallCard from '../InstallCard.vue';
 import NotificationSettings from '../NotificationSettings.vue';
 import { useSessionStore, type Me } from '../session';
 import { THEME_OPTIONS, type ThemeChoice } from '../theme';
@@ -184,6 +185,7 @@ onMounted(loadDevices);
       </div>
     </UiCard>
 
+    <InstallCard />
     <NotificationSettings />
 
     <UiCard title="Aparelhos com sessão aberta" description="Não reconhece algum? Encerre e troque a senha.">

@@ -19,7 +19,7 @@ final class BrandFiles
     public const string DISK = 'local';
 
     /** tipo => [maior lado em px, rótulo] */
-    public const array KINDS = ['logo' => [800, 'logo'], 'icon' => [256, 'ícone']];
+    public const array KINDS = ['logo' => [800, 'logo'], 'icon' => [512, 'ícone']];
 
     public function __construct(private readonly Appearance $appearance, private readonly AuditLogger $audit) {}
 
