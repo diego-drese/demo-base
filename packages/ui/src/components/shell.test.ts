@@ -67,6 +67,17 @@ describe('UiAppShell', () => {
     expect(noTheme.find('[data-test="theme-toggle"]').exists()).toBe(false);
   });
 
+  it('o sino mostra as não lidas e leva para a central', async () => {
+    const router = routerAt('/');
+    await router.isReady();
+    const wrapper = mount(UiAppShell, { props: { productName: 'Demo', nav, userName: 'Ana', bell: { count: 120, to: '/notificacoes' } }, global: { plugins: [router] } });
+
+    expect(wrapper.get('[data-test="bell"]').attributes('href')).toBe('/notificacoes');
+    expect(wrapper.get('[data-test="bell-count"]').text()).toBe('99+');
+    await wrapper.setProps({ bell: { count: 0, to: '/notificacoes' } });
+    expect(wrapper.find('[data-test="bell-count"]').exists()).toBe(false);
+  });
+
   it('atalho no rodapé só para quem pode; na outra área, o botão de voltar no topo', async () => {
     const router = routerAt('/');
     await router.isReady();

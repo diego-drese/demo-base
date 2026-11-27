@@ -224,6 +224,31 @@ A API sempre limita (10, no máximo 50) e o servidor confere, ao salvar, que o v
 3. A API: rota com `auth:portal`, nome começando com `portal.`, debaixo do prefixo `portal` (como em
    `routes/modules/identity.php`). No controller, `$request->user()` é o `PortalUser`.
 
+## Mandar uma notificação (e criar um tipo novo)
+1. Declare o tipo em `config/notifications.php`:
+   ```php
+   'billing.invoice_due' => ['label' => 'Fatura vencendo', 'group' => 'Financeiro', 'channels' => ['in_app', 'email', 'push'],
+       'critical' => false, 'audience' => ['user']],
+   ```
+   - `critical: true` sai na hora; senão, e-mail e push esperam o horário comercial.
+   - `audience`: `user`, `portal_user`, `superadmin`.
+2. Na Action onde o fato acontece:
+   ```php
+   app(Notifier::class)->notify('billing.invoice_due', [$pessoa], 'Fatura 123 vence amanhã', 'R$ 150,00', '/financeiro/faturas?abrir=123');
+   ```
+   - A pessoa precisa implementar `Recipient`; `User` e `PortalUser` já implementam.
+   - Para os super administradores: `app(People::class)->superadmins()`.
+3. Pronto: aparece no sino, e a pessoa escolhe e-mail e push em "Meu perfil".
+4. Teste: `Notification::query()->where('type', ...)` e `Mail::assertSent(NotificationMail::class)` (veja
+   `tests/Feature/Notifications/NotificationsTest.php`).
+
+## Ligar o push numa instalação
+1. `make artisan c="notifications:vapid"` e cole as duas linhas no `apps/api/.env`. A chave privada não vai para o Git.
+2. `make up` de novo. Em "Meu perfil → Notificações": **Ligar neste aparelho** (o navegador pede permissão) e **Enviar
+   teste**.
+3. **No celular:** abra o site e "Adicionar à tela inicial"; depois ligue o push por ele. O iPhone exige isso.
+4. Precisa de HTTPS em produção; no dev, `*.localhost` vale.
+
 ## Chamar a API num front
 ```ts
 import { api, ApiError } from '@demo-base/api-client';

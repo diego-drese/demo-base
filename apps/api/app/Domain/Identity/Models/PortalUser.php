@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Models;
 
 use App\Domain\Identity\Account;
+use App\Domain\Notifications\Ports\Recipient;
 use App\Domain\Shared\Audit\Audited;
 use Carbon\CarbonImmutable;
 use Database\Factories\PortalUserFactory;
@@ -29,7 +30,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property ?list<string> $two_factor_recovery_codes
  * @property ?CarbonImmutable $two_factor_confirmed_at
  */
-final class PortalUser extends Authenticatable implements Account
+final class PortalUser extends Authenticatable implements Account, Recipient
 {
     /** @use HasFactory<PortalUserFactory> */
     use Audited, HasFactory;
@@ -63,6 +64,21 @@ final class PortalUser extends Authenticatable implements Account
     public function guardName(): string
     {
         return 'portal';
+    }
+
+    public function notificationEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function canReceiveNotifications(): bool
+    {
+        return $this->active;
+    }
+
+    public function notificationAudiences(): array
+    {
+        return ['portal_user'];
     }
 
     public function appUrl(): string

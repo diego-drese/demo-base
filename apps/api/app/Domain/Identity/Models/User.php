@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Models;
 
 use App\Domain\Identity\Account;
+use App\Domain\Notifications\Ports\Recipient;
 use App\Domain\Shared\Audit\Audited;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
@@ -33,7 +34,7 @@ use Illuminate\Notifications\Notifiable;
  * @property ?CarbonImmutable $two_factor_confirmed_at
  * @property-read ?Role $role
  */
-class User extends Authenticatable implements Account
+class User extends Authenticatable implements Account, Recipient
 {
     /** @use HasFactory<UserFactory> */
     use Audited, HasFactory, Notifiable;
@@ -104,6 +105,22 @@ class User extends Authenticatable implements Account
     public function guardName(): string
     {
         return 'web';
+    }
+
+    public function notificationEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function canReceiveNotifications(): bool
+    {
+        return $this->active;
+    }
+
+    /** O super administrador também recebe os alertas da plataforma (ADR-029). */
+    public function notificationAudiences(): array
+    {
+        return $this->is_superadmin ? ['user', 'superadmin'] : ['user'];
     }
 
     public function appUrl(): string
