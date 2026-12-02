@@ -504,6 +504,22 @@ O Vite do dev guardou a versão antiga de `@demo-base/ui`. `docker compose resta
 O worker (Horizon) carrega o código e o `config/` quando sobe. Mudou config, Action ou Job: `docker compose restart worker
 scheduler`. Depois, `make artisan c="queue:retry all"` reenvia o que falhou.
 
+## Conferir processos zumbis (e montar uma imagem que fica rodando)
+Todo container que fica rodando precisa de um init como PID 1 (ADR-036): sem ele, os zumbis se acumulam até o
+`Cannot fork`.
+- **Conferir num container** (dev ou produção):
+  `docker exec <id> sh -c 'cat /proc/1/comm; ps -eo stat | grep -c "^Z"'`. O PID 1 deve ser `tini` e a contagem, 0 (ou
+  perto de 0, sem crescer). No BusyBox (Alpine) sem `ps -eo`:
+  `docker exec <id> sh -c 'grep -l "State:.*Z" /proc/[0-9]*/status | wc -l'`.
+- **Imagem nova (ou a de produção do projeto):**
+  1. Instale o tini: `apk add --no-cache tini` (Alpine, `/sbin/tini`) ou `apt-get install -y tini` (Debian,
+     `/usr/bin/tini`).
+  2. `ENTRYPOINT ["/sbin/tini", "--", "<entrypoint da imagem base>"]` (veja o de antes com
+     `docker image inspect <imagem> --format '{{json .Config.Entrypoint}}'`).
+  3. Declare o `CMD` no mesmo estágio: trocar o ENTRYPOINT zera o CMD herdado da imagem base.
+  4. Confira: `docker image inspect <imagem> --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}'`.
+- Não ponha `init: true` no compose/stack de uma imagem que já tem o tini.
+
 ## Rodar um comando no Laravel
 `make artisan c="route:list"` · `make composer c="require pacote"` · `make pnpm c="--filter @demo-base/web add pacote"`
 

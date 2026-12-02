@@ -662,3 +662,14 @@ entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
 
 **Próximo passo:** levar o bloco 21 para o Demonstração e testar lá a tela de Cache; depois, o primeiro projeto de
 verdade.
+
+## 2026-12-02 — Init como PID 1 nos containers (ADR-036)
+- **Motivo:** o agendador do Prospek, sem init, juntou 9.251 zumbis e passou a falhar com `Cannot fork`.
+- **Auditoria:** api (`frankenphp`), worker (`horizon`), scheduler (`schedule:work`), web e portal (`node`) rodavam sem
+  init. Hoje sem zumbis (nada de `runInBackground`), mas basta um órfão por ciclo.
+- **Correção:** `tini` como PID 1 nas imagens `php` e `node`, com o CMD declarado de novo; regra e receita de conferência
+  em `ARQUITETURA.md` e `PADROES.md`.
+- **Visto e não mexido:** o alerta de tarefa da fila que falhou repete a cada 15 min por tarefa (até 96 e-mails por dia
+  se a falha não parar); tarefa do agendador que falha não alerta.
+
+**Próximo passo:** quando um projeto montar a imagem de produção, seguir a receita "Conferir processos zumbis".
