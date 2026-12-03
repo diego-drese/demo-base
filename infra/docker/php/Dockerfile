@@ -5,8 +5,9 @@ ARG UID=1000
 ARG GID=1000
 
 # gd + exif: foto do usuário (ADR-005). mysql-client + mariadb-connector-c: mysqldump do backup (ADR-012).
+# tini: init como PID 1, recolhe processos órfãos (zumbis) do agendador e do Horizon (ver ARQUITETURA, "Containers").
 RUN install-php-extensions pdo_mysql intl zip bcmath pcntl opcache redis gd exif \
-    && apk add --no-cache git unzip curl mysql-client mariadb-connector-c libcap \
+    && apk add --no-cache git unzip curl mysql-client mariadb-connector-c libcap tini \
     && setcap -r /usr/local/bin/frankenphp
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -17,6 +18,9 @@ ENV XDG_CONFIG_HOME=/tmp/caddy-config XDG_DATA_HOME=/tmp/caddy-data \
 
 WORKDIR /var/www/api
 USER ${UID}:${GID}
+
+# tini como PID 1 na frente do entrypoint da imagem base. Trocar o ENTRYPOINT zera o CMD herdado: o CMD fica logo abaixo.
+ENTRYPOINT ["/sbin/tini", "--", "docker-php-entrypoint"]
 
 # Modo clássico (sem worker) no dev: recarrega o código a cada requisição.
 CMD ["frankenphp", "php-server", "--listen", ":8000", "--root", "public"]

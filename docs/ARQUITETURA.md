@@ -412,6 +412,15 @@ Como funciona:
 - Os containers PHP (api, worker, scheduler) usam a mesma imagem. O healthcheck do worker e do agendador confere um
   arquivo de batimento que eles tocam a cada minuto.
 
+## Containers: init como PID 1 (ADR-036)
+- **Todo container que fica rodando tem o `tini` como PID 1**, instalado na imagem (`infra/docker/php` e
+  `infra/docker/node`): `ENTRYPOINT ["/sbin/tini", "--", "<entrypoint da imagem base>"]` e o CMD declarado de novo no
+  mesmo estágio (trocar o ENTRYPOINT zera o CMD herdado).
+- Por quê: o PHP e o Node não recolhem processos órfãos. Cada órfão (um `runInBackground` do agendador, um `&` num
+  comando, um processo morto por tempo) vira zumbi; eles se acumulam até o container não conseguir criar processo
+  (`Cannot fork`) e toda tarefa falhar. Foi o que aconteceu no Prospek: 9.251 zumbis em duas semanas.
+- Vale também para a imagem de produção de cada projeto. Como conferir: receita "Conferir processos zumbis".
+
 ## Branches e CI
 - Branch de trabalho → PR para a `homolog` → PR da `homolog` para a `main`.
 - O CI roda em todo PR e push nessas duas: Pint e testes da API com MySQL real; typecheck, testes e build dos fronts.
