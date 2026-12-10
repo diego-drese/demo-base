@@ -26,6 +26,7 @@ export function authRoutes(): RouteRecordRaw[] {
  * - Quem precisa de MFA (exigido ou ligado) passa antes por /verificacao.
  * - Quem tem termo obrigatório novo passa por /termos/aceitar (as páginas públicas dos termos continuam abertas).
  * - Rota com `meta.permission` que a pessoa não tem leva ao Início (a API barra de novo).
+ * - Rota com `meta.module` de um módulo desligado em Plataforma → Módulos é "não encontrada" (ADR-037).
  */
 export function installAuthGuards(router: Router): void {
   router.beforeEach(async (to) => {
@@ -43,6 +44,11 @@ export function installAuthGuards(router: Router): void {
     // Termo obrigatório publicado e ainda não aceito (ADR-030).
     if (session.needsTerms && !to.meta.terms) return { path: '/termos/aceitar', query: to.fullPath === '/' ? {} : { voltar: to.fullPath } };
     if (!session.needsTerms && to.meta.terms) return { path: session.landing(to.query.voltar) };
+
+    const module = to.matched.map((record) => record.meta.module as string | undefined).find(Boolean);
+    if (module && !session.hasModule(module) && router.hasRoute('not-found')) {
+      return { name: 'not-found', params: { path: to.path.split('/').filter(Boolean) }, query: to.query, hash: to.hash };
+    }
 
     const permission = to.matched.map((record) => record.meta.permission as string | undefined).find(Boolean);
     if (permission && !session.can(permission)) return { path: '/' };

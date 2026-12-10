@@ -13,6 +13,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\System\Ports\Branding;
 use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Ports\PendingTerms;
+use App\Support\Modules\ModuleSwitch;
 use App\Support\Time\LocalTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -99,6 +100,8 @@ final class SessionController
             'product' => ['name' => app(Branding::class)->name()],
             // O fuso e o idioma em que a pessoa vê e digita as datas: a API manda em UTC, o app converte (ADR-033).
             'locale' => ['timezone' => app(LocalTime::class)->zone(), 'language' => str_replace('_', '-', (string) config('app.locale'))],
+            // Os módulos ligados em Plataforma → Módulos (ADR-037): o app esconde o que é de módulo desligado.
+            'modules' => app(ModuleSwitch::class)->enabledSlugs(),
         ]]);
     }
 }

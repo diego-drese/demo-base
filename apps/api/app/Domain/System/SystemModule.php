@@ -24,6 +24,22 @@ final class SystemModule extends Module
         return 'System';
     }
 
+    public function label(): string
+    {
+        return 'Sistema';
+    }
+
+    public function description(): string
+    {
+        return 'A instalação: aparência, saúde, backups, cache e esta tela.';
+    }
+
+    /** Sem ele o sistema não abre (ADR-037). */
+    public function canBeDisabled(): bool
+    {
+        return false;
+    }
+
     public function bindings(): array
     {
         return [Branding::class => Appearance::class];
@@ -47,6 +63,7 @@ final class SystemModule extends Module
             MenuEntry::make('/plataforma/saude', 'Saúde do sistema', 'Operação', 'activity', 'system.panel', 10),
             MenuEntry::make('/plataforma/backups', 'Backups', 'Operação', 'database', 'system.panel', 20),
             MenuEntry::make('/plataforma/cache', 'Cache', 'Operação', 'layers', 'system.panel', 30),
+            MenuEntry::make('/plataforma/modulos', 'Módulos', 'Operação', 'grid', 'system.panel', 40),
         ];
     }
 

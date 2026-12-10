@@ -29,9 +29,16 @@ return [
     // Telas que não são Resource (as Resource usam a chave delas). As mesmas do `meta.help` das rotas do app.
     'screens' => [
         'web' => [
-            'inicio', 'perfil', 'notificacoes', 'aparencia', 'saude', 'backups', 'cache',
+            'inicio', 'perfil', 'notificacoes', 'aparencia', 'saude', 'backups', 'cache', 'modulos',
             'painel-de-contatos', // [exemplo]
         ],
         'portal' => ['inicio', 'perfil', 'notificacoes'],
+    ],
+
+    // De que módulo é cada página do manual e cada tela Vue (ADR-037): com o módulo desligado em Plataforma → Módulos, o
+    // texto some. A ajuda das telas Resource segue o módulo da tela sozinha. Vale para os dois apps.
+    'modules' => [
+        'notificacoes' => 'Notifications',
+        'painel-de-contatos' => 'Example', // [exemplo]
     ],
 ];

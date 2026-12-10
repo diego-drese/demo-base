@@ -33,6 +33,8 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
   (ler o que se digita, mostrar, filtrar por dia). Nunca grave um Carbon em fuso local.
 - Cache sempre no Redis, pelo `AppCache` e um grupo em `config/app_cache.php` (ADR-035), limpo onde o dado muda.
   Nunca em arquivo ou banco; nunca a pessoa logada.
+- Módulos ligam e desligam em Plataforma → Módulos (ADR-037): o cliente só vê o que foi entregue. Módulo novo nasce
+  desligado no cliente; tela Vue de módulo leva `meta.module`, e porta usada por outros tem `whenDisabled()`.
 - Toda tela tem a sua ajuda (`resources/manual/<app>/telas/<chave>.md`, ADR-032): tela nova = texto novo.
 - `declare(strict_types=1)` em `app/`. Recusa do domínio é `DomainException` com a mensagem para a pessoa.
 - Front fala com a API só pelo `@demo-base/api-client`. Componentes só de `@demo-base/ui`. Só cores semânticas.
@@ -49,7 +51,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 <!-- demo-base:inicio (o script de projeto novo remove este bloco) -->
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
-- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-036).
+- Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-037).
 - Fontes de código para reaproveitar (ler antes de escrever):
   - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
   - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;

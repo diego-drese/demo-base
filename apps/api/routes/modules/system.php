@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\System\AppearanceController;
 use App\Http\Controllers\Api\V1\System\BackupsController;
 use App\Http\Controllers\Api\V1\System\BrandController;
 use App\Http\Controllers\Api\V1\System\CacheController;
+use App\Http\Controllers\Api\V1\System\ModulesController;
 use App\Http\Controllers\Api\V1\System\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,9 @@ Route::middleware(['auth:sanctum', 'can:system.panel'])->prefix('system')->group
     // Cache da aplicação (ADR-035): os grupos e limpar um ou todos.
     Route::get('cache', [CacheController::class, 'index'])->name('system.cache');
     Route::post('cache/clear', [CacheController::class, 'clear'])->middleware('throttle:20,1')->name('system.cache.clear');
+    // Módulos (ADR-037): ligar e desligar o que o cliente vê.
+    Route::get('modules', [ModulesController::class, 'index'])->name('system.modules');
+    Route::put('modules/{name}', [ModulesController::class, 'update'])->where('name', '[A-Za-z0-9]+')->middleware('throttle:30,1')->name('system.modules.update');
     // Aparência (ADR-028): na tela Administração → Aparência, mas só para super administrador.
     Route::get('appearance', [AppearanceController::class, 'show'])->name('system.appearance');
     Route::put('appearance', [AppearanceController::class, 'update'])->name('system.appearance.update');

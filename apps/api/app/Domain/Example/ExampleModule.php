@@ -18,6 +18,28 @@ final class ExampleModule extends Module
         return 'Example';
     }
 
+    public function label(): string
+    {
+        return 'Exemplo (Contatos)';
+    }
+
+    public function description(): string
+    {
+        return 'O módulo de exemplo: Contatos e o painel com gráficos. Some com o make remove-example.';
+    }
+
+    /** Módulo da casca: ligado até alguém desligar em Plataforma → Módulos (ADR-037). */
+    public function enabledByDefault(): bool
+    {
+        return true;
+    }
+
+    /** Os contatos usam estado e cidade. */
+    public function requires(): array
+    {
+        return ['Territory'];
+    }
+
     /** O painel é uma tela Vue: entra no menu por aqui (a tela Contatos é Resource e entra sozinha). ADR-031. */
     public function menu(): array
     {

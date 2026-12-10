@@ -341,6 +341,24 @@ As regras:
 
 O teste `tests/Unit/Architecture/ModuleBoundaryTest.php` barra as regras 2 e 3. Módulo novo: `make module n=Nome`.
 
+### Ligar e desligar módulos (ADR-037)
+O cliente só vê o que já foi entregue. O super administrador liga e desliga cada módulo em **Plataforma → Módulos**,
+na hora, sem deploy.
+- **O módulo declara:**
+  - `label()` e `description()`: o que a tela mostra;
+  - `canBeDisabled()`: System e Identity dizem que não;
+  - `enabledByDefault()`: módulo novo nasce desligado, os da casca nascem ligados; no dev e nos testes, todos ligados;
+  - `requires()`: de quem depende, pelo nome;
+  - `whenDisabled()`: as portas que não fazem nada, para quem usa o módulo desligado.
+- **Desligado, o módulo some e os dados ficam:**
+  - rotas 404 (middleware `module:<Nome>`);
+  - as telas Resource da pasta do módulo, o menu e as permissões (colunas `module`, gravadas pelo `permissions:sync`);
+  - a ajuda;
+  - os ouvintes;
+  - no front, as rotas com `meta.module` e o sino (`/auth/me` manda os `modules` ligados).
+- **Quem responde:** `App\Support\Modules\ModuleSwitch` (tabela `module_states`, cache `modulos`). Quem liga e desliga
+  é a Action `SetModuleEnabled`, com as regras de dependência e a auditoria.
+
 Outras convenções da API:
 - `declare(strict_types=1)` em todo arquivo de `app/`.
 - Rotas que não são de domínio (as telas genéricas) ficam em `routes/api.php`, também em `/api/v1`.

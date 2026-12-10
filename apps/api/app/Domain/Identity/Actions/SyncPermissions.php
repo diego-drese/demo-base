@@ -15,7 +15,7 @@ use App\Support\Cache\AppCache;
 final class SyncPermissions
 {
     /**
-     * @param  list<array{name: string, group: string, label: string, source?: string}>  $declared
+     * @param  list<array{name: string, group: string, label: string, source?: string, module?: ?string}>  $declared
      * @return array{created: int, orphaned: int}
      */
     public function __invoke(array $declared): array
@@ -28,6 +28,7 @@ final class SyncPermissions
                 'group' => $permission['group'],
                 'label' => $permission['label'],
                 'source' => $permission['source'] ?? null,
+                'module' => $permission['module'] ?? null,
                 'orphaned_at' => null,
             ]);
         }

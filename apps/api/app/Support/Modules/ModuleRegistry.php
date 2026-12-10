@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace App\Support\Modules;
 
-use Illuminate\Contracts\Events\Dispatcher;
-
 /**
- * Os módulos ativos (config/modules.php). Registrar um módulo liga os listeners dele: um módulo novo reage a eventos
- * de outro sem mexer no módulo que publica.
+ * Os módulos instalados (config/modules.php). Quem liga as portas, os ouvintes e as rotas de cada um é o
+ * ModulesServiceProvider; quem diz se está ligado para o cliente é o ModuleSwitch (ADR-037).
  */
 final class ModuleRegistry
 {
     /** @var array<string, Module> */
     private array $modules = [];
-
-    public function __construct(private readonly Dispatcher $events) {}
 
     /** @param class-string<Module>|Module $module */
     public function register(string|Module $module): Module
@@ -27,12 +23,6 @@ final class ModuleRegistry
         }
 
         $this->modules[$module->name()] = $module;
-
-        foreach ($module->listeners() as $event => $listeners) {
-            foreach ($listeners as $listener) {
-                $this->events->listen($event, $listener);
-            }
-        }
 
         return $module;
     }

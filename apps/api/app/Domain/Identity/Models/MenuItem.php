@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $kind group | item
  * @property string $key o endereço (item) ou "grupo:<nome>" (grupo)
  * @property string $area main | platform
+ * @property string|null $module o módulo que pode ser desligado (ADR-037), ou null
  * @property string $default_label
  * @property ?string $default_group
  * @property string $default_icon

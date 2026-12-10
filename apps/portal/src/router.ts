@@ -17,7 +17,7 @@ export const routes: RouteRecordRaw[] = [
       // `meta.help`: a chave da ajuda da tela (resources/manual/portal/telas/<chave>.md, ADR-032).
       { path: '', name: 'home', component: HomeView, meta: { help: 'inicio' } },
       { path: 'perfil', name: 'profile', component: ProfileView, meta: { help: 'perfil' } },
-      { path: 'notificacoes', name: 'notifications', component: NotificationsView, meta: { help: 'notificacoes' } },
+      { path: 'notificacoes', name: 'notifications', component: NotificationsView, meta: { help: 'notificacoes', module: 'notifications' } },
       { path: 'ajuda/:page?', name: 'help', component: HelpView },
       { path: ':path(.*)*', name: 'not-found', component: NotFoundView },
     ],

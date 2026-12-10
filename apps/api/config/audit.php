@@ -47,6 +47,8 @@ return [
         'system.backup_requested' => 'Pediu um backup',
         'system.backup_downloaded' => 'Baixou um backup',
         'system.cache_cleared' => 'Limpou o cache',
+        'system.module_enabled' => 'Ligou um módulo',
+        'system.module_disabled' => 'Desligou um módulo',
     ],
 
     // Nomes dos campos no antes → depois.

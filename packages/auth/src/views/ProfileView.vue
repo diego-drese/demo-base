@@ -186,7 +186,7 @@ onMounted(loadDevices);
     </UiCard>
 
     <InstallCard />
-    <NotificationSettings />
+    <NotificationSettings v-if="session.hasModule('notifications')" />
 
     <UiCard title="Aparelhos com sessão aberta" description="Não reconhece algum? Encerre e troque a senha.">
       <template #actions>

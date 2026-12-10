@@ -61,5 +61,10 @@ return [
             'description' => 'Os números dos painéis (ex.: o painel de contatos). Valem por até 1 minuto.',
             'ttl' => 60,
         ],
+        'modulos' => [
+            'label' => 'Módulos',
+            'description' => 'Quais módulos estão ligados (Plataforma → Módulos), conferido a cada requisição.',
+            'ttl' => 86400,
+        ],
     ],
 ];

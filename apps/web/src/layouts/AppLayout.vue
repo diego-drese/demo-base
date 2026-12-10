@@ -21,7 +21,8 @@ function resourceChanged(event: Event): void {
   if (resource === 'menus' && session.user) void menu.load(session.user.id, true).catch(() => undefined);
 }
 onMounted(() => {
-  notifications.start();
+  // Com o módulo Notificações desligado (ADR-037), sem sino.
+  if (session.hasModule('notifications')) notifications.start();
   window.addEventListener(RESOURCE_CHANGED_EVENT, resourceChanged);
 });
 onBeforeUnmount(() => {
@@ -41,6 +42,8 @@ async function logout(): Promise<void> {
   menu.clear();
   await router.replace('/entrar');
 }
+// Desligou ou ligou Notificações em Plataforma → Módulos com a tela aberta: o sino acompanha.
+watch(() => session.hasModule('notifications'), (on) => (on ? notifications.start() : notifications.stop()));
 </script>
 
 <template>
@@ -56,7 +59,7 @@ async function logout(): Promise<void> {
     :user-photo="session.user?.avatar"
     :user-subtitle="session.user?.is_superadmin ? 'Super administrador' : session.roleName"
     :theme="session.theme"
-    :bell="{ count: notifications.unread, to: '/notificacoes' }"
+    :bell="session.hasModule('notifications') ? { count: notifications.unread, to: '/notificacoes' } : null"
     @theme="(choice) => void session.setTheme(choice).catch(() => undefined)"
     @logout="logout"
   >

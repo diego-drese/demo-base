@@ -15,7 +15,10 @@ const helpOpen = ref(false);
 watch(() => route.path, () => (helpOpen.value = false));
 provide(SCREEN_HELP, { key: helpKey, open: () => (helpOpen.value = true) });
 const notifications = useNotificationsStore();
-onMounted(() => notifications.start());
+// Com o módulo Notificações desligado (ADR-037), sem sino.
+onMounted(() => {
+  if (session.hasModule('notifications')) notifications.start();
+});
 onBeforeUnmount(() => notifications.stop());
 watch(() => session.user?.id, (id) => id !== undefined && void menu.load(id).catch(() => undefined), { immediate: true });
 
@@ -24,10 +27,12 @@ async function logout(): Promise<void> {
   menu.clear();
   await router.replace('/entrar');
 }
+// Desligou ou ligou Notificações em Plataforma → Módulos com a tela aberta: o sino acompanha.
+watch(() => session.hasModule('notifications'), (on) => (on ? notifications.start() : notifications.stop()));
 </script>
 
 <template>
-  <UiAppShell :product-name="session.productName" :logo="session.logo" :nav="menu.main" :user-name="session.user?.name" :user-photo="session.user?.avatar" :theme="session.theme" :bell="{ count: notifications.unread, to: '/notificacoes' }" @theme="(choice) => void session.setTheme(choice).catch(() => undefined)" @logout="logout">
+  <UiAppShell :product-name="session.productName" :logo="session.logo" :nav="menu.main" :user-name="session.user?.name" :user-photo="session.user?.avatar" :theme="session.theme" :bell="session.hasModule('notifications') ? { count: notifications.unread, to: '/notificacoes' } : null" @theme="(choice) => void session.setTheme(choice).catch(() => undefined)" @logout="logout">
     <RouterView />
     <HelpDrawer :open="helpOpen" :help-key="helpKey" @close="helpOpen = false" />
     <InstallInvite />
