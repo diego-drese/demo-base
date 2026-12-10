@@ -22,6 +22,28 @@ final class NotificationsModule extends Module
         return 'Notifications';
     }
 
+    public function label(): string
+    {
+        return 'Notificações';
+    }
+
+    public function description(): string
+    {
+        return 'O sino, os avisos por e-mail e push e as preferências de cada pessoa. Desligado, ninguém é avisado.';
+    }
+
+    /** Módulo da casca: ligado até alguém desligar em Plataforma → Módulos (ADR-037). */
+    public function enabledByDefault(): bool
+    {
+        return true;
+    }
+
+    /** Desligado, quem manda aviso (login, termos, plataforma) continua funcionando, sem avisar ninguém. */
+    public function whenDisabled(): array
+    {
+        return [Notifier::class => SilentNotifier::class];
+    }
+
     public function bindings(): array
     {
         return [Notifier::class => Notify::class, PushSender::class => WebPushSender::class];

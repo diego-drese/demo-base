@@ -16,4 +16,20 @@ final class AuditModule extends Module
     {
         return 'Audit';
     }
+
+    public function label(): string
+    {
+        return 'Auditoria';
+    }
+
+    public function description(): string
+    {
+        return 'A tela Auditoria. O registro continua sempre, mesmo desligado.';
+    }
+
+    /** Módulo da casca: ligado até alguém desligar em Plataforma → Módulos (ADR-037). */
+    public function enabledByDefault(): bool
+    {
+        return true;
+    }
 }

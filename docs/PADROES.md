@@ -95,9 +95,12 @@ Todo assunto do negócio é um módulo: `Contacts`, `Billing`, `Inventory`... (n
    - `routes/modules/contacts.php` (já em `/api/v1`, sem registrar em lugar nenhum);
    - `tests/Feature/Contacts/`;
    - a linha em `config/modules.php`.
-2. Escreva na primeira linha do `ContactsModule.php` do que o módulo é dono.
+2. Escreva na primeira linha do `ContactsModule.php` do que o módulo é dono, e o `label()` e a `description()` que
+   aparecem em Plataforma → Módulos.
 3. Tabelas: `make artisan c="make:migration create_contacts_table --path=database/migrations/contacts"`.
 4. Models em `app/Domain/Contacts/Models`.
+5. **O módulo nasce desligado no servidor do cliente** (ADR-037). No dev, nasce ligado. Na entrega, siga a receita
+   "Liberar um módulo para o cliente".
 
 ## Criar uma regra de negócio
 A regra mora numa **Action do domínio**: uma classe, um caso de uso. Quem chama (tela, controller, comando, job) não decide nada.
@@ -309,6 +312,29 @@ Para o que é lido muitas vezes e muda pouco (ADR-035). Nunca para a pessoa loga
    pessoa na chave.
 5. **Fonte do select2** igual para todos (lista fixa): `public function cacheGroup(): ?string { return 'grupo'; }`.
 6. **Teste:** o dado vem do cache (nenhuma consulta na segunda vez) e muda na hora ao salvar (veja `CacheTest`).
+
+## Liberar um módulo para o cliente
+O cliente só vê o que já foi entregue (ADR-037).
+- **Na tela:** Plataforma → Módulos → "Ligar". Vale na hora. Depois, dê as permissões novas nos perfis do cliente
+  (Administração → Perfis).
+- **Desligar** esconde tudo do módulo e não apaga nada. Ligar de novo volta como estava.
+- **System e Identity** nunca desligam (`canBeDisabled()` = `false`). Faça o mesmo num módulo sem o qual o sistema não
+  abre.
+
+O que o módulo precisa declarar para sumir por inteiro quando desligado:
+1. **Rotas, telas Resource, menu e permissões:** nada a fazer. Vale o que estiver em `routes/modules/<modulo>.php`,
+   `app/Http/Panel/Resources/<Modulo>/`, no `menu()` e no `permissions()` do módulo.
+2. **Tela Vue:** `meta: { module: 'contacts' }` na rota (o slug do módulo). Desligado, a tela é "não encontrada".
+3. **Ajuda de tela Vue ou página do manual:** `'painel-de-vendas' => 'Contacts'` em `config/help.php` → `modules`.
+4. **Fonte do select2:** `public function module(): ?string { return 'Contacts'; }`.
+5. **Depende de outro módulo:** `public function requires(): array { return ['Notifications']; }`, pelo nome.
+6. **Porta que outros módulos usam:** uma implementação que não faz nada, em `whenDisabled()`:
+   `return [PriceTable::class => NoPriceTable::class];`. Quem usa a porta não precisa conferir nada.
+7. **Tarefa agendada** (`routes/console.php`):
+   `->when(fn () => app(ModuleSwitch::class)->enabled('Contacts'))`.
+8. **No front, algo fora de uma rota** (um botão, um cartão): `session.hasModule('contacts')`.
+9. **Teste:** desligue com `app(ModuleSwitch::class)->set($módulo, false)` ou pela rota, e confira que some (veja
+   `ModulesTest`).
 
 ## Limpar o cache
 - **Na tela:** Plataforma → Cache → "Limpar" no grupo, ou "Limpar tudo". Ninguém sai do sistema.

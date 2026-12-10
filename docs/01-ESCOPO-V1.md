@@ -112,6 +112,10 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Cache só no Redis, por grupos (perfis, menus, permissões, aparência, termos, ajuda, estados e cidades, sino,
   painéis), limpo sozinho quando o dado muda e pelo super administrador em Plataforma → Cache.
 
+## 22. Ligar e desligar módulos — FEITO (2026-12-10, ADR-037)
+- Plataforma → Módulos: o super administrador libera cada módulo para o cliente na entrega. Desligado, o módulo some
+  (menu, telas, ajuda, permissões, rotas, ouvintes, sino) e os dados ficam. Módulo novo nasce desligado no cliente.
+
 ## Fica para quando um projeto precisar
 Multi-empresa/revenda · imagens de produção (ADR-013) · cadastro público da equipe · token para desktop/mobile (ADR-004) · WhatsApp ·
 login social para a equipe (nunca).

@@ -23,7 +23,7 @@ final class PermissionDiscovery
     public function __construct(private readonly Router $router, private readonly ModuleRegistry $modules) {}
 
     /**
-     * @return list<array{name: string, group: string, label: string, source: string}> source = de onde veio ("Rota x · Tela Usuários")
+     * @return list<array{name: string, group: string, label: string, source: string, module: ?string}> source = de onde veio ("Rota x · Tela Usuários"); module = o módulo que pode ser desligado de onde ela vem (ADR-037)
      */
     public function all(): array
     {
@@ -31,36 +31,45 @@ final class PermissionDiscovery
         $from = [];
         /** @var array<string, list<string>> $origins todas as declarações de cada permissão, para a coluna Origem */
         $origins = [];
-        $origin = function (string $name, string $where) use (&$origins): void {
+        /** @var array<string, list<?string>> $owners os módulos de cada declaração (null = de nenhum que desliga) */
+        $owners = [];
+        $origin = function (string $name, string $where, ?string $module = null) use (&$origins, &$owners): void {
             if (! in_array($where, $origins[$name] ?? [], true)) {
                 $origins[$name][] = $where;
             }
+            $owners[$name][] = $module;
         };
         // Declaração explícita (rota, módulo, config): o mesmo nome com outro grupo ou rótulo é conflito.
-        $declare = function (string $name, string $group, string $label, string $source, string $where) use (&$found, &$from, $origin): void {
+        $declare = function (string $name, string $group, string $label, string $source, string $where, ?string $module = null) use (&$found, &$from, $origin): void {
             if (isset($found[$name]) && ($found[$name]['group'] !== $group || $found[$name]['label'] !== $label)) {
                 throw new LogicException("Permissão {$name} declarada de dois jeitos: \"{$found[$name]['group']} / {$found[$name]['label']}\" em {$from[$name]} e \"{$group} / {$label}\" em {$source}. Use o mesmo grupo e rótulo, ou outro nome.");
             }
             $found[$name] ??= ['name' => $name, 'group' => $group, 'label' => $label];
             $from[$name] ??= $source;
-            $origin($name, $where);
+            $origin($name, $where, $module);
         };
         // Das telas, o rótulo é montado ("Ver …"): só entra se ninguém declarou (uma ação pode reaproveitar users.manage).
-        $derive = function (string $name, string $group, string $label, string $where) use (&$found, $origin): void {
+        $derive = function (string $name, string $group, string $label, string $where, ?string $module) use (&$found, $origin): void {
             $found[$name] ??= ['name' => $name, 'group' => $group, 'label' => $label];
-            $origin($name, $where);
+            $origin($name, $where, $module);
         };
 
         foreach ($this->router->getRoutes() as $route) {
             $permission = $route->getAction('permission');
             if (is_array($permission)) {
-                $declare($permission['name'], $permission['group'], $permission['label'], 'a rota '.($route->getName() ?? $route->uri()), 'Rota '.($route->getName() ?? $route->uri()));
+                $module = null;
+                foreach ($route->gatherMiddleware() as $middleware) {
+                    if (is_string($middleware) && str_starts_with($middleware, 'module:')) {
+                        $module = substr($middleware, 7);
+                    }
+                }
+                $declare($permission['name'], $permission['group'], $permission['label'], 'a rota '.($route->getName() ?? $route->uri()), 'Rota '.($route->getName() ?? $route->uri()), $module);
             }
         }
 
         foreach ($this->modules->all() as $module) {
             foreach ($module->permissions() as $name => [$group, $label]) {
-                $declare($name, $group, $label, $module::class, 'Módulo '.$module->name());
+                $declare($name, $group, $label, $module::class, 'Módulo '.$module->name(), $module->canBeDisabled() ? $module->name() : null);
             }
         }
 
@@ -75,18 +84,27 @@ final class PermissionDiscovery
             if (str_starts_with($screen->permission(), 'system.')) {
                 continue;
             }
-            $derive($screen->permission(), $class::group(), 'Ver '.mb_strtolower($class::label()), 'Tela '.$class::label());
+            $module = $class::module();
+            $derive($screen->permission(), $class::group(), 'Ver '.mb_strtolower($class::label()), 'Tela '.$class::label(), $module);
             $manage = $screen->managePermission();
             if ($manage !== null) {
-                $derive($manage, $class::group(), 'Cadastrar e alterar '.mb_strtolower($class::label()), 'Tela '.$class::label());
+                $derive($manage, $class::group(), 'Cadastrar e alterar '.mb_strtolower($class::label()), 'Tela '.$class::label(), $module);
             }
             foreach ($screen->actions() as $action) {
                 if ($action->permission() !== null && ! str_starts_with($action->permission(), 'system.')) {
-                    $derive($action->permission(), $class::group(), $class::label().': '.mb_strtolower($action->label()), 'Tela '.$class::label());
+                    $derive($action->permission(), $class::group(), $class::label().': '.mb_strtolower($action->label()), 'Tela '.$class::label(), $module);
                 }
             }
         }
 
-        return array_values(array_map(static fn (array $permission) => [...$permission, 'source' => implode(' · ', $origins[$permission['name']] ?? [])], $found));
+        // Uma permissão declarada em dois módulos (ou num módulo e fora dele) só some quando todos os de onde vem desligam:
+        // fica com o módulo só se todas as declarações forem do mesmo.
+        $moduleOf = static function (string $name) use ($owners): ?string {
+            $modules = array_unique($owners[$name] ?? [null]);
+
+            return count($modules) === 1 ? $modules[0] : null;
+        };
+
+        return array_values(array_map(static fn (array $permission) => [...$permission, 'source' => implode(' · ', $origins[$permission['name']] ?? []), 'module' => $moduleOf($permission['name'])], $found));
     }
 }

@@ -28,6 +28,11 @@ final class CitiesOptions extends OptionSource
     }
 
     /** Lista do IBGE, igual para todos: fica no cache (o ibge:sync limpa). */
+    public function module(): ?string
+    {
+        return 'Territory';
+    }
+
     public function cacheGroup(): ?string
     {
         return 'territorio';

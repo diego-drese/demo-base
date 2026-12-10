@@ -28,6 +28,8 @@ export interface Me {
   product: { name: string };
   /** O fuso e o idioma das datas da pessoa (ADR-033): a API manda em UTC e a tela mostra neste fuso. */
   locale?: { timezone: string; language: string };
+  /** Os módulos ligados em Plataforma → Módulos (ADR-037), pelo slug ("notifications", "audit"…). */
+  modules?: string[];
 }
 
 /**
@@ -46,6 +48,8 @@ export const useSessionStore = defineStore('session', {
     theme: currentTheme() as ThemeChoice,
     mfa: { required: false, enabled: false, passed: true },
     termsPending: 0,
+    /** Os módulos ligados (ADR-037); null = ainda não sabe (tudo aparece, a API barra). */
+    modules: null as string[] | null,
     loaded: false,
   }),
 
@@ -68,6 +72,11 @@ export const useSessionStore = defineStore('session', {
       return this.permissions.includes('*') || this.permissions.includes(permission);
     },
 
+    /** O módulo está ligado em Plataforma → Módulos (ADR-037)? Desligado, o app esconde o que é dele. */
+    hasModule(module: string | undefined): boolean {
+      return module === undefined || this.modules === null || this.modules.includes(module);
+    },
+
     /** Para onde a pessoa vai ao entrar: a página que pediu (?voltar=), a página inicial dela ou o Início. */
     landing(back?: unknown): string {
       if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//') && !back.startsWith('/termos/aceitar')) return back;
@@ -81,6 +90,7 @@ export const useSessionStore = defineStore('session', {
       this.role = me.role;
       this.mfa = me.mfa;
       this.termsPending = me.terms_pending ?? 0;
+      this.modules = me.modules ?? null;
       this.productName = me.product.name;
       if (me.locale) configureLocale(me.locale.timezone, me.locale.language);
       // O tema da pessoa vale em qualquer aparelho em que ela entrar.
@@ -96,6 +106,7 @@ export const useSessionStore = defineStore('session', {
       this.role = null;
       this.mfa = { required: false, enabled: false, passed: true };
       this.termsPending = 0;
+      this.modules = null;
       this.loaded = true;
     },
 

@@ -663,6 +663,10 @@ entram aqui, num PR para a `homolog`, e o `make docs-bundle` é gerado de novo.
 **Próximo passo:** levar o bloco 21 para o Demonstração e testar lá a tela de Cache; depois, o primeiro projeto de
 verdade.
 
+## 2026-11-28 — Bloco 21 no Demonstração
+- Os arquivos do bloco 21 foram copiados para o Demonstração, e os documentos receberam só os trechos do bloco.
+- Rodou o migrate (saiu a tabela `cache`). API (155), front e lint passaram lá.
+
 ## 2026-12-02 — Init como PID 1 nos containers (ADR-036)
 - **Motivo:** o agendador do Prospek, sem init, juntou 9.251 zumbis e passou a falhar com `Cannot fork`.
 - **Auditoria:** api (`frankenphp`), worker (`horizon`), scheduler (`schedule:work`), web e portal (`node`) rodavam sem
@@ -673,3 +677,19 @@ verdade.
   se a falha não parar); tarefa do agendador que falha não alerta.
 
 **Próximo passo:** quando um projeto montar a imagem de produção, seguir a receita "Conferir processos zumbis".
+
+## 2026-12-10 — Bloco 22 (ligar e desligar módulos)
+- **Pedido do Diego:** o demo-base é o começo de todos os projetos, e os módulos vão sendo liberados para o cliente
+  conforme a entrega. Entregar tudo de uma vez confunde o cliente.
+- **Rodada 12 (tudo A) → ADR-037:**
+  - Plataforma → Módulos (super administrador), na hora, com auditoria;
+  - System e Identity nunca desligam;
+  - desligado, o módulo some (rotas 404, telas, menu, permissões, ajuda, ouvintes, sino) e os dados ficam;
+  - módulo novo nasce desligado no cliente (ligado no dev);
+  - dependências declaradas (Example depende de Territory);
+  - portas que não fazem nada: Notifications desligado não avisa ninguém, e Terms desligado não barra ninguém.
+- **Defeito achado:** os ouvintes de cada módulo eram ligados duas vezes (o registro e o provider). Agora, uma vez só.
+- **No Chrome:** desligar Notificações tirou o sino na hora, e /notificacoes virou "não encontrada".
+
+**Próximo passo:** levar o bloco 22 para o Demonstração; depois, o primeiro projeto de verdade.
+

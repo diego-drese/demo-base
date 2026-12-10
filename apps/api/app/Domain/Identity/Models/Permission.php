@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Models;
 
 use App\Support\Cache\AppCache;
+use App\Support\Modules\ModuleSwitch;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $name
  * @property string $group
+ * @property string|null $module o módulo que pode ser desligado (ADR-037), ou null
  * @property string $label
  * @property ?string $source de onde vem no código ("Rota x · Tela Usuários · Módulo Products")
  * @property ?string $custom_label
@@ -25,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class Permission extends Model
 {
-    protected $fillable = ['name', 'group', 'label', 'source', 'custom_label', 'custom_group', 'orphaned_at'];
+    protected $fillable = ['name', 'group', 'label', 'source', 'module', 'custom_label', 'custom_group', 'orphaned_at'];
 
     protected function casts(): array
     {
@@ -58,6 +60,8 @@ final class Permission extends Model
     public static function catalog(): array
     {
         return AppCache::remember('permissoes', 'catalog', static fn (): array => self::query()->current()->get()
+            // A permissão de módulo desligado em Plataforma → Módulos some da tela Perfis (ADR-037). O cache é limpo ao trocar.
+            ->filter(static fn (self $permission): bool => $permission->module === null || app(ModuleSwitch::class)->enabled($permission->module))
             ->sortBy(fn (self $permission) => $permission->effectiveGroup().' '.$permission->effectiveLabel())
             ->map(fn (self $permission): array => ['name' => $permission->name, 'group' => $permission->effectiveGroup(), 'label' => $permission->effectiveLabel()])
             ->values()->all());

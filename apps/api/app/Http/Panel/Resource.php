@@ -8,6 +8,7 @@ use App\Domain\Identity\Models\User;
 use App\Http\Panel\Actions\CreateRecord;
 use App\Http\Panel\Actions\DeleteRecord;
 use App\Http\Panel\Actions\UpdateRecord;
+use App\Support\Modules\ModuleSwitch;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -67,6 +68,18 @@ abstract class Resource
     public static function inMenu(): bool
     {
         return true;
+    }
+
+    /**
+     * O módulo da tela (ADR-037): o da pasta (Resources/<Modulo>/). Módulo desligado, a tela some do menu e da tela
+     * Perfis e a API responde 404. Null: a tela não é de módulo que desliga (ex.: Resources/Platform, Identity), nunca
+     * some.
+     */
+    public static function module(): ?string
+    {
+        $module = app(ModuleSwitch::class)->owner(static::class);
+
+        return $module !== null && $module->canBeDisabled() ? $module->name() : null;
     }
 
     /** Permissão para abrir a tela e ver os registros. Ex.: "contacts.view". */

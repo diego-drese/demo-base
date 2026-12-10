@@ -7,6 +7,7 @@ namespace App\Domain\Identity;
 use App\Domain\Identity\Models\MenuItem;
 use App\Domain\Identity\Models\User;
 use App\Support\Cache\AppCache;
+use App\Support\Modules\ModuleSwitch;
 
 /**
  * O menu de um app para uma pessoa (ADR-031): grupos com ícone e itens com ícone, na ordem, só com o que ela pode ver
@@ -34,7 +35,10 @@ final class MenuTree
     /** @return array{main: list<array<string, mixed>>, platform: list<array<string, mixed>>} */
     private function build(Account $account, string $app): array
     {
-        $rows = MenuItem::query()->current()->where('app', $app)->get();
+        // Item de módulo desligado em Plataforma → Módulos não entra (ADR-037). Ligar ou desligar limpa o cache.
+        $switch = app(ModuleSwitch::class);
+        $rows = MenuItem::query()->current()->where('app', $app)->get()
+            ->filter(static fn (MenuItem $item): bool => $item->module === null || $switch->enabled($item->module));
         // O item guarda o grupo pelo nome do código (default_label do grupo), mesmo que o grupo tenha sido renomeado.
         $groups = $rows->where('kind', 'group')->keyBy(fn (MenuItem $group) => $group->default_label);
 
