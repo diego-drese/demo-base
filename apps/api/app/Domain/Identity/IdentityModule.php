@@ -22,6 +22,22 @@ final class IdentityModule extends Module
         return 'Identity';
     }
 
+    public function label(): string
+    {
+        return 'Acesso';
+    }
+
+    public function description(): string
+    {
+        return 'Entrar, usuários, perfis e permissões, sessões e MFA.';
+    }
+
+    /** Sem ele o sistema não abre (ADR-037). */
+    public function canBeDisabled(): bool
+    {
+        return false;
+    }
+
     public function bindings(): array
     {
         return [People::class => EloquentPeople::class];

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Panel;
 
 use App\Http\Options\OptionSource;
+use App\Support\Modules\ModuleSwitch;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * As telas (Resources) e as fontes de opções registradas em config/screens.php, achadas pela chave da URL.
+ * As telas (Resources) e as fontes de opções registradas em config/screens.php, achadas pela chave da URL. A de um
+ * módulo desligado (ADR-037) não é achada: a API responde 404 como se não existisse.
  */
 final class Screens
 {
@@ -19,7 +21,9 @@ final class Screens
     {
         foreach (config('screens.resources', []) as $class) {
             if ($class::key() === $key) {
-                return app($class);
+                $module = $class::module();
+
+                return $module === null || app(ModuleSwitch::class)->enabled($module) ? app($class) : null;
             }
         }
 
@@ -33,7 +37,10 @@ final class Screens
     {
         foreach (config('screens.options', []) as $class) {
             if ($class::key() === $key) {
-                return app($class);
+                $source = app($class);
+                $module = $source->module();
+
+                return $module === null || app(ModuleSwitch::class)->enabled($module) ? $source : null;
             }
         }
 

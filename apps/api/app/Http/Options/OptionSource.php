@@ -32,6 +32,12 @@ abstract class OptionSource
         return null;
     }
 
+    /** O módulo da fonte (ADR-037): desligado, a fonte responde 404. Null: de nenhum módulo (nunca some). */
+    public function module(): ?string
+    {
+        return null;
+    }
+
     /** Permissão para usar a fonte. Null = qualquer pessoa logada. */
     public function permission(): ?string
     {

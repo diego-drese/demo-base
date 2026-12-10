@@ -16,6 +16,7 @@ use App\Http\Panel\Resources\Identity\Actions\ResendAccess;
 use App\Http\Panel\Resources\Identity\Actions\ResetMfa;
 use App\Http\Panel\Resources\Identity\Actions\RevokeSessions;
 use App\Http\Panel\Resources\Identity\Actions\SetActive;
+use App\Support\Modules\ModuleSwitch;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -232,7 +233,8 @@ final class UsersScreen extends Resource
     }
 
     /**
-     * As telas que podem ser a página inicial: o Início e as telas de lista/cadastro registradas.
+     * As telas que podem ser a página inicial: o Início e as telas de lista/cadastro registradas (menos as de módulo
+     * desligado, ADR-037).
      *
      * @return array<string, string>
      */
@@ -240,6 +242,9 @@ final class UsersScreen extends Resource
     {
         $options = ['/' => 'Início'];
         foreach (config('screens.resources', []) as $class) {
+            if ($class::module() !== null && ! app(ModuleSwitch::class)->enabled($class::module())) {
+                continue;
+            }
             $options[$class::path()] = $class::group().' → '.$class::label();
         }
 

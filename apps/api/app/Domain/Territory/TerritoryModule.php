@@ -20,6 +20,22 @@ final class TerritoryModule extends Module
         return 'Territory';
     }
 
+    public function label(): string
+    {
+        return 'Estados e cidades';
+    }
+
+    public function description(): string
+    {
+        return 'A lista do IBGE para os campos de estado e cidade.';
+    }
+
+    /** Módulo da casca: ligado até alguém desligar em Plataforma → Módulos (ADR-037). */
+    public function enabledByDefault(): bool
+    {
+        return true;
+    }
+
     public function bindings(): array
     {
         return [IbgeSource::class => IbgeHttpSource::class, PlaceNames::class => EloquentPlaceNames::class];

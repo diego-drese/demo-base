@@ -19,6 +19,28 @@ final class TermsModule extends Module
         return 'Terms';
     }
 
+    public function label(): string
+    {
+        return 'Termos e políticas';
+    }
+
+    public function description(): string
+    {
+        return 'Os termos de uso e as políticas, com versões e aceite obrigatório. Desligado, ninguém precisa aceitar.';
+    }
+
+    /** Módulo da casca: ligado até alguém desligar em Plataforma → Módulos (ADR-037). */
+    public function enabledByDefault(): bool
+    {
+        return true;
+    }
+
+    /** Desligado, ninguém é barrado por termo pendente; os aceites ficam guardados. */
+    public function whenDisabled(): array
+    {
+        return [PendingTerms::class => NoPendingTerms::class];
+    }
+
     public function bindings(): array
     {
         return [PendingTerms::class => CurrentTerms::class];

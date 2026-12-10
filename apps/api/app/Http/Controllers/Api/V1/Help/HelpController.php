@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Help;
 use App\Domain\System\Ports\Branding;
 use App\Http\Controllers\Api\V1\Identity\AccountType;
 use App\Support\Cache\AppCache;
+use App\Support\Modules\ModuleSwitch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -21,7 +22,7 @@ final class HelpController
 {
     public function screen(Request $request, string $key): JsonResponse
     {
-        abort_unless(preg_match('/^[a-z0-9-]+$/', $key) === 1, 404);
+        abort_unless(preg_match('/^[a-z0-9-]+$/', $key) === 1 && self::available($key), 404);
         $file = self::folder($request).'/telas/'.$key.'.md';
         abort_unless(is_file($file), 404, 'Esta tela ainda não tem ajuda.');
 
@@ -30,7 +31,7 @@ final class HelpController
 
     public function manual(Request $request, ?string $page = null): JsonResponse
     {
-        $pages = (array) config('help.pages.'.self::app($request));
+        $pages = array_filter((array) config('help.pages.'.self::app($request)), static fn (string $key): bool => self::available($key), ARRAY_FILTER_USE_KEY);
         $page ??= (string) array_key_first($pages);
         abort_unless(array_key_exists($page, $pages) && preg_match('/^[a-z0-9-]+$/', $page) === 1, 404, 'Página não encontrada.');
 
@@ -39,6 +40,23 @@ final class HelpController
             'current' => $page,
             'html' => self::html(self::folder($request).'/'.$page.'.md'),
         ]]);
+    }
+
+    /** A página ou tela é de um módulo desligado (ADR-037)? Então o texto some. */
+    private static function available(string $key): bool
+    {
+        $switch = app(ModuleSwitch::class);
+        $module = config('help.modules.'.$key);
+        if (is_string($module) && ! $switch->enabled($module)) {
+            return false;
+        }
+        foreach ((array) config('screens.resources') as $class) {
+            if ($class::key() === $key && $class::module() !== null && ! $switch->enabled($class::module())) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static function app(Request $request): string

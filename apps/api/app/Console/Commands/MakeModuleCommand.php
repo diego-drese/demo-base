@@ -83,12 +83,28 @@ final class MakeModuleCommand extends Command
 
         use App\\Support\\Modules\\Module;
 
-        /** Módulo {$name}: dono das regras, models e tabelas de … (descreva em uma linha). */
+        /**
+         * Módulo {$name}: dono das regras, models e tabelas de … (descreva em uma linha).
+         *
+         * Nasce DESLIGADO no servidor do cliente (ADR-037): libere em Plataforma → Módulos na entrega. No dev, nasce ligado.
+         */
         final class {$name}Module extends Module
         {
             public function name(): string
             {
                 return '{$name}';
+            }
+
+            /** O nome que aparece em Plataforma → Módulos. */
+            public function label(): string
+            {
+                return '{$name}';
+            }
+
+            /** O que o módulo entrega, em uma linha. */
+            public function description(): string
+            {
+                return '';
             }
         }
 
