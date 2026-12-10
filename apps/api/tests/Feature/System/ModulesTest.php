@@ -13,6 +13,7 @@ use App\Domain\Shared\Audit\AuditEvent;
 use App\Domain\System\Listeners\AlertFailedJob;
 use App\Domain\Terms\NoPendingTerms;
 use App\Domain\Terms\Ports\PendingTerms;
+use App\Support\Menu\MenuEntry;
 use App\Support\Modules\Module;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Modules\ModuleSwitch;
@@ -47,18 +48,63 @@ final class ModulesTest extends TestCase
         return collect($this->actingAs($user)->getJson('/api/v1/me/menu')->json('data.main'))->pluck('items.*.to')->flatten()->all();
     }
 
+    /**
+     * Um módulo de mentira, com menu e permissão, que depende de Estados e cidades. O teste não usa o exemplo Contatos:
+     * a CI roda também sem ele (make remove-example).
+     */
+    private function sales(): Module
+    {
+        $module = new class extends Module
+        {
+            public function name(): string
+            {
+                return 'ZzSales';
+            }
+
+            public function label(): string
+            {
+                return 'Vendas';
+            }
+
+            public function enabledByDefault(): bool
+            {
+                return true;
+            }
+
+            public function requires(): array
+            {
+                return ['Territory'];
+            }
+
+            public function permissions(): array
+            {
+                return ['zz_sales.view' => ['Vendas', 'Ver as vendas']];
+            }
+
+            public function menu(): array
+            {
+                return [MenuEntry::make('/vendas', 'Vendas', 'Cadastros', 'cart', 'zz_sales.view')];
+            }
+        };
+        app(ModuleRegistry::class)->register($module);
+        $this->artisan('permissions:sync')->assertSuccessful();
+
+        return $module;
+    }
+
     public function test_the_screen_lists_every_module_and_only_the_superadmin_sees_it(): void
     {
+        $this->sales();
         $admin = User::factory()->create(['role_id' => Role::administrator()->id]);
         $this->actingAs($admin)->getJson('/api/v1/system/modules')->assertForbidden();
-        $this->actingAs($admin)->putJson('/api/v1/system/modules/Example', ['enabled' => false])->assertForbidden();
+        $this->actingAs($admin)->putJson('/api/v1/system/modules/Audit', ['enabled' => false])->assertForbidden();
 
         $modules = collect($this->actingAs($this->super)->getJson('/api/v1/system/modules')->assertOk()->json('data'))->keyBy('name');
         $this->assertSame(array_keys(app(ModuleRegistry::class)->all()), $modules->keys()->all());
         $this->assertFalse($modules['System']['can_disable']);
         $this->assertFalse($modules['Identity']['can_disable']);
-        $this->assertTrue($modules['Example']['enabled']);
-        $this->assertSame(['Estados e cidades'], $modules['Example']['requires']);
+        $this->assertTrue($modules['Audit']['enabled']);
+        $this->assertSame(['Estados e cidades'], $modules['ZzSales']['requires']);
     }
 
     public function test_system_and_identity_never_turn_off(): void
@@ -71,46 +117,58 @@ final class ModulesTest extends TestCase
 
     public function test_a_disabled_module_disappears_but_its_data_stays_and_comes_back(): void
     {
-        $role = Role::query()->create(['key' => 'vendas', 'name' => 'Vendas', 'permissions' => ['example.contacts.view']]);
+        $this->sales();
+        $role = Role::query()->create(['key' => 'vendas', 'name' => 'Vendas', 'permissions' => ['zz_sales.view']]);
         $bia = User::factory()->create(['role_id' => $role->id]);
-        $this->actingAs($bia)->getJson('/api/v1/resources/contatos')->assertOk();
-        $this->assertContains('/cadastros/contatos', $this->menu($bia));
+        $this->assertContains('/vendas', $this->menu($bia));
+        $this->assertContains('zz_sales.view', array_column(Permission::catalog(), 'name'));
 
-        $this->toggle('Example', false)->assertOk()->assertJsonPath('data.message', 'Exemplo (Contatos) desligado: sumiu do sistema. Os dados continuam guardados.');
+        $this->toggle('ZzSales', false)->assertOk()->assertJsonPath('data.message', 'Vendas desligado: sumiu do sistema. Os dados continuam guardados.');
         $bia = User::query()->find($bia->id);
+        $this->assertNotContains('/vendas', $this->menu($bia));
+        $this->assertNotContains('zz_sales.view', array_column(Permission::catalog(), 'name'));
+        $this->assertNotContains('zz_sales', $this->actingAs($bia)->getJson('/api/v1/auth/me')->json('data.modules'));
+        // Nada foi apagado: o perfil continua com a permissão.
+        $this->assertSame(['zz_sales.view'], $role->fresh()->permissions);
 
-        // Menu, tela, rotas, ajuda, permissões e o /auth/me.
-        $this->assertNotContains('/cadastros/contatos', $this->menu($bia));
-        $this->assertNotContains('/cadastros/painel-de-contatos', $this->menu($bia));
-        $this->actingAs($bia)->getJson('/api/v1/resources/contatos')->assertNotFound();
-        $this->actingAs($bia)->getJson('/api/v1/example/contacts/summary')->assertNotFound();
-        $this->actingAs($bia)->getJson('/api/v1/help/screens/contatos')->assertNotFound();
-        $this->actingAs($bia)->getJson('/api/v1/help/screens/painel-de-contatos')->assertNotFound();
-        $this->assertNotContains('example.contacts.view', array_column(Permission::catalog(), 'name'));
-        $this->assertNotContains('example', $this->actingAs($bia)->getJson('/api/v1/auth/me')->json('data.modules'));
+        // Uma tela Resource da pasta do módulo (Auditoria): tela, ajuda e menu da plataforma somem.
+        $platform = fn (): array => collect($this->actingAs($this->super)->getJson('/api/v1/me/menu')->json('data.platform'))->pluck('items.*.to')->flatten()->all();
+        $this->actingAs($this->super)->getJson('/api/v1/resources/auditoria')->assertOk();
+        $this->toggle('Audit', false)->assertOk();
+        $this->actingAs($this->super)->getJson('/api/v1/resources/auditoria')->assertNotFound();
+        $this->actingAs($this->super)->getJson('/api/v1/help/screens/auditoria')->assertNotFound();
+        $this->assertNotContains('/plataforma/auditoria', $platform());
 
-        // Nada foi apagado: o perfil continua com a permissão, e ligar volta tudo.
-        $this->assertSame(['example.contacts.view'], $role->fresh()->permissions);
-        $this->toggle('Example', true)->assertOk();
-        $this->actingAs($bia)->getJson('/api/v1/resources/contatos')->assertOk();
-        $this->assertContains('/cadastros/contatos', $this->menu($bia));
-        $this->assertContains('example.contacts.view', array_column(Permission::catalog(), 'name'));
+        // Ligar volta tudo.
+        $this->toggle('ZzSales', true)->assertOk();
+        $this->toggle('Audit', true)->assertOk();
+        $this->assertContains('/vendas', $this->menu(User::query()->find($bia->id)));
+        $this->assertContains('zz_sales.view', array_column(Permission::catalog(), 'name'));
+        $this->actingAs($this->super)->getJson('/api/v1/resources/auditoria')->assertOk();
+        $this->assertContains('/plataforma/auditoria', $platform());
 
-        $this->assertSame(['Exemplo (Contatos)'], AuditEvent::query()->whereIn('action', ['system.module_disabled', 'system.module_enabled'])->pluck('metadata')->pluck('module')->unique()->values()->all());
-        $this->assertSame(2, AuditEvent::query()->whereIn('action', ['system.module_disabled', 'system.module_enabled'])->count());
+        $this->assertSame(4, AuditEvent::query()->whereIn('action', ['system.module_disabled', 'system.module_enabled'])->count());
     }
 
     public function test_dependencies_turn_on_first_and_off_last(): void
     {
-        $this->toggle('Territory', false)->assertUnprocessable()->assertJsonPath('message', 'Desligue antes: Exemplo (Contatos). Depende de Estados e cidades.');
+        $this->sales();
+        $refusal = (string) $this->toggle('Territory', false)->assertUnprocessable()->json('message');
+        $this->assertStringStartsWith('Desligue antes: ', $refusal);
+        $this->assertStringContainsString('Vendas', $refusal);
+        $this->assertStringEndsWith('. Depende de Estados e cidades.', $refusal);
 
-        $this->toggle('Example', false)->assertOk();
+        // Todos os que dependem de Estados e cidades (Vendas e, com o exemplo instalado, Contatos) desligam antes.
+        $dependents = array_filter(app(ModuleRegistry::class)->all(), static fn (Module $module): bool => in_array('Territory', $module->requires(), true));
+        foreach ($dependents as $dependent) {
+            $this->toggle($dependent->name(), false)->assertOk();
+        }
         $this->toggle('Territory', false)->assertOk();
         $this->actingAs($this->super)->getJson('/api/v1/options/states?q=rio')->assertNotFound();
 
-        $this->toggle('Example', true)->assertUnprocessable()->assertJsonPath('message', 'Ligue antes: Estados e cidades. Exemplo (Contatos) depende disso.');
+        $this->toggle('ZzSales', true)->assertUnprocessable()->assertJsonPath('message', 'Ligue antes: Estados e cidades. Vendas depende disso.');
         $this->toggle('Territory', true)->assertOk();
-        $this->toggle('Example', true)->assertOk();
+        $this->toggle('ZzSales', true)->assertOk();
         $this->actingAs($this->super)->getJson('/api/v1/options/states?q=rio')->assertOk();
     }
 
