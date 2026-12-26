@@ -1,7 +1,6 @@
 # ADR-029 — Central de notificações e push
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 07. Base: módulo `Notifications` do seadv2
-(simplificado) e o Web Push do seadv2 e do rodaro.
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** decisão da equipe.
 
 ## O demo-base é um guia
 Registrado na mesma rodada: o demo-base é um **guia**, não um pacote como o Laravel Nova.
@@ -11,7 +10,7 @@ Registrado na mesma rodada: o demo-base é um **guia**, não um pacote como o La
 
 ## Respostas da rodada 07
 1. **(a) Central completa:** sino com o número de não lidas, tela "Notificações", catálogo de tipos no código.
-2. **(a) Canais:** no sistema (sempre), e-mail e push. O WhatsApp fica para o projeto que precisar (o seadv2 tem).
+2. **(a) Canais:** no sistema (sempre), e-mail e push. O WhatsApp fica para o projeto que precisar.
 3. **(a) Quem escolhe os canais:** cada tipo vem com os canais padrão do código; cada pessoa liga e desliga o e-mail e
    o push, por tipo, em "Meu perfil". "No sistema" não se desliga.
 4. **(a) Push:** Web Push (VAPID) atrás da porta `PushSender`. Um app nativo ou executável liga outro adaptador.

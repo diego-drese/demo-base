@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import type { SelectOption } from '../types';
 
 /**
- * O select do sistema, estilo select2 (base: UiSelect do rodaro): campo fechado mostrando a escolha (ou as escolhas como
+ * O select do sistema, estilo select2: campo fechado mostrando a escolha (ou as escolhas como
  * etiquetas, com `multiple`) que abre uma lista com busca. Teclado: ↑ ↓ movem, Enter escolhe, Esc fecha, Backspace com a
  * busca vazia tira a última etiqueta. Para lista curta e conhecida (situação, tipo, perfil).
  * Lista grande (cidades, clientes) usa o `UiSelect2`, que busca no servidor e é construído sobre este (modo `remote`).

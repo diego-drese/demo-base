@@ -1,6 +1,5 @@
 /**
  * O contrato da API genérica de telas (apps/api/app/Http/Controllers/Api/V1/Panel/ResourceController.php, ADR-015).
- * Base: api/resources.ts do rodaro.
  */
 import type { CheckboxGroup, SelectOption, TableCell, TableColumn, Tone } from '../types';
 

@@ -9,7 +9,7 @@ import FieldInput from './FieldInput.vue';
 import { fieldWidth, type ActionInfo, type FieldInfo, type Outcome } from './types';
 
 /**
- * O formulário de uma ação (Novo, Editar ou uma ação da tela), desenhado pelo que o servidor descreve (base: rodaro).
+ * O formulário de uma ação (Novo, Editar ou uma ação da tela), desenhado pelo que o servidor descreve.
  * Quem valida é o servidor: os erros caem em cada campo e a recusa do domínio aparece em cima.
  */
 const props = defineProps<{ resource: string; action: ActionInfo; ids: (string | number)[] }>();

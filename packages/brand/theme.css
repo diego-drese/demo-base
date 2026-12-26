@@ -4,7 +4,7 @@
  *   @source '../../../../packages/ui/src';
  *
  * A paleta padrão do Tailwind está DESLIGADA de propósito: só existem as cores semânticas abaixo, para que trocar o
- * tokens.css recolora tudo (white label, como no prospek).
+ * tokens.css recolora tudo (white label).
  */
 @import '@fontsource-variable/manrope';
 @import 'tailwindcss';

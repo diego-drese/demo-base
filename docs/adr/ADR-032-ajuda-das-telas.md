@@ -1,7 +1,6 @@
 # ADR-032 — Ajuda de cada tela e central de ajuda
 
-**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** pedido do Diego ("como fizemos no travacerca"). Base: a ajuda
-do travacerca (que veio do rodaro).
+**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** decisão da equipe.
 
 ## O pedido
 - **Cada tela diz para que serve e como usar**, e a casca já nasce assim.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Panel;
 
 /**
- * O que uma ação responde para a pessoa quando termina (base: rodaro): uma mensagem mostrada junto do registro e,
+ * O que uma ação responde para a pessoa quando termina: uma mensagem mostrada junto do registro e,
  * se for o caso, para onde ir depois, um arquivo para baixar ou uma página para abrir em outra aba.
  */
 final readonly class Outcome

@@ -9,7 +9,7 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 
 /**
- * Um campo de formulário de uma ação ou do cadastro de um Resource (base: rodaro). O servidor descreve e valida; a
+ * Um campo de formulário de uma ação ou do cadastro de um Resource. O servidor descreve e valida; a
  * tela só desenha (FieldInput.vue, com os componentes de @demo-base/ui). Cada tipo vira um componente:
  *
  *   text/email → UiField · mask → UiField com máscara (só dígitos) · textarea/markdown → UiTextarea · richtext → UiRichText

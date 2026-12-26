@@ -20,7 +20,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Clientes do portal (ADR-007/025; oka6: a lista de clientes): a equipe cadastra, bloqueia e destrava quem entra no
+ * Clientes do portal (ADR-007/025): a equipe cadastra, bloqueia e destrava quem entra no
  * portal. Não há cadastro público: o cliente nasce aqui e recebe o link de primeiro acesso.
  * As regras estão em app/Domain/Identity/Actions (SavePortalUser, SetUsersActive).
  *

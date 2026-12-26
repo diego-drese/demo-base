@@ -19,7 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Manda uma notificação (ADR-029; base: Notify do seadv2). Para cada pessoa:
+ * Manda uma notificação (ADR-029). Para cada pessoa:
  * - aparece no sino na hora;
  * - e-mail e push viram entregas: na hora se o tipo é crítico, senão no próximo horário comercial;
  * - canal que a pessoa desligou, sem e-mail ou sem aparelho com push: a entrega fica como "pulada".

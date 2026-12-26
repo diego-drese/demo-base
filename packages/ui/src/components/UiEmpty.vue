@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Estado vazio de uma lista ou área (base: prospek), com ação opcional no slot. */
+/** Estado vazio de uma lista ou área, com ação opcional no slot. */
 defineProps<{ title: string; description?: string }>();
 </script>
 

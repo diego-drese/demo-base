@@ -10,7 +10,7 @@ import type { NavGroup, NavItem } from '@demo-base/ui';
 
 /**
  * Área da plataforma (super administrador, `system.panel`): o que é da instalação, não do negócio do cliente.
- * O projeto ajusta o botão de voltar (ex.: Prospek "Voltar para a empresa", seadv2 "Voltar ao escritório"). As telas
+ * O projeto ajusta o botão de voltar (ex.: "Voltar para a empresa", "Voltar ao escritório"). As telas
  * dela entram no menu sozinhas: todo endereço que começa com /plataforma vai para o menu da plataforma.
  */
 export const PLATFORM = {

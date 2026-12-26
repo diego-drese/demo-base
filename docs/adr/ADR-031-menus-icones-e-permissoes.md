@@ -1,7 +1,7 @@
 # ADR-031 — Ícones nos menus, menus editáveis e permissões sem rota
 
-**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** Diego, rodada 09. Base: ícones do rodaro; "resources" do
-sulradio (`Oka6:AdminRoutes`), corrigindo o defeito de o sync só criar.
+**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** decisão da equipe. O sync cria e também
+atualiza.
 
 ## Respostas da rodada 09 (todas "a")
 1. **Ícones:** um conjunto próprio em SVG (`packages/ui/src/icons.ts`, `UiIcon`), sem biblioteca.
@@ -40,5 +40,5 @@ sulradio (`Oka6:AdminRoutes`), corrigindo o defeito de o sync só criar.
   - `useMenuStore` no `@demo-base/auth`;
   - o evento `RESOURCE_CHANGED_EVENT` faz o menu recarregar depois de editar em Menus;
   - Resource ganhou `creatable()`, para esconder o "Novo" de quem só edita.
-- **Origem** (pedido do Diego ao testar): o sync grava de onde vem cada permissão e cada item de menu (`source`), e as
+- **Origem:** o sync grava de onde vem cada permissão e cada item de menu (`source`), e as
   telas Menus e Permissões mostram a coluna Origem, com filtro.

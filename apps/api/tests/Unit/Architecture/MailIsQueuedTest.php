@@ -9,7 +9,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * E-mail sempre pela fila, nunca dentro da requisição (padrão do seadv2). Controllers e ações não podem
+ * E-mail sempre pela fila, nunca dentro da requisição. Controllers e ações não podem
  * chamar ->send() de e-mail; os e-mails de acesso implementam ShouldQueue. Só os workers (jobs e o canal de e-mail das
  * notificações, que precisa do resultado para registrar a entrega) enviam na hora.
  */

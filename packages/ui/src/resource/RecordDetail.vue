@@ -15,7 +15,7 @@ import type { AuditEntry } from '../types';
 import { normalizeColumns, type ActionInfo, type Detail, type DetailItem, type Outcome } from './types';
 
 /**
- * A ficha de um registro, aberta por cima da lista (base: rodaro): o que ele é (seções do servidor), o que está ligado
+ * A ficha de um registro, aberta por cima da lista: o que ele é (seções do servidor), o que está ligado
  * a ele (tabelas) e o que dá para fazer (ações; cada uma abre o formulário por cima). O resultado fica aqui, junto dele.
  * O slot `extra` recebe o detalhe carregado. Registro auditado, para o super administrador: o Histórico no fim (ADR-022).
  */

@@ -1,6 +1,6 @@
 # ADR-035 — Cache da aplicação: sempre no Redis, por grupos, com limpeza na Plataforma
 
-**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** pedido do Diego ("onde for possível, cache no que é
+**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** decisão da equipe ("onde for possível, cache no que é
 consultado muitas vezes; o super admin pode limpar; cache sempre no Redis, nunca em arquivo ou banco").
 
 ## O pedido

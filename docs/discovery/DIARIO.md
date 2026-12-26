@@ -702,3 +702,12 @@ verdade.
 - API (164), front e lint passaram.
 
 **Próximo passo:** o Luan confere no navegador e o Diego revisa o branch `tema-ouro`; depois, PR para a `homolog`.
+
+## 2026-12-26 — Menções internas fora do que vai para o cliente (pedido do Luan)
+- Saíram do código, dos ADRs e dos guias os nomes de outros projetos e de pessoas. O zip da Base (vendido no Bizu) leva
+  tudo, menos `docs/discovery` e `docs/00-PROPOSTA.md`.
+- As fontes de código para reaproveitar foram do `CLAUDE.md` para `docs/discovery/FONTES.md`.
+- `docs/02-COMPONENTES.md` perdeu a coluna que dizia de qual projeto veio cada componente.
+- Só comentário e texto: o PHP sem comentários é idêntico ao de antes. API (164), front (178), lint e tipos passaram.
+
+**Próximo passo:** o Diego revisa a branch `limpa-mencoes-internas`; depois, PR para a `homolog`.

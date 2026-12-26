@@ -33,7 +33,7 @@ make admin-create EMAIL=fulano@empresa.com.br
 
 ## 4. Repositório
 - Primeiro commit: "Projeto criado a partir do demo-base (<data>)".
-- GitHub, **só com o ok do Diego**: `gh repo create diego-drese/<slug> --private --source . --push`, depois
+- GitHub, **só com o ok de quem pediu o projeto**: `gh repo create <sua-conta>/<slug> --private --source . --push`, depois
   `git push origin main:homolog`.
 - Depois que o primeiro PR rodar o CI: proteger a `homolog` e a `main` (só por PR, CI verde, sem push forçado).
 

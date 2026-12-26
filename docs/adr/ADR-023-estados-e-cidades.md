@@ -1,7 +1,7 @@
 # ADR-023 — Estados e cidades do IBGE
 
 **Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 9. Detalha o ADR-012 ("Estados e cidades do
-IBGE"). Base: `ImportCities` do seadv2.
+IBGE").
 
 ## Decisão
 - **O número de cada estado e cidade é o próprio código do IBGE:** RS = 43, Porto Alegre = 4314902. Os dois primeiros

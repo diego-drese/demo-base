@@ -10,7 +10,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/** Link de acesso (primeiro acesso, esqueci a senha ou entrar sem senha), de uso único. Sempre pela fila (base: seadv2). */
+/** Link de acesso (primeiro acesso, esqueci a senha ou entrar sem senha), de uso único. Sempre pela fila. */
 final class AccessLinkMail extends Mailable implements ShouldQueue
 {
     use Queueable;

@@ -3,7 +3,7 @@ import { computed, useId } from 'vue';
 import { applyMask, digits, documentProblem, type MaskName } from '../utils/masks';
 
 /**
- * Campo de texto padrão: rótulo + campo + erro do servidor, acessível (base: UiField do seadv2).
+ * Campo de texto padrão: rótulo + campo + erro do servidor, acessível.
  * Serve também para data (`type="date"`), data e hora (`type="datetime-local"`), e-mail, número.
  * Com `mask` (cpf, cnpj, cpf_cnpj, phone, cep) mostra formatado e o v-model recebe SÓ OS DÍGITOS; CPF/CNPJ com dígito
  * errado mostram o aviso antes de enviar (o servidor valida de novo).

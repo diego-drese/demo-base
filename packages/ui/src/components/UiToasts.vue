@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useToasts } from '../composables/useToasts';
 
-/** Onde os avisos de `useToasts()` aparecem. Fica UMA vez no App.vue de cada app (base: Toasts do allux). */
+/** Onde os avisos de `useToasts()` aparecem. Fica UMA vez no App.vue de cada app. */
 const toasts = useToasts();
 const tones = {
   success: 'border-success',

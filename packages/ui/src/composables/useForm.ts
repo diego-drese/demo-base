@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import { ApiError } from '@demo-base/api-client';
 
 /**
- * Estado de formulário com validação do servidor (base: seadv2). Os erros 422 caem por campo (`form.error('email')`);
+ * Estado de formulário com validação do servidor. Os erros 422 caem por campo (`form.error('email')`);
  * qualquer outra falha vira `form.message`. Quem valida é o servidor.
  *
  *   const form = useForm({ name: '', email: '' });

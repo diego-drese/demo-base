@@ -1,13 +1,12 @@
 # ADR-028 — Aparência: tema da instalação, modo escuro e tema de cada pessoa
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, rodada 06. Base: "Tema e identidade" do seadv2 e
-"Aparência" do rodaro (com o escuro e a escolha por pessoa).
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** decisão da equipe.
 
 ## Respostas da rodada 06
-1. **(a)** Tela de tema no modelo do rodaro: nome, cores do claro **e** do escuro, temas prontos, prévia ao vivo,
+1. **(a)** Tela de tema: nome, cores do claro **e** do escuro, temas prontos, prévia ao vivo,
    contraste checado, logo e ícone.
 2. **"B, mas só super admin, já vem alguns temas, pode gerar uns 10 temas."**
-   - Leitura: a tela fica no menu do sistema (**Administração → Aparência**), como no seadv2 e no rodaro, mas só o
+   - Leitura: a tela fica no menu do sistema (**Administração → Aparência**), mas só o
      **super administrador** vê e usa (`system.panel`). Nem o Administrador do cliente mexe.
    - A casca já vem com **10 temas prontos**: Azul (padrão), Grafite, Verde, Petróleo, Índigo, Roxo, Rosa, Vinho,
      Terracota e Café. Cada um tem o claro e o escuro.
@@ -40,14 +39,14 @@
   - a logo tem no máximo 800 px e o ícone 256 px;
   - ficam fora do público e são servidos pela API.
   - A logo substitui o "símbolo + nome" na moldura e na tela de entrar; o ícone vira o favicon.
-- **Botão do tema no rodapé do menu** (pedido do Diego, como no rodaro): ao lado do "Sair", mostra o tema atual e
-  alterna Automático → Claro → Escuro a cada clique, nos dois apps.
+- **Botão do tema no rodapé do menu** (ao lado do "Sair", mostra o tema atual e alterna
+  Automático → Claro → Escuro a cada clique), nos dois apps.
 - **Tema de cada pessoa:** `users.theme` e `portal_users.theme` (auto, light, dark), em `PUT /me/preferences`.
   - O app guarda também no navegador. Um script no `index.html` aplica antes de desenhar, sem piscar.
   - A escolha não entra na auditoria.
 - **Auditoria:** salvar a aparência e trocar logo ou ícone ficam registrados.
 
-## Revisão de 2026-12-24: tema Ouro e temas refeitos (pedido do Luan)
+## Revisão de 2026-12-24: tema Ouro e temas refeitos
 - **O padrão passa a ser o Ouro** (preto quente com ouro no escuro, creme com grafite no claro), no lugar do Azul. São
   **11 temas** agora.
 - **Os outros dez foram refeitos.** Antes, só a cor do botão e a de destaque mudavam, sobre o mesmo fundo
@@ -59,8 +58,7 @@
 - **A tela Aparência** mostra cada tema como uma amostra do claro e do escuro, e marca o que está em uso.
 - **Gráficos** (`UiChart`): área em degradê, rosca em tons da cor principal com o total no meio, dica e grade no tema.
   O Início do exemplo ganhou a seção de gráficos nova.
-- Está no branch `tema-ouro`, para o Diego revisar.
-- **O escuro é o padrão** (pedido do Luan, mesma data): quem ainda não escolheu abre no escuro, no lugar do automático.
+- **O escuro é o padrão**: quem ainda não escolheu abre no escuro, no lugar do automático.
   O automático continua existindo para quem o escolher. Quem já tinha "auto" gravado continua com ele.
 - **A marca sem logo enviada é desenhada pelo tema** (símbolo com a inicial + nome em texto), para se ler no claro e no
   escuro. A tela de entrar ganhou a marca no centro e o segundo caminho ("Receber um link por e-mail") como botão.

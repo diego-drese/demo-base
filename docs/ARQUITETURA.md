@@ -140,11 +140,11 @@ docs/         Esta documentação.
   - O perfil Administrador é do cliente: cuida de usuários e perfis, mas não vê a plataforma.
 
 ## Área da plataforma (módulo System, ADR-024/027)
-- **Uma área com menu próprio**, como no seadv2:
+- **Uma área com menu próprio**:
   - no menu do sistema, só o atalho **Plataforma** no rodapé, e só para super administrador;
   - em `/plataforma/...` o menu troca inteiro e ganha no topo o botão **Voltar para o sistema**;
-  - o texto e o destino do botão ficam em `PLATFORM.back`, no `apps/web/src/nav.ts`. Cada projeto ajusta (Prospek:
-    "Voltar para a empresa"; seadv2: "Voltar ao escritório").
+  - o texto e o destino do botão ficam em `PLATFORM.back`, no `apps/web/src/nav.ts`. Cada projeto ajusta (ex.:
+    "Voltar para a empresa", "Voltar ao escritório").
 - **As telas da plataforma:**
   - **Saúde**: banco, Redis, fila, tarefas com erro, agendador, disco e backup, com OK / Atenção / Problema; as
     informações da instalação; os atalhos para o Horizon e o Pulse.
@@ -271,7 +271,7 @@ docs/         Esta documentação.
   - cada documento tem nome, endereço público, para qual front vale e se o aceite é obrigatório ou informativo;
   - **os fronts ficam em `config/terms.php`** (hoje Equipe e Portal, mais "Todos"). Cada app se identifica pelo
     cabeçalho `X-Front` (`setFront()` do `@demo-base/api-client`);
-  - rascunhos de exemplo (modelos do prospek) pelo `make terms-seed`, um "Termos de uso" por front e uma "Política de
+  - rascunhos de exemplo pelo `make terms-seed`, um "Termos de uso" por front e uma "Política de
     privacidade" para Todos;
   - o texto fica nas versões, **em Markdown**: o rascunho se edita; **publicar congela** e vale na hora;
   - a API entrega o HTML com formatação mínima (títulos, negrito, itálico, listas, citação) e o Markdown original.
@@ -311,7 +311,7 @@ docs/         Esta documentação.
 
 ## API: construída por domínios
 Toda regra de negócio mora num **módulo de domínio** (`app/Domain/<Modulo>`). HTTP, telas, comandos e jobs só recebem,
-validam o formato e **chamam o domínio**. É o padrão do rodaro e do seadv2.
+validam o formato e **chamam o domínio**.
 
 ```
 apps/api/app/
@@ -388,7 +388,7 @@ O front tem uma tela só (`ResourceScreen`, do `@demo-base/ui`) que desenha qual
 | `GET /api/v1/options/{fonte}?q=&limit=10` e `?ids[]=` | opções do select2 (no máximo 50 por vez) |
 
 Telas que não cabem no molde (painel, perfil, gráficos) são `.vue` escritas à mão com os componentes padrão.
-Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
+Formulário em etapas (Wizard) não está na casca.
 - Erros sempre em JSON em `/api/*`. Validação devolve 422 com `errors` por campo, que o `http.ts` transforma em `ApiError`.
 - `/up` só responde 200 com MySQL e Redis acessíveis.
 - **O cache só desserializa as classes listadas** em `config/cache.php` (`serializable_classes`: o Laravel 13 bloqueia
@@ -406,8 +406,8 @@ Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
   - Vale na hora para os dois apps e os e-mails (`GET /api/v1/brand` e `/api/v1/brand/tokens.css`, públicos; o
     `loadBrand()` aplica).
   - O `packages/brand/tokens.css` é o padrão até a API responder.
-- **Claro / escuro / automático** por pessoa: no botão do rodapé do menu, ao lado do "Sair" (alterna a cada clique,
-  como no rodaro), ou em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
+- **Claro / escuro / automático** por pessoa: no botão do rodapé do menu, ao lado do "Sair" (alterna a cada clique),
+  ou em "Meu perfil" (`PUT /me/preferences`). Fica na pessoa e no navegador;
   o `index.html` aplica antes de desenhar.
 
 ## Ambiente de desenvolvimento
@@ -436,7 +436,7 @@ Como funciona:
   mesmo estágio (trocar o ENTRYPOINT zera o CMD herdado).
 - Por quê: o PHP e o Node não recolhem processos órfãos. Cada órfão (um `runInBackground` do agendador, um `&` num
   comando, um processo morto por tempo) vira zumbi; eles se acumulam até o container não conseguir criar processo
-  (`Cannot fork`) e toda tarefa falhar. Foi o que aconteceu no Prospek: 9.251 zumbis em duas semanas.
+  (`Cannot fork`) e toda tarefa falhar. Num sistema em produção, foram 9.251 zumbis em duas semanas.
 - Vale também para a imagem de produção de cada projeto. Como conferir: receita "Conferir processos zumbis".
 
 ## Branches e CI

@@ -23,7 +23,7 @@ vi.mock('@demo-base/api-client', async (original) => ({
       };
     }
     if (path.startsWith('/system/modules/')) return { data: { message: 'Pronto.' } };
-    if (path === '/auth/me') return { data: { user: { id: 1, name: 'Diego', email: 'd@x.com', avatar: null, home_path: null, is_superadmin: true }, role: null, permissions: ['*'], mfa: { required: false, enabled: false, passed: true }, product: { name: 'X' }, modules: ['identity'] } };
+    if (path === '/auth/me') return { data: { user: { id: 1, name: 'Davi', email: 'd@x.com', avatar: null, home_path: null, is_superadmin: true }, role: null, permissions: ['*'], mfa: { required: false, enabled: false, passed: true }, product: { name: 'X' }, modules: ['identity'] } };
     if (path === '/me/menu') return { data: { main: [], platform: [] } };
     if (path === '/system/status') {
       return {

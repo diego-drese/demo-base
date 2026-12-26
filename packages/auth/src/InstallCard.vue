@@ -6,7 +6,7 @@ import { canInstall, install, isAndroid, isInstalled, isIos, showInviteAgain } f
 import { useSessionStore } from './session';
 
 /**
- * Meu perfil → "App no celular e no computador" (ADR-034; base: InstallCard do travacerca), nos dois apps: se este
+ * Meu perfil → "App no celular e no computador" (ADR-034), nos dois apps: se este
  * aparelho já tem o app, o botão do navegador para instalar (Chrome/Edge) ou os passos de cada aparelho.
  * "Mostrar o convite de novo" esquece o "Agora não" do convite (InstallInvite).
  */

@@ -1,5 +1,5 @@
 /**
- * Claro, escuro ou automático (segue o aparelho), escolhido por cada pessoa (ADR-028; base: theme.ts do rodaro).
+ * Claro, escuro ou automático (segue o aparelho), escolhido por cada pessoa (ADR-028).
  * Quem ainda não escolheu fica no escuro (DEFAULT_THEME); o automático só vale para quem o escolheu.
  * As cores dos dois temas vêm da instalação (Administração → Aparência); aqui só se escolhe qual vale, pelo atributo
  * data-theme do <html>. Fica no navegador (o index.html aplica antes de desenhar) e na pessoa (segue para outro

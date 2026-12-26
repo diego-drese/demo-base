@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 /**
  * Abre a sessão de quem já foi conferido (por senha ou por link): sessão do Laravel renovada (evita sequestro de
  * sessão), a sessão do aparelho e a data do último acesso. Aparelho novo para quem já tinha entrado de outro: a
- * notificação "security.new_device" com "Não fui eu" (link de uso único, 7 dias), como no seadv2.
+ * notificação "security.new_device" com "Não fui eu" (link de uso único, 7 dias).
  */
 final class LogIn
 {

@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
- * Links de uso único (base: LoginLinks do seadv2): token aleatório de 64 caracteres, só o sha256 no banco, validade
+ * Links de uso único: token aleatório de 64 caracteres, só o sha256 no banco, validade
  * curta e consumo atômico. O login só acontece DEPOIS de conferir validade e uso.
  */
 final class LoginLinks

@@ -4,7 +4,7 @@ import type { RouteLocationRaw } from 'vue-router';
 import type { Tone } from '../types';
 
 /**
- * Um número que pede atenção, com atalho para a lista de quem é (base: UiStatCard do rodaro). O link leva os filtros na
+ * Um número que pede atenção, com atalho para a lista de quem é. O link leva os filtros na
  * URL, então clicar abre a lista já filtrada. Com `count` 0 o cartão fica neutro. O tamanho do valor acompanha a largura
  * do cartão, para um valor em dinheiro não ser cortado.
  */

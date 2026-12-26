@@ -1,5 +1,5 @@
 /**
- * Os ícones do menu e das telas (ADR-031; base: o AppShell do rodaro). Traço fino em 24×24, sem biblioteca: cada um é o
+ * Os ícones do menu e das telas (ADR-031). Traço fino em 24×24, sem biblioteca: cada um é o
  * `d` de um <path>. O nome é o que o código declara (Resource::icon(), MenuEntry, config/menu.php) e o que a tela
  * Plataforma → Menus oferece na grade. Ícone novo = uma linha aqui. Nome desconhecido mostra "list".
  */

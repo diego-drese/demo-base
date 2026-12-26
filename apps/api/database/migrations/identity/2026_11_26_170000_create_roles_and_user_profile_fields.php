@@ -37,7 +37,7 @@ return new class extends Migration
 
         Schema::table('users', function (Blueprint $table): void {
             $table->foreignId('role_id')->nullable()->after('password')->constrained('roles')->nullOnDelete();
-            // Para onde a pessoa vai ao entrar (oka6: resource_default_id). Nulo = Início.
+            // Para onde a pessoa vai ao entrar. Nulo = Início.
             $table->string('home_path')->nullable()->after('role_id');
             // Foto: o arquivo fica no disco AVATARS_DISK; aqui só quando mudou (para o navegador não usar a antiga).
             $table->timestamp('avatar_updated_at')->nullable()->after('home_path');

@@ -2,7 +2,7 @@
 import { UiIcon } from '@demo-base/ui';
 import { useSessionStore } from './session';
 
-/** Os passos para instalar no iPhone/iPad (ADR-034; base: travacerca). Lá não há botão: é pelo Safari. */
+/** Os passos para instalar no iPhone/iPad (ADR-034). Lá não há botão: é pelo Safari. */
 const session = useSessionStore();
 </script>
 

@@ -26,7 +26,7 @@ interface ViaCep {
 }
 
 /**
- * Endereço de um CEP pelo ViaCEP, direto do navegador da pessoa (base: usePostalCode do rodaro). Só o CEP sai daqui.
+ * Endereço de um CEP pelo ViaCEP, direto do navegador da pessoa. Só o CEP sai daqui.
  * Fora do ar ou CEP inexistente → null (a pessoa digita o endereço).
  */
 export async function lookupPostalCode(postalCode: string): Promise<Address | null> {

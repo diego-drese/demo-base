@@ -2,7 +2,7 @@ import { reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 /**
- * Filtros na URL (base: prospek): sobrevivem ao F5 e o link pode ser compartilhado.
+ * Filtros na URL: sobrevivem ao F5 e o link pode ser compartilhado.
  *
  *   const query = useUrlQuery({ busca: '', situacao: 'ativos' });
  *   query.set({ busca: 'ana' });          // troca a URL

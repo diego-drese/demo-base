@@ -11,7 +11,7 @@ use DomainException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Atualiza estados e cidades pelo código do IBGE (base: ImportCities do seadv2): cria o que é novo e atualiza nome,
+ * Atualiza estados e cidades pelo código do IBGE: cria o que é novo e atualiza nome,
  * sigla e região do que já existe. Nada é apagado: um município que sumisse da fonte continua valendo nos cadastros.
  */
 final class SyncPlaces

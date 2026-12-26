@@ -1,6 +1,6 @@
 # ADR-017 — Entrar e sair: senha, ou um link de uso único para todo o resto
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 4, no modelo do seadv2 (ADR-070 de lá).
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 4.
 Detalha os ADR-006 e ADR-008.
 
 ## Decisão
@@ -28,7 +28,7 @@ Detalha os ADR-006 e ADR-008.
   vale 24 horas e também aparece no terminal. O perfil Administrador é ligado a ela no bloco 6.
 - **O `User` mora no módulo `Identity`** (`app/Domain/Identity/Models/User`), como manda o ADR-016. O
   `App\Models` padrão do Laravel deixou de existir.
-- **Traduções do Laravel em português** (`lang/pt_BR`, do seadv2): as mensagens de validação chegam prontas para a tela.
+- **Traduções do Laravel em português** (`lang/pt_BR`): as mensagens de validação chegam prontas para a tela.
 
 ## Fica para depois
 - MFA, sessões por dispositivo e o aviso de dispositivo novo com "Não fui eu": bloco 7.

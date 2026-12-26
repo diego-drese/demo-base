@@ -1,12 +1,11 @@
 # ADR-013 — Sem imagens no Docker Hub; como um projeto novo nasce do demo-base
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, durante o bloco 1. Revê o ADR-003 (imagens por front) e
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** decisão da equipe, durante o bloco 1. Revê o ADR-003 (imagens por front) e
 o ADR-008 (repositório).
 
 ## Sem imagens
 - O CI do base **só testa** (API em MySQL real + fronts). Ele não gera nem publica imagens no Docker Hub.
-- O base não traz Dockerfile de produção. Cada projeto decide como empacotar e publicar quando for para produção. As
-  referências prontas são o allux (`infra/docker/prod` e `infra/docker/web`) e o seadv2.
+- O base não traz Dockerfile de produção. Cada projeto decide como empacotar e publicar quando for para produção.
 - O proxy dos fronts (ADR-008) continua: no dev é o Vite; em produção, é o que o projeto escolher (Caddy, Nginx, NPM).
 
 ## O que vai para um projeto novo

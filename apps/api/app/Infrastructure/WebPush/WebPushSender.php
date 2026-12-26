@@ -10,7 +10,7 @@ use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 
 /**
- * Push pelo navegador (Web Push com VAPID, pacote minishlink/web-push; o mesmo do seadv2 e do rodaro). Funciona no
+ * Push pelo navegador (Web Push com VAPID, pacote minishlink/web-push). Funciona no
  * computador e no celular com o site "instalado". Sem as chaves VAPID no .env, fica desligado.
  */
 final class WebPushSender implements PushSender

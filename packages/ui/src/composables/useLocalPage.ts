@@ -1,7 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
 
 /**
- * Paginação local (base: seadv2): tudo vem de uma vez e a tela mostra de N em N. Mudou o tamanho da página, volta para
+ * Paginação local: tudo vem de uma vez e a tela mostra de N em N. Mudou o tamanho da página, volta para
  * a primeira. Use com `UiPagination`. Lista grande (milhares) é paginada no servidor (padrão Resource).
  */
 export function useLocalPage<T>(rows: Ref<T[]>, initialSize = 25) {

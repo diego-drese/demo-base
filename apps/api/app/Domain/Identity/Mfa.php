@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 
 /**
- * Verificação em duas etapas por código do aplicativo autenticador (TOTP; base: seadv2). Obrigatória para o super
+ * Verificação em duas etapas por código do aplicativo autenticador (TOTP). Obrigatória para o super
  * administrador (ADR-019) e para quem tem um perfil que "exige MFA"; opcional para os outros. O segredo fica cifrado e
  * os 8 códigos de recuperação, só o hash (cada um vale uma vez).
  */

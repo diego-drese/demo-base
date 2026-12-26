@@ -1,6 +1,6 @@
 # ADR-033 — Datas e fusos: banco em UTC, a aplicação mostra no fuso de quem usa
 
-**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** pergunta do Diego ("o banco é UTC, certo?") e rodada 10.
+**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** decisão da equipe ("o banco é UTC, certo?").
 **Substitui** a correção de fuso do ADR-025 (a conexão do MySQL no horário de Brasília).
 
 ## O pedido

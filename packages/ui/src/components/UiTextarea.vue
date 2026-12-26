@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue';
 
-/** Texto longo sem formatação (base: prospek). Para texto com negrito, listas e títulos, use o `UiRichText`. */
+/** Texto longo sem formatação. Para texto com negrito, listas e títulos, use o `UiRichText`. */
 defineProps<{ label: string; error?: string; hint?: string; rows?: number; required?: boolean; placeholder?: string; /** Letra de código (Markdown). */ monospace?: boolean }>();
 const model = defineModel<string | null>();
 const id = useId();

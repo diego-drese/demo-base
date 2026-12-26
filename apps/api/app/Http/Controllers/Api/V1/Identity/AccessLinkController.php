@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Primeiro acesso, esqueci a senha e entrar sem senha, pelo mesmo caminho (base: seadv2): o link de uso único por
+ * Primeiro acesso, esqueci a senha e entrar sem senha, pelo mesmo caminho: o link de uso único por
  * e-mail abre a tela de definir a senha. Pedido para e-mail inexistente responde igual (não revela quem existe).
  */
 final class AccessLinkController

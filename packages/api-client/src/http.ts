@@ -1,7 +1,7 @@
 /**
  * A única forma de um front falar com a API: mesmo endereço (o Caddy/Vite do front encaminha /api), JSON, cookie de
  * sessão do Laravel (Sanctum) e o cookie XSRF-TOKEN devolvido em toda requisição que altera algo. Nenhum token fica no
- * localStorage. Mesmo arquivo de seadv2, prospek e rodaro (ADR-003/004).
+ * localStorage (ADR-003/004).
  */
 export const API = '/api/v1';
 

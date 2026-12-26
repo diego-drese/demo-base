@@ -24,7 +24,7 @@ import { useSessionStore, type Me } from '../session';
 import { THEME_OPTIONS, type ThemeChoice } from '../theme';
 
 /**
- * Meu perfil (oka6: authProfile): nome e foto, senha, aparência (claro/escuro), verificação em duas etapas e os
+ * Meu perfil: nome e foto, senha, aparência (claro/escuro), verificação em duas etapas e os
  * aparelhos com sessão aberta.
  * E-mail, perfil e situação só a empresa muda (equipe: Administração → Usuários; cliente: Clientes do portal).
  */

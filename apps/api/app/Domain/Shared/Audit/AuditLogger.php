@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Porta única da auditoria (ADR-022; base: seadv2). Grava quem (pessoa ou sistema), de onde (origem, IP, navegador),
+ * Porta única da auditoria (ADR-022). Grava quem (pessoa ou sistema), de onde (origem, IP, navegador),
  * o quê (ação + registro com nome) e antes → depois.
  * - Chaves sensíveis (senha, segredo, token...) viram "[oculto]"; textos longos são encurtados.
  * - Falha na auditoria não derruba a ação: vai para o log.

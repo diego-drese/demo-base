@@ -2,7 +2,7 @@
 
 **Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 10. Detalha o ADR-019 (painel só do super
 administrador) e revê a parte "Operação" do ADR-012: não há menu "Operação" nem permissões `operations.*`/`backups.manage`.
-Tudo é `system.panel`. Base: `BackupController` do rodaro.
+Tudo é `system.panel`.
 
 ## Sistema → Saúde (`/sistema/saude`)
 - **Verificações**, cada uma com OK / Atenção / Problema e uma frase para a pessoa:

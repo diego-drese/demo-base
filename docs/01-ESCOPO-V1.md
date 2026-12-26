@@ -1,7 +1,6 @@
 # 01 — Escopo da v1 (a casca) — FECHADO
 
-Decisões: ADR-009 a ADR-012. Referência de funcionalidade: `oka6/admin` do sulradio. Referência de código: seadv2,
-rodaro e prospek. Instalação de **um cliente só**. Dois apps: `apps/web` (equipe) e `apps/portal` (cliente).
+Decisões: ADR-009 a ADR-012. Instalação de **um cliente só**. Dois apps: `apps/web` (equipe) e `apps/portal` (cliente).
 A ordem abaixo é a de construção. Cada bloco termina com:
 - testes (PHPUnit em MySQL + Vitest);
 - a receita em `docs/PADROES.md`;
@@ -26,25 +25,25 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Cadastro pronto (Novo/Editar/Excluir), filtros visíveis, ordenação, fontes de opções e exportar CSV/XLSX (ADR-015).
 - No front, `ResourceScreen`/`RecordDetail`/`ActionForm`/`FieldInput` em `@demo-base/ui`.
 - **API por domínios** (ADR-016): `app/Domain/<Modulo>`, `make module`, `ModuleBoundaryTest`, primeiro módulo `System`.
-- O `Wizard` ficou de fora (o rodaro tem pronto).
+- O `Wizard` ficou de fora.
 
-## 4. Entrar e sair — oka6: Auth — FEITO (2026-11-26, ADR-017)
+## 4. Entrar e sair — FEITO (2026-11-26, ADR-017)
 - Login, logout, esqueci/redefinir senha.
 - Link de acesso por e-mail (também é o primeiro acesso).
 - Regra de senha configurável.
 
-## 5. Usuários (Resource) — oka6: Users — FEITO (2026-11-26, ADR-018)
+## 5. Usuários (Resource) — FEITO (2026-11-26, ADR-018)
 - Nome, e-mail, foto, perfil, página inicial, ativo.
 - Enviar e reenviar acesso, desativar/reativar. (Encerrar sessões → bloco 7.)
 - Trouxe do bloco 6 o mínimo de perfis: a tabela, o Administrador e o vínculo da pessoa.
 
-## 6. Perfis e permissões (Resource) — oka6: Profiles + Resources — FEITO (2026-11-26, ADR-020)
+## 6. Perfis e permissões (Resource) — FEITO (2026-11-26, ADR-020)
 - **Super administrador (ADR-019):** flag `is_superadmin`, `make superadmin NAME= EMAIL=`, campo na tela de Usuários só para super admin.
 - Permissões agrupadas, sincronizadas das rotas (`permissions:sync`).
 - "Exige MFA" por perfil. O Administrador é perfil de sistema.
 - Menu por permissão, páginas 403 e 404.
 
-## 7. Meu perfil (Vue) — oka6: authProfile — FEITO (2026-11-26, ADR-021)
+## 7. Meu perfil (Vue) — FEITO (2026-11-26, ADR-021)
 - MFA **obrigatório** para super administrador, configurado já no primeiro acesso (ADR-019).
 - Nome, foto, senha.
 - MFA opcional/obrigatório, com códigos de recuperação.

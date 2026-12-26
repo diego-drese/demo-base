@@ -1,15 +1,15 @@
 # ADR-010 — Sem multi-empresa, com auditoria, permissões vindas das rotas
 
-**Status:** ACEITA; Horizon, Pulse e auditoria passaram a ser do super administrador (ADR-019) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 04. Revoga o ADR-002 e revê os ADR-003, 007, 008 e 009.
+**Status:** ACEITA; Horizon, Pulse e auditoria passaram a ser do super administrador (ADR-019) · **Data:** 2026-11-26 · **Origem:** decisão da equipe. Revoga o ADR-002 e revê os ADR-003, 007, 008 e 009.
 Resolve a OD-11 e a OD-12.
 
 ## Sem multi-empresa
-"Não faz sentido isso em uma casca. O oka6 não tinha. Isso é regra de negócio, vem depois."
+"Não faz sentido isso em uma casca. Isso é regra de negócio, vem depois."
 - Não há `companies`, `memberships`, `company_id`, `company_domains` nem troca de empresa. A instalação é de um cliente só.
 - **Sem `apps/admin`.** O base tem dois apps:
   - `apps/web`: equipe;
   - `apps/portal`: o cliente do meu cliente (ADR-007 continua: tabela e guard próprios).
-- **Administrador = perfil de sistema**, como o perfil root do oka6: recebe sozinho toda permissão nova e não pode ser
+- **Administrador = perfil de sistema**: recebe sozinho toda permissão nova e não pode ser
   apagado nem perder permissões. Sempre resta pelo menos um usuário ativo com ele (o último não pode ser desativado).
   O primeiro é criado por `make admin-create EMAIL=...`.
 - Portal: sem descoberta de empresa pelo domínio. O Google do portal liga e desliga só pelo `.env`.
@@ -31,11 +31,11 @@ Entram:
 
 Telas:
 - **Auditoria**, com filtro por pessoa, ação, período e registro;
-- componente **Histórico** na ficha de cada registro. Base: `AuditHistory`/`AuditChanges` do seadv2.
+- componente **Histórico** na ficha de cada registro.
 
 Permissão: `audit.view`. Campos sensíveis (senha, segredo do MFA, tokens) nunca entram no registro.
 
-## Permissões vêm das rotas, como no oka6 (OD-11 → a)
+## Permissões vêm das rotas (OD-11 → a)
 - Cada rota protegida declara a permissão, o grupo e o rótulo:
   `->permission('users.manage', group: 'Administração', label: 'Usuários')`. O macro aplica o `can:` na rota.
 - `php artisan permissions:sync` lê as rotas e grava a tabela `permissions` (nome, grupo, rótulo). Roda no `migrate` do

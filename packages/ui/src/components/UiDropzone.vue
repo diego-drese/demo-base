@@ -12,7 +12,7 @@ export interface DropItem {
 }
 
 /**
- * Área de envio de arquivos (base: UiDropzone do seadv2): arrastar e soltar (ou clicar), vários arquivos, cada
+ * Área de envio de arquivos: arrastar e soltar (ou clicar), vários arquivos, cada
  * um com nome, tamanho, barra de progresso e situação. Quem usa faz o envio de cada arquivo (`send`) e informa o progresso.
  */
 const props = withDefaults(defineProps<{

@@ -1,7 +1,7 @@
 # ADR-022 — Auditoria
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 8, no modelo do seadv2 (ADR-088 de lá),
-simplificado. Detalha o ADR-010 (o que entra) e o ADR-019 (só o super administrador vê).
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 8.
+Detalha o ADR-010 (o que entra) e o ADR-019 (só o super administrador vê).
 
 ## O que fica registrado
 Cada evento guarda:
@@ -29,7 +29,7 @@ porque muda a cada login.
 - Falha ao gravar a auditoria não derruba a ação: vai para o log.
 - Os rótulos (ações, tipos, campos, valores) ficam em `config/audit.php`.
 
-**Mais simples que o seadv2:** sem hash por linha nem `audit:verify`, sem gatilho no banco, sem id de correlação. O
+**Simples de propósito:** sem hash por linha nem `audit:verify`, sem gatilho no banco, sem id de correlação. O
 projeto que precisar de trilha à prova de adulteração acrescenta.
 
 ## Onde se vê (só super administrador, habilidade `system.panel`)

@@ -9,7 +9,7 @@ use App\Domain\Terms\Fronts;
 use App\Domain\Terms\Models\TermDocument;
 
 /**
- * Cria os rascunhos de exemplo (ADR-030; modelos do prospek em resources/terms) de acordo com os fronts de
+ * Cria os rascunhos de exemplo (ADR-030; modelos em resources/terms) de acordo com os fronts de
  * config/terms.php: um "Termos de uso" por front e uma "Política de privacidade" para todos. Só cria o que falta (pelo
  * endereço público), então pode rodar de novo depois de acrescentar um front. Nada é publicado.
  */

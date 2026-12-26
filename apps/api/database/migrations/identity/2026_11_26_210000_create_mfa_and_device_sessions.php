@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** MFA (TOTP) e sessões por dispositivo (bloco 7, base: seadv2). */
+/** MFA (TOTP) e sessões por dispositivo (bloco 7). */
 return new class extends Migration
 {
     public function up(): void

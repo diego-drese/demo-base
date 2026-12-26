@@ -9,8 +9,7 @@ use DOMElement;
 use DOMNode;
 
 /**
- * Formatted text typed in the panel's visual editor (UiRichText,
- * base: rodaro): only text formatting survives — paragraphs, bold, italic,
+ * Formatted text typed in the panel's visual editor (UiRichText): only text formatting survives — paragraphs, bold, italic,
  * underline, titles, lists, quotes, lines. Any other tag is removed (its text
  * kept; script/style dropped with their content) and every attribute goes
  * (no on*, no style, no links), so it is safe to render in a PDF or a page.

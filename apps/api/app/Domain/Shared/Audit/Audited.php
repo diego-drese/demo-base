@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Grava na auditoria criar, alterar (antes → depois, só o que mudou), apagar e restaurar o registro (ADR-022; base:
- * seadv2). Basta `use Audited;` no model.
+ * Grava na auditoria criar, alterar (antes → depois, só o que mudou), apagar e restaurar o registro (ADR-022).
+ * Basta `use Audited;` no model.
  *
  * O model pode declarar:
  * - `protected array $auditIgnored = ['views']`: colunas que mudam sozinhas e não interessam;

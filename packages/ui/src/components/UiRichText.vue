@@ -5,7 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 
 /**
- * Visual text editor (base: rodaro):
+ * Visual text editor:
  * bold, italic, underline, titles, lists, quote, line. Only these tags leave
  * it, and the server cleans again on save (App\Support\SafeHtml).
  */

@@ -439,7 +439,7 @@ Erro de validação (422) vira `ApiError`: `error.errors.campo` traz as mensagen
    import { UiButton, UiCard, UiField, useForm } from '@demo-base/ui';
    </script>
    ```
-A lista completa, para que serve cada um e de onde veio: `docs/02-COMPONENTES.md`.
+A lista completa, e para que serve cada um: `docs/02-COMPONENTES.md`.
 
 ## Montar um formulário
 ```vue

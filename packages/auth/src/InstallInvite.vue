@@ -8,7 +8,7 @@ import { enablePush, pushOffer } from './push';
 import { useSessionStore } from './session';
 
 /**
- * O convite "Instale o app" (ADR-034; base: InstallInvite do travacerca): um cartão no rodapé, alguns segundos depois
+ * O convite "Instale o app" (ADR-034): um cartão no rodapé, alguns segundos depois
  * de a tela abrir. Nunca o pedido do navegador direto. Mostra o que este aparelho pode fazer:
  * - Chrome/Edge com instalação: "Instalar";
  * - iPhone/iPad fora do app: "Como instalar" (os passos);
