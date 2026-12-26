@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadBrand } from './brand';
 import { useSessionStore } from './session';
-import { applyTheme, currentTheme, THEME_STORAGE_KEY } from './theme';
+import { applyTheme, currentTheme, DEFAULT_THEME, initialTheme, THEME_STORAGE_KEY } from './theme';
 
 /** ADR-028: o tema de cada pessoa e a aparência da instalação. */
 describe('tema e aparência', () => {
@@ -22,6 +22,14 @@ describe('tema e aparência', () => {
     applyTheme('auto');
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(currentTheme()).toBe('auto');
+  });
+
+  it('quem ainda não escolheu abre no escuro; o automático só vale para quem o escolheu', () => {
+    expect(DEFAULT_THEME).toBe('dark');
+    expect(initialTheme(null)).toBe('dark');
+    expect(initialTheme('qualquer coisa')).toBe('dark');
+    expect(initialTheme('auto')).toBe('auto');
+    expect(initialTheme('light')).toBe('light');
   });
 
   it('a sessão aplica o tema que a pessoa escolheu em outro aparelho', () => {

@@ -401,7 +401,7 @@ Formulário em etapas (Wizard) não está na casca; o rodaro tem pronto.
 - A paleta padrão do Tailwind está desligada. Só existem cores semânticas: `bg-page`, `bg-surface`, `text-primary`,
   `text-secondary`, `border-default`, `bg-action text-on-action`, `text-danger`...
 - **Aparência (ADR-028):**
-  - Administração → Aparência, só para o super administrador: nome, 10 temas prontos (claro + escuro), cores
+  - Administração → Aparência, só para o super administrador: nome, 11 temas prontos (claro + escuro; o padrão é o Ouro), cores
     ajustáveis com contraste conferido, logo e ícone.
   - Vale na hora para os dois apps e os e-mails (`GET /api/v1/brand` e `/api/v1/brand/tokens.css`, públicos; o
     `loadBrand()` aplica).

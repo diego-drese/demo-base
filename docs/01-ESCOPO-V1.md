@@ -80,7 +80,7 @@ A ordem abaixo é a de construção. Cada bloco termina com:
 - Gerar o `make docs-bundle` final para o ChatGPT. Criar um projeto de teste com `make new-project` e rodar `make test` nele.
 
 ## 14. Aparência — FEITO (2026-11-26, ADR-028)
-- Administração → Aparência (só super administrador): nome, 10 temas prontos com claro e escuro, cores com contraste
+- Administração → Aparência (só super administrador): nome, 11 temas prontos com claro e escuro, cores com contraste
   conferido, logo e ícone; vale para os dois apps e os e-mails.
 - Claro / escuro / automático por pessoa em "Meu perfil".
 

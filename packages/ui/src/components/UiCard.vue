@@ -4,7 +4,7 @@ defineProps<{ title?: string; description?: string }>();
 </script>
 
 <template>
-  <section class="rounded-lg border border-default bg-surface">
+  <section class="finish-surface rounded-lg border border-default bg-surface">
     <header v-if="title || $slots.actions" class="flex flex-wrap items-start justify-between gap-3 border-b border-default px-5 py-4">
       <div>
         <h2 v-if="title" class="font-bold">{{ title }}</h2>

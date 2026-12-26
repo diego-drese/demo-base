@@ -49,6 +49,9 @@ return [
         'system.cache_cleared' => 'Limpou o cache',
         'system.module_enabled' => 'Ligou um módulo',
         'system.module_disabled' => 'Desligou um módulo',
+        'system.appearance_saved' => 'Alterou a aparência',
+        'system.brand_file_saved' => 'Enviou a logo ou o ícone',
+        'system.brand_file_removed' => 'Tirou a logo ou o ícone',
     ],
 
     // Nomes dos campos no antes → depois.

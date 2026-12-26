@@ -6,8 +6,9 @@ import { UiAlert, UiButton, UiCard, UiField, UiPageHeader, UiSpinner, useForm, u
 
 /**
  * Administração → Aparência (ADR-028; base: seadv2 "Tema e identidade" e rodaro "Aparência"). Só super administrador.
- * - 10 temas prontos (claro + escuro) para começar; cada cor pode ser ajustada.
- * - Prévia ao vivo; o contraste é conferido pela API ao salvar (uma marca nunca deixa o sistema ilegível).
+ * - Temas prontos (claro + escuro) para começar, cada um mostrado numa amostra dos dois; cada cor pode ser ajustada.
+ * - Prévia ao vivo, na forma da tela de entrar; o contraste é conferido pela API ao salvar (uma marca nunca deixa o
+ *   sistema ilegível).
  * - Nome, logo e ícone. Vale na hora para o app da equipe, o portal e os e-mails, sem novo deploy.
  */
 type Colors = Record<string, string>;
@@ -23,7 +24,8 @@ interface Appearance {
 
 const data = ref<Appearance | null>(null);
 const loadError = ref<string | null>(null);
-const mode = ref<'light' | 'dark'>('light');
+/** Qual dos dois temas está sendo editado. Abre no escuro, que é o padrão de quem ainda não escolheu. */
+const mode = ref<'light' | 'dark'>('dark');
 const form = useForm({ product_name: '', preset: null as string | null, colors: {} as Colors, dark_colors: {} as Colors });
 const toasts = useToasts();
 const fileError = ref<string | null>(null);
@@ -129,23 +131,34 @@ async function removeFile(kind: 'logo' | 'icon'): Promise<void> {
       </UiCard>
 
       <UiCard title="Temas prontos" description="Escolha um para começar; depois ajuste as cores, se quiser. Cada um tem o claro e o escuro.">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-test="presets">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-test="presets">
           <button
             v-for="(preset, key) in data.presets"
             :key="key"
             type="button"
-            class="rounded-lg border p-3 text-left text-sm font-semibold hover:bg-elevated"
+            class="overflow-hidden rounded-lg border text-left text-sm font-semibold transition hover:-translate-y-0.5"
             :class="form.data.preset === key ? 'border-action ring-2 ring-action/30' : 'border-default'"
             :data-test="`preset-${key}`"
+            :aria-pressed="form.data.preset === key"
             @click="applyPreset(String(key))"
           >
-            <span class="mb-2 flex gap-1" aria-hidden="true">
-              <span class="size-5 rounded" :style="{ background: preset.tokens.action_primary }" />
-              <span class="size-5 rounded" :style="{ background: preset.tokens.brand_accent }" />
-              <span class="size-5 rounded border border-default" :style="{ background: preset.dark_tokens.background_page }" />
-              <span class="size-5 rounded" :style="{ background: preset.dark_tokens.action_primary }" />
+            <!-- Amostra: metade no claro, metade no escuro, cada uma com um cartão, duas linhas de texto e o botão. -->
+            <span class="grid grid-cols-2" aria-hidden="true">
+              <span v-for="(side, at) in [preset.tokens, preset.dark_tokens]" :key="at" class="block p-2.5" :style="{ background: side.background_page }">
+                <span class="block rounded-md border p-2" :style="{ background: side.background_surface, borderColor: side.border_default }">
+                  <span class="block h-1.5 w-3/4 rounded-full" :style="{ background: side.text_primary }" />
+                  <span class="mt-1.5 block h-1.5 w-1/2 rounded-full" :style="{ background: side.text_muted }" />
+                  <span class="mt-2.5 flex items-center gap-1.5">
+                    <span class="block h-3.5 w-9 rounded" :style="{ background: side.action_primary }" />
+                    <span class="block size-1.5 rounded-full" :style="{ background: side.brand_accent }" />
+                  </span>
+                </span>
+              </span>
             </span>
-            {{ preset.label }}
+            <span class="flex items-center justify-between gap-2 border-t border-default px-3 py-2">
+              {{ preset.label }}
+              <span v-if="form.data.preset === key" class="text-xs font-semibold text-action">Em uso</span>
+            </span>
           </button>
         </div>
         <p v-if="!form.data.preset" class="mt-3 text-xs text-muted">Cores personalizadas.</p>
@@ -155,7 +168,7 @@ async function removeFile(kind: 'logo' | 'icon'): Promise<void> {
         <UiCard title="Cores">
           <template #actions>
             <div class="flex gap-1" role="tablist">
-              <UiButton v-for="tab in (['light', 'dark'] as const)" :key="tab" size="sm" :variant="mode === tab ? 'primary' : 'ghost'" role="tab" :aria-selected="mode === tab" :data-test="`mode-${tab}`" @click="mode = tab">
+              <UiButton v-for="tab in (['dark', 'light'] as const)" :key="tab" size="sm" :variant="mode === tab ? 'primary' : 'ghost'" role="tab" :aria-selected="mode === tab" :data-test="`mode-${tab}`" @click="mode = tab">
                 {{ tab === 'light' ? 'Tema claro' : 'Tema escuro' }}
               </UiButton>
             </div>
@@ -177,25 +190,68 @@ async function removeFile(kind: 'logo' | 'icon'): Promise<void> {
           </div>
         </UiCard>
 
-        <UiCard :title="mode === 'light' ? 'Prévia: tema claro' : 'Prévia: tema escuro'" description="Só esta caixa muda enquanto você mexe; o sistema muda ao salvar.">
-          <div class="space-y-3 rounded-lg p-4" :style="{ ...preview, background: 'var(--bg-page)', color: 'var(--text-primary)' }" data-test="preview">
-            <div class="rounded-lg border p-4" :style="{ background: 'var(--bg-surface)', borderColor: 'var(--border-default)' }">
-              <p class="font-extrabold" :style="{ color: 'var(--brand-primary)' }">{{ form.data.product_name }}</p>
-              <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">Texto secundário de uma tela.</p>
-              <p class="text-xs" :style="{ color: 'var(--text-muted)' }">Texto discreto: datas, dicas.</p>
-              <div class="mt-3 flex flex-wrap items-center gap-2">
-                <span class="rounded-md px-3 py-1.5 text-sm font-semibold" :style="{ background: 'var(--action-primary)', color: 'var(--action-primary-text)' }">Botão principal</span>
-                <span class="text-sm font-semibold" :style="{ color: 'var(--action-primary)' }">Um link</span>
-                <span class="text-sm font-semibold" :style="{ color: 'var(--brand-accent)' }">Destaque</span>
-              </div>
-              <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                <span :style="{ color: 'var(--status-success)' }">Sucesso</span>
-                <span :style="{ color: 'var(--status-warning)' }">Atenção</span>
-                <span :style="{ color: 'var(--status-danger)' }">Erro</span>
-                <span :style="{ color: 'var(--status-info)' }">Informação</span>
+        <!--
+          A prévia é a tela de entrar em miniatura, com as cores que estão sendo editadas: fundo, marca, cartão, campos,
+          botão principal e o segundo botão. Embaixo, o que a tela de entrar não mostra: link, destaque e os status.
+          Tudo por `var(--...)` no estilo, porque as variáveis valem só dentro desta caixa.
+        -->
+        <UiCard class="self-start xl:sticky xl:top-6" :title="mode === 'light' ? 'Prévia: tema claro' : 'Prévia: tema escuro'" description="A tela de entrar com estas cores. Só esta caixa muda enquanto você mexe; o sistema muda ao salvar.">
+          <div
+            class="overflow-hidden rounded-xl border"
+            role="img"
+            :aria-label="`Prévia da tela de entrar no tema ${mode === 'light' ? 'claro' : 'escuro'}`"
+            :style="{ ...preview, colorScheme: mode, background: 'var(--bg-page)', color: 'var(--text-primary)', borderColor: 'var(--border-default)' }"
+            data-test="preview"
+          >
+            <div
+              class="px-5 pt-7 pb-6"
+              :style="{
+                backgroundImage:
+                  'radial-gradient(26rem 13rem at 92% -14%, color-mix(in srgb, var(--brand-primary) 16%, transparent), transparent 66%), radial-gradient(color-mix(in srgb, var(--text-primary) 15%, transparent) 1px, transparent 1.4px)',
+                backgroundSize: 'auto, 18px 18px',
+              }"
+            >
+              <p class="flex items-center justify-center gap-2 text-lg font-extrabold tracking-tight" data-test="preview-brand">
+                <span class="grid size-7 place-items-center rounded-md text-base" :style="{ background: 'var(--action-primary)', color: 'var(--action-primary-text)' }">
+                  {{ form.data.product_name.trim().charAt(0).toUpperCase() || '•' }}
+                </span>
+                <span class="truncate">{{ form.data.product_name }}</span>
+              </p>
+
+              <div class="mx-auto mt-5 max-w-xs rounded-xl border p-5" :style="{ background: 'var(--bg-surface)', borderColor: 'var(--border-default)', boxShadow: '0 18px 40px -24px rgb(0 0 0 / 0.55)' }">
+                <p class="text-center text-base font-extrabold">Acesse a sua conta</p>
+                <p class="mt-1 text-center text-xs" :style="{ color: 'var(--text-secondary)' }">Entre com o seu e-mail e a sua senha.</p>
+
+                <p class="mt-4 text-xs font-semibold">E-mail <span :style="{ color: 'var(--status-danger)' }">*</span></p>
+                <p class="mt-1 rounded-md border px-2.5 py-1.5 text-xs" :style="{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }">ana@empresa.com.br</p>
+                <p class="mt-3 text-xs font-semibold">Senha <span :style="{ color: 'var(--status-danger)' }">*</span></p>
+                <p class="mt-1 rounded-md border px-2.5 py-1.5 text-xs tracking-widest" :style="{ borderColor: 'var(--action-primary)', boxShadow: '0 0 0 3px color-mix(in srgb, var(--action-primary) 22%, transparent)', color: 'var(--text-muted)' }">••••••••</p>
+
+                <p
+                  class="mt-4 rounded-md py-2 text-center text-xs font-bold"
+                  :style="{
+                    background: 'linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 52%, rgb(0 0 0 / 0.1)), var(--action-primary)',
+                    color: 'var(--action-primary-text)',
+                    boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.38), 0 8px 18px -10px var(--action-primary)',
+                  }"
+                >
+                  Entrar
+                </p>
+                <p class="mt-3 flex items-center gap-2 text-[0.65rem] font-semibold" :style="{ color: 'var(--text-muted)' }">
+                  <span class="flex-1 border-t" :style="{ borderColor: 'var(--border-default)' }" />ou<span class="flex-1 border-t" :style="{ borderColor: 'var(--border-default)' }" />
+                </p>
+                <p class="mt-3 rounded-md border py-2 text-center text-xs font-bold" :style="{ borderColor: 'var(--border-default)' }">Receber um link por e-mail</p>
+                <p class="mt-2 text-center text-[0.65rem]" :style="{ color: 'var(--text-muted)' }">Para quem esqueceu a senha.</p>
               </div>
             </div>
-            <div class="rounded-md p-3 text-sm" :style="{ background: 'var(--bg-elevated)' }">Superfície elevada (menus, destaques).</div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-5 py-3 text-xs font-semibold" :style="{ background: 'var(--bg-elevated)', borderColor: 'var(--border-default)' }">
+              <span :style="{ color: 'var(--action-primary)' }">Um link</span>
+              <span :style="{ color: 'var(--brand-accent)' }">Destaque</span>
+              <span v-for="status in [['--status-success', 'Sucesso'], ['--status-warning', 'Atenção'], ['--status-danger', 'Erro'], ['--status-info', 'Informação']]" :key="status[0]" class="flex items-center gap-1.5" :style="{ color: `var(${status[0]})` }">
+                <span class="size-1.5 rounded-full" :style="{ background: `var(${status[0]})` }" />{{ status[1] }}
+              </span>
+            </div>
           </div>
         </UiCard>
       </div>
