@@ -1,11 +1,10 @@
 # ADR-012 — Componentes extras, estados e cidades, Horizon, Pulse, backup, exemplo e manual
 
-**Status:** ACEITA; exportar sai em fluxo, sem fila (ADR-015) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 05 (perguntas 2 a 4). Resolve OD-14 a OD-16.
+**Status:** ACEITA; exportar sai em fluxo, sem fila (ADR-015) · **Data:** 2026-11-26 · **Origem:** decisão da equipe. Resolve OD-14 a OD-16.
 "Com isso teremos uma casca para iniciar": **o escopo da v1 está fechado.**
 
 ## Select2 (busca remota, múltipla e dependente)
-- `UiSelect2`: um componente para escolha única ou múltipla (`multiple`). Base: o `UiMultiSelect` do seadv2 (etiquetas,
-  modo remoto).
+- `UiSelect2`: um componente para escolha única ou múltipla (`multiple`). Tem etiquetas e modo remoto.
 - **Sempre busca no servidor e limitada:**
   - traz 10 itens; conforme a pessoa digita, filtra de novo (espera 250 ms entre as teclas);
   - a lista mostra "mostrando 10 de 5.570, continue digitando".
@@ -23,13 +22,12 @@
 - Tabelas `states` e `cities` (código IBGE, sigla, nome, região; nome sem acento para busca).
 - A carga vem de um **arquivo no repositório** (`database/data/ibge-municipios.json`), para o `make setup` funcionar sem
   internet e os testes serem estáveis.
-- O comando `php artisan ibge:sync` atualiza pela API de localidades do IBGE. Base: `ImportCities` do seadv2, com upsert
-  pelo código.
-- Fontes de opções prontas: `states` e `cities`, esta dependente de `states`. CEP (`usePostalCode` do rodaro) preenche o
+- O comando `php artisan ibge:sync` atualiza pela API de localidades do IBGE, com upsert pelo código.
+- Fontes de opções prontas: `states` e `cities`, esta dependente de `states`. CEP (`usePostalCode`) preenche o
   estado e a cidade pelo código.
 
 ## Gráficos, intervalo de datas e exportar
-- **Gráficos:** nenhum projeto usa biblioteca (o seadv2 desenha SVG à mão).
+- **Gráficos:**
   - Padrão adotado: **Chart.js + vue-chartjs**, a biblioteca mais comum, com bastante material para manutenção sem IA.
   - Componente `UiChart` (barras, linhas, pizza/rosca) que usa as cores do tema e funciona no modo escuro.
   - `UiStatCard` para números.
@@ -39,7 +37,7 @@
   - CSV com BOM e `;`, para o Excel abrir com acento;
   - `.xlsx` via `openspout/openspout`, em fluxo, sem carregar tudo na memória.
 
-  Base: `CsvExport` do seadv2. Acima de 10 mil linhas, gera em fila e avisa quando pronto. Exportar exige a permissão da tela.
+  Acima de 10 mil linhas, gera em fila e avisa quando pronto. Exportar exige a permissão da tela.
 
 ## Operação: Horizon, Pulse e backup
 > Revisto pelos ADR-019 e ADR-024: tudo isso fica no menu **Sistema**, só para o super administrador (`system.panel`).
@@ -52,7 +50,6 @@
 - **Backup do banco:** `spatie/laravel-backup`, diário, com limpeza pela política de retenção. O disco é configurável
   (`BACKUP_DISK`: local no dev, S3 em produção). Falha avisa por e-mail.
   - Tela "Backups": listar, baixar, rodar agora. Permissão `backups.manage`.
-  - Base: o `BackupController` do rodaro, que substituiu o pacote do Nova depois da revisão de segurança de 2026-11-23.
 
 ## Módulo de exemplo "Contatos" (OD-14 → a)
 - Módulo `app/Domain/Example` + Resource `Contacts` + rotas próprias + permissões `example.contacts.*`.
@@ -74,4 +71,4 @@
 - O exemplo "Contatos" é a referência que o manual cita.
 
 ## Componentes do inventário
-Ficam todos (o Diego não tirou nenhum).
+Ficam todos.

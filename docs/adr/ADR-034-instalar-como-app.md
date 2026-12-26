@@ -1,7 +1,6 @@
 # ADR-034 — Instalar o sistema como app (PWA): convite e cartão no perfil
 
-**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** pedido do Diego e rodada 11. Base: o InstallInvite e o
-InstallCard do travacerca.
+**Status:** ACEITA · **Data:** 2026-11-27 · **Origem:** decisão da equipe.
 
 ## O pedido
 - **Ensinar a pessoa a instalar o site como app.**

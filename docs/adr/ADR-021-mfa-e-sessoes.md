@@ -1,14 +1,14 @@
 # ADR-021 — Verificação em duas etapas e sessões por aparelho
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 7, no modelo do seadv2 (ADR-071 de lá),
-simplificado. Detalha os ADR-017 e ADR-019.
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 7.
+Detalha os ADR-017 e ADR-019.
 
 ## Verificação em duas etapas (MFA)
 - Código do aplicativo autenticador (TOTP: Google Authenticator, Microsoft Authenticator, 1Password...).
   - O segredo fica cifrado com a `APP_KEY`.
   - São 8 códigos de recuperação de uso único, guardados só como hash e mostrados uma vez.
-- **Obrigatória** para o super administrador, para quem tem um perfil com "exige MFA" e (desde 2026-11-26, pedido do
-  Diego) para a pessoa marcada com "Exige verificação em duas etapas" na tela Usuários. Para o super administrador a
+- **Obrigatória** para o super administrador, para quem tem um perfil com "exige MFA" e (desde 2026-11-26)
+  para a pessoa marcada com "Exige verificação em duas etapas" na tela Usuários. Para o super administrador a
   opção nem aparece: é sempre obrigatória. **Opcional** para os outros, em
   "Meu perfil". Quem é obrigado não consegue desligar.
 - **Sem passar pelo código, nada funciona.** O middleware `EnsureMfaCompleted` responde 403:
@@ -24,8 +24,7 @@ simplificado. Detalha os ADR-017 e ADR-019.
   qualquer sessão.
 - **Duração única** `SESSION_DAYS`, padrão 30. O `SESSION_LIFETIME` do Laravel cobre esse prazo; quem encerra antes é a
   sessão do aparelho.
-  - Mais simples que o seadv2: lá cada pessoa escolhe 30/90/180 dias e renova antes de vencer. Isso fica para o projeto
-    que precisar.
+  - Cada pessoa escolher 30/90/180 dias e renovar antes de vencer fica para o projeto que precisar.
 - O middleware `EnforceDeviceSession` desloga na hora (401 `session_ended`) quem tem a sessão vencida ou encerrada.
 - **Quem encerra:**
   - a própria pessoa, em "Meu perfil": um aparelho ou "os outros";

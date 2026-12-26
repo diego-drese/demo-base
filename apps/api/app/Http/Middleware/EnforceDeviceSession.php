@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Toda requisição de quem entrou por login precisa de uma sessão de aparelho válida (base: seadv2): vencida, ou encerrada
+ * Toda requisição de quem entrou por login precisa de uma sessão de aparelho válida: vencida, ou encerrada
  * (pela pessoa, pelo administrador, por troca de senha, desativação ou "Não fui eu"), desloga na hora com 401
  * session_ended. Também anota o último uso (no máximo a cada 5 minutos).
  */

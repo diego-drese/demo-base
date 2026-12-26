@@ -5,7 +5,7 @@ import { centsToInput, toCents, typeMoney } from '../utils/money';
 /**
  * Moeda (R$). O v-model é em CENTAVOS (inteiro), como a API e o banco guardam (ADR-012). Digita-se como em app de banco:
  * os números entram pelos centavos ("123456" → 1.234,56). Com `signed`, "-" no começo deixa negativo.
- * Base: campo `money` do rodaro + utils/money do prospek. Use dentro de um `UiFormGroup`.
+ * Use dentro de um `UiFormGroup`.
  */
 const props = withDefaults(defineProps<{ id?: string; signed?: boolean; invalid?: boolean; disabled?: boolean; placeholder?: string }>(), {
   signed: false,

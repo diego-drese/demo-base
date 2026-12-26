@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from 'vue';
 
 /**
- * Ordenação por coluna numa lista que já está na tela (base: seadv2): clicar no título ordena; clicar de novo inverte.
+ * Ordenação por coluna numa lista que já está na tela: clicar no título ordena; clicar de novo inverte.
  * Comparação em pt-BR (acentos e números no lugar certo); vazios sempre no fim. Para listas paginadas no servidor, a
  * ordenação vai na URL e quem ordena é a API (padrão Resource).
  */

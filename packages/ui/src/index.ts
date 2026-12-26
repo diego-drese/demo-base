@@ -1,5 +1,5 @@
 // Componentes padrão da casca. Tudo que sai daqui começa com "Ui" (componentes) ou "use" (composables).
-// A lista, para que serve cada um e de onde veio: docs/02-COMPONENTES.md. Exemplos vivos: /dev/componentes no app web.
+// A lista, e para que serve cada um: docs/02-COMPONENTES.md. Exemplos vivos: /dev/componentes no app web.
 
 // Formulário
 export { default as UiField } from './components/UiField.vue';

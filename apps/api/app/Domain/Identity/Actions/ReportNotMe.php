@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * "Não fui eu", pelo link do e-mail de aparelho novo, sem login: encerra aquela sessão na hora e avisa os super
- * administradores e os Administradores ativos (base: seadv2).
+ * administradores e os Administradores ativos.
  */
 final class ReportNotMe
 {

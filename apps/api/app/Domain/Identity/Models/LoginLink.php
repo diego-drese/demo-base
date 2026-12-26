@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * Link de uso único (base: seadv2): primeiro acesso, esqueci a senha e entrar sem senha usam o mesmo, por 15 minutos.
+ * Link de uso único: primeiro acesso, esqueci a senha e entrar sem senha usam o mesmo, por 15 minutos.
  *
  * @property int $id
  * @property string $user_type

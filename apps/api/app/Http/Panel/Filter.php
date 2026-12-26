@@ -9,7 +9,7 @@ use Closure;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 
 /**
- * Um filtro visível na barra da lista (o rodaro só tinha filtros pela URL). O valor vai na URL da tela e na chamada da
+ * Um filtro visível na barra da lista. O valor vai na URL da tela e na chamada da
  * API com o nome da chave, então F5 e link compartilhado mantêm o filtro:
  *
  *   Filter::select('perfil', 'Perfil', [1 => 'Administrador'], fn ($q, $v) => $q->where('role_id', $v))

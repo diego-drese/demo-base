@@ -5,7 +5,7 @@ import { loadBrand } from '@demo-base/auth';
 import { UiAlert, UiButton, UiCard, UiField, UiPageHeader, UiSpinner, useForm, useToasts } from '@demo-base/ui';
 
 /**
- * Administração → Aparência (ADR-028; base: seadv2 "Tema e identidade" e rodaro "Aparência"). Só super administrador.
+ * Administração → Aparência (ADR-028). Só super administrador.
  * - Temas prontos (claro + escuro) para começar, cada um mostrado numa amostra dos dois; cada cor pode ser ajustada.
  * - Prévia ao vivo, na forma da tela de entrar; o contraste é conferido pela API ao salvar (uma marca nunca deixa o
  *   sistema ilegível).

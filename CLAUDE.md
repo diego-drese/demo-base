@@ -1,6 +1,6 @@
 # Instruções para o agente
 
-Projeto nascido do **demo-base**: a casca padrão do Diego (API Laravel + fronts Vue, login, usuários, perfis e
+Projeto nascido do **demo-base**: a casca padrão (API Laravel + fronts Vue, login, usuários, perfis e
 permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 1. `docs/ARQUITETURA.md`: como o projeto é.
 2. `docs/PADROES.md`: como fazer cada coisa (receitas). **Siga a receita; se ela estiver errada, corrija a receita no mesmo PR.**
@@ -41,9 +41,9 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 - Toda regra nova tem teste. Reaproveite o que já existe antes de criar (componente, composable, receita).
 - Não invente regra de negócio: na dúvida, registre em `docs/17-OPEN-DECISIONS.md` e pergunte.
 
-## Como o Diego trabalha
-- Perguntas vão em arquivo: `docs/discovery/perguntas/rodada-NN.md`, com o campo **Resposta:** em cada uma. Depois ele
-  pede "avalie a rodada NN". Decisão vira ADR em `docs/adr/`; o que for vigente entra em `ARQUITETURA.md`/`PADROES.md`.
+## Como trabalhar neste projeto
+- Perguntas vão em arquivo: `docs/discovery/perguntas/rodada-NN.md`, com o campo **Resposta:** em cada uma. Depois a
+  pessoa pede "avalie a rodada NN". Decisão vira ADR em `docs/adr/`; o que for vigente entra em `ARQUITETURA.md`/`PADROES.md`.
 - Ao terminar uma sessão: registrar no `docs/discovery/DIARIO.md` o que foi feito e o próximo passo.
 - Branch de trabalho → PR para a `homolog` → PR da `homolog` para a `main`. Commits terminam com
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
@@ -52,12 +52,7 @@ permissões, auditoria, componentes). Antes de mexer em qualquer coisa:
 ## Só no demo-base
 - Este repositório **é** a casca. Ele não tem regra de negócio: tudo que for de negócio fica para o projeto (ADR-009/010).
 - Escopo e ordem de construção: `docs/01-ESCOPO-V1.md`. Decisões: `docs/adr/` (ADR-001 a ADR-037).
-- Fontes de código para reaproveitar (ler antes de escrever):
-  - `~/projects/seadv2`: identidade, MFA, sessões, auditoria, componentes `Ui*`;
-  - `~/projects/rodaro`: Resource (`app/Http/Panel`), `UiRichText`, backup;
-  - `~/projects/prospek`: front, tema;
-  - `~/projects/allux`: Docker, CI;
-  - `~/projects/sulradio/packages/oka6/admin`: a referência de funcionalidade. O sulradio é **congelado**: só leitura.
+- Fontes de código para reaproveitar: `docs/discovery/FONTES.md` (interno, fora do zip que vai para o cliente).
 - **Pedido para criar um projeto novo** ("leia o demo-base e crie o projeto X"): siga `docs/NOVO-PROJETO.md`.
 - Mudou a casca? Atualize `ARQUITETURA.md`/`PADROES.md` no mesmo PR: é o que vai para os projetos novos (ADR-013).
 <!-- demo-base:fim -->

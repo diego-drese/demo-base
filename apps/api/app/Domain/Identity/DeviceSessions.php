@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 
 /**
- * Sessões por dispositivo (base: seadv2, simplificado): cada login abre uma, que dura SESSION_DAYS (padrão 30). A pessoa
+ * Sessões por dispositivo: cada login abre uma, que dura SESSION_DAYS (padrão 30). A pessoa
  * vê os aparelhos e encerra os que quiser; o administrador encerra as de alguém. O aparelho é reconhecido por um cookie
  * próprio, que dura mais que qualquer sessão.
  */

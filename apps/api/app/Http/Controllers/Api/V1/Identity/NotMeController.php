@@ -9,7 +9,7 @@ use App\Domain\Identity\Exceptions\InvalidAccessLink;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
-/** "Não fui eu", sem login, pelo link do e-mail de aparelho novo: mostra qual acesso é e encerra (base: seadv2). */
+/** "Não fui eu", sem login, pelo link do e-mail de aparelho novo: mostra qual acesso é e encerra. */
 final class NotMeController
 {
     public function show(string $token, ReportNotMe $report): JsonResponse

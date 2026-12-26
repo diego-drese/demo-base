@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\System\Appearance;
 
 /**
- * Contraste WCAG 2.x (base: seadv2/rodaro). Um tema só é salvo se os pares críticos continuam legíveis: uma marca nunca
+ * Contraste WCAG 2.x. Um tema só é salvo se os pares críticos continuam legíveis: uma marca nunca
  * deixa o sistema impossível de ler.
  */
 final class Contrast

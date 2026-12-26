@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Quem é obrigado a ter MFA (super administrador, perfil que exige) ou o ligou só usa a API depois de passar pelo código
- * nesta sessão (base: seadv2). Quem é obrigado e ainda não configurou recebe mfa_setup_required; os outros, mfa_required.
+ * nesta sessão. Quem é obrigado e ainda não configurou recebe mfa_setup_required; os outros, mfa_required.
  * Liberadas: "quem sou eu", sair e as rotas do próprio MFA.
  */
 final class EnsureMfaCompleted

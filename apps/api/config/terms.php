@@ -26,7 +26,7 @@ return [
     'all' => ['key' => 'todos', 'label' => 'Todos'],
 
     /*
-     * Rascunhos que o `make terms-seed` cria (base: os modelos do prospek), em resources/terms/:
+     * Rascunhos que o `make terms-seed` cria, em resources/terms/:
      * - per_front: um documento para cada front (o arquivo `<arquivo>-<front>.md`, se existir; senão o do tipo de conta,
      *   `<arquivo>-<account>.md`; senão `<arquivo>.md`);
      * - all: um documento só, para "Todos".

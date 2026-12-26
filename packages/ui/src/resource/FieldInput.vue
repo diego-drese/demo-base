@@ -15,7 +15,7 @@ import type { FieldInfo } from './types';
 
 /**
  * Um campo descrito pelo servidor (App\Http\Panel\Field), desenhado com os componentes padrão: cada tipo vira sempre
- * o mesmo componente, em qualquer tela (base: FieldInput do rodaro). `values` são os outros campos do formulário
+ * o mesmo componente, em qualquer tela. `values` são os outros campos do formulário
  * (para o select2 dependente).
  */
 const props = defineProps<{ field: FieldInfo; error?: string; values?: Record<string, unknown> }>();

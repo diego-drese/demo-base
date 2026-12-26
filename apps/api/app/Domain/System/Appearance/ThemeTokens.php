@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\System\Appearance;
 
 /**
- * As cores da identidade visual (ADR-028; base: rodaro e seadv2): cada uma com a variável CSS do packages/brand, o
+ * As cores da identidade visual (ADR-028): cada uma com a variável CSS do packages/brand, o
  * rótulo da tela e o padrão. Valor sempre #RRGGBB: CSS livre nunca chega à página.
  *
  * Os temas prontos (PRESETS) vêm com o claro e o escuro, e cada um é uma família de cor inteira: o fundo, os cartões,

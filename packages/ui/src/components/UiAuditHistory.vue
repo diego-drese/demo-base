@@ -4,7 +4,7 @@ import { formatDateTime } from '../utils/dates';
 import UiAvatar from './UiAvatar.vue';
 
 /**
- * Histórico de um registro (base: AuditHistory/AuditChanges do seadv2): quem fez o quê e quando, com o antes → depois
+ * Histórico de um registro: quem fez o quê e quando, com o antes → depois
  * de cada campo e os detalhes (aparelho, motivo...). Os textos já chegam prontos da API (/audit/history/...).
  * Na ficha de uma tela Resource ele aparece sozinho para o super administrador; aqui é só a apresentação.
  *

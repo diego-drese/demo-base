@@ -7,7 +7,7 @@ import UiBadge from './UiBadge.vue';
 import UiSortHeader from './UiSortHeader.vue';
 
 /**
- * Tabela padrão (base: DataTable + CellValue do rodaro). Cada coluna diz como o valor aparece (`kind`): dinheiro em
+ * Tabela padrão. Cada coluna diz como o valor aparece (`kind`): dinheiro em
  * centavos, data, sim/não, badge colorido... Linhas clicáveis (`openable` → emite `open`), seleção para ações em lote
  * (`v-model:selected`) e colunas ordenáveis (`sortable` → emite `sort`; quem ordena é a tela ou a API).
  */

@@ -1,6 +1,6 @@
 # ADR-014 — NPM local: endereços `*.localhost` no lugar de portas
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego ("e se usássemos um NPM localmente para não precisar subir
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** decisão da equipe ("e se usássemos um NPM localmente para não precisar subir
 essas portas? Já vemos como funciona em produção"). Revê o ADR-008 (domínios) e o ADR-013 (portas do projeto novo).
 
 ## Decisão
@@ -36,7 +36,7 @@ essas portas? Já vemos como funciona em produção"). Revê o ADR-008 (domínio
 - O dev reproduz a produção: navegador → NPM → front → `/api` → API. Problemas de proxy, cookie e cabeçalho aparecem antes
   do deploy.
 - Projeto novo não escolhe portas, só o nome.
-- Os projetos antigos (seadv2, prospek, allux...) continuam com as portas deles e podem migrar quando quiserem; os dois jeitos convivem.
+- Os projetos antigos continuam com as portas deles e podem migrar quando quiserem; os dois jeitos convivem.
 - Conferido em 2026-11-26:
   - os nove endereços respondem pela porta 80 (app, API, `/up`, Horizon, Pulse, cookie XSRF, portal, API do portal, Mailpit);
   - o websocket do Vite responde `101`;

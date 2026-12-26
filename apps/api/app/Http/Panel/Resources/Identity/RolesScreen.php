@@ -15,7 +15,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Perfis (oka6: Profiles + Resources): um nome e as permissões que ele concede, marcadas em grupos. O catálogo vem
+ * Perfis: um nome e as permissões que ele concede, marcadas em grupos. O catálogo vem
  * sozinho das rotas e das telas (permissions:sync). O Administrador é de sistema: pode tudo, não se edita nem se apaga.
  * As regras estão nas Actions de app/Domain/Identity (SaveRole, DeleteRole).
  *

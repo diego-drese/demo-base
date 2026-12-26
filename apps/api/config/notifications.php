@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Central de notificações (ADR-029; base: módulo Notifications do seadv2, simplificado).
+ * Central de notificações (ADR-029).
  *
  * Tipo novo = uma linha em `types` e um `app(Notifier::class)->notify('tipo', ...)` onde o fato acontece
  * (receita em docs/PADROES.md). O rótulo e o grupo aparecem em "Meu perfil → Notificações", onde cada pessoa liga e

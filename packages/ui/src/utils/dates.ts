@@ -1,5 +1,5 @@
 /**
- * Datas para as pessoas (base: utils/dates.ts do rodaro; ADR-033). A API manda em UTC; a tela mostra no fuso e idioma
+ * Datas para as pessoas (ADR-033). A API manda em UTC; a tela mostra no fuso e idioma
  * da pessoa, que vêm do /me (padrão: horário de Brasília, pt-BR). Aceita "2026-10-17", "2026-10-17 13:22:36" e ISO
  * com "T"/"Z". Data sem hora (aniversário, vencimento) não tem fuso: "2026-10-17" é 17/10 em qualquer lugar.
  */

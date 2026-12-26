@@ -1,7 +1,7 @@
 import { computed, reactive } from 'vue';
 
 /**
- * O sistema instalado como app (PWA, ADR-034; base: push.ts do travacerca). O navegador só oferece "Instalar" com o
+ * O sistema instalado como app (PWA, ADR-034). O navegador só oferece "Instalar" com o
  * manifesto (o index.html aponta para /api/v1/brand/manifest.webmanifest) e o service worker registrado.
  * - Chrome/Edge (computador e Android): guardamos o pedido do navegador (`beforeinstallprompt`) e mostramos quando a
  *   pessoa clica em "Instalar".

@@ -11,7 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A logo e o ícone da instalação (ADR-028; base: BrandFiles do rodaro). A imagem é conferida e redesenhada pelo GD (só
+ * A logo e o ícone da instalação (ADR-028). A imagem é conferida e redesenhada pelo GD (só
  * pixels: nada de SVG ou metadados), guardada fora do público e servida pela API.
  */
 final class BrandFiles

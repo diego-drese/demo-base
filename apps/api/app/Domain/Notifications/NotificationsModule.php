@@ -11,7 +11,7 @@ use App\Infrastructure\WebPush\WebPushSender;
 use App\Support\Modules\Module;
 
 /**
- * Módulo Notifications (ADR-029; base: seadv2): o sino, as entregas por e-mail e push e as preferências de cada pessoa.
+ * Módulo Notifications (ADR-029): o sino, as entregas por e-mail e push e as preferências de cada pessoa.
  * Outros módulos mandam pela porta `Notifier`; quem recebe implementa `Recipient`. O push sai por `PushSender`
  * (hoje Web Push; um app nativo liga outro adaptador aqui).
  */

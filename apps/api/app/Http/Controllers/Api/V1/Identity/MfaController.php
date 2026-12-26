@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-/** Configurar, confirmar, informar e desligar o código do aplicativo autenticador (base: seadv2). */
+/** Configurar, confirmar, informar e desligar o código do aplicativo autenticador. */
 final class MfaController
 {
     public function __construct(private readonly Mfa $mfa) {}

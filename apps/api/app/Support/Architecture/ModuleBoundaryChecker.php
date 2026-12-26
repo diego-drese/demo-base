@@ -8,7 +8,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * Fronteiras dos módulos (docs/ARQUITETURA.md, ADR-016; base: seadv2), verificadas pelos `use` e nomes qualificados de cada arquivo:
+ * Fronteiras dos módulos (docs/ARQUITETURA.md, ADR-016), verificadas pelos `use` e nomes qualificados de cada arquivo:
  * - um módulo só usa de outro as pastas públicas `Ports` e `Events`;
  * - código em App\Domain não usa App\Http nem App\Infrastructure (fala com adaptadores por interface).
  * App\Domain\Shared é o núcleo comum e pode ser usado por todos.

@@ -1,6 +1,6 @@
 # ADR-019 — Super administrador
 
-**Status:** ACEITA (OD-17 → a: área "Sistema" dentro do `apps/web`) · **Data:** 2026-11-26 · **Origem:** Diego, durante o bloco 5.
+**Status:** ACEITA (OD-17 → a: área "Sistema" dentro do `apps/web`) · **Data:** 2026-11-26 · **Origem:** decisão da equipe, durante o bloco 5.
 Revê o ADR-010 (Horizon, Pulse e auditoria por permissão) e o ADR-018.
 
 ## O pedido
@@ -35,7 +35,7 @@ Horizon, Pulse, auditoria e demais informações do sistema. Somente um super ad
 - **O `make admin-create` continua**, para o primeiro Administrador do cliente (perfil, sem MFA obrigatório).
 
 ## Onde fica o painel (OD-17, resolvida: opção a)
-Diego escolheu a opção a. O painel administrativo é:
+O painel administrativo é:
 - (a) uma **área "Sistema" dentro do `apps/web`**, que só aparece para o super administrador. Uma moldura só, mesmo login.
   **(recomendado)**
 - (b) um **app separado** (`apps/admin`, em `admin.<projeto>.localhost`), com login próprio. É o que o ADR-010 tinha tirado.

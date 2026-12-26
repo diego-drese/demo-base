@@ -12,7 +12,7 @@ const state = reactive<{ list: Toast[] }>({ list: [] });
 let seq = 0;
 
 /**
- * Avisos rápidos no canto da tela (base: Toasts do allux):
+ * Avisos rápidos no canto da tela:
  *
  *   const toasts = useToasts();
  *   toasts.success('Salvo.');

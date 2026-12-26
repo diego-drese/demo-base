@@ -15,7 +15,7 @@ use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
 use Spatie\DbDumper\Compressors\GzipCompressor;
 
 /*
- * Backup do banco e dos arquivos enviados (ADR-012/024; base: rodaro, spatie/laravel-backup).
+ * Backup do banco e dos arquivos enviados (ADR-012/024).
  * - Diário (routes/console.php): limpar os antigos, gerar, conferir. Desligue com BACKUP_ENABLED=false.
  * - Vai para o disco BACKUP_DISK: "backups" (storage/app/backups) no dev; em produção, um disco fora do servidor (S3).
  * - Só falhas avisam, por e-mail para BACKUP_NOTIFICATION_EMAIL.

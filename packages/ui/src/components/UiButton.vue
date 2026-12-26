@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 
 /**
- * Botão padrão. **Toda ação assíncrona tem feedback visual** (padrão do seadv2): passe a ação em `action` e o
+ * Botão padrão. **Toda ação assíncrona tem feedback visual**: passe a ação em `action` e o
  * botão mostra o carregando e fica bloqueado até ela terminar (não dá para pedir duas vezes). `loading` continua servindo
  * para estados controlados por fora (ex.: "consultando" enquanto a fila trabalha).
  */

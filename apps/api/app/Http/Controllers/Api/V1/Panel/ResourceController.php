@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * A API genérica por trás de toda tela de lista/cadastro (base: rodaro). O que a tela mostra e faz está no Resource;
+ * A API genérica por trás de toda tela de lista/cadastro. O que a tela mostra e faz está no Resource;
  * aqui só se aplica a permissão, os filtros da URL e se rodam as ações, transformando a recusa do domínio
  * (DomainException) num 422 legível.
  */

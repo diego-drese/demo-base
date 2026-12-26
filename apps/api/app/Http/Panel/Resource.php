@@ -14,7 +14,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Uma tela de lista/cadastro (ADR-011; base: Resource do rodaro, que substituiu o Nova). A classe declara TUDO o que a
+ * Uma tela de lista/cadastro (ADR-011). A classe declara TUDO o que a
  * tela mostra e faz; a tela Vue é genérica (ResourceScreen). Receita: docs/PADROES.md, "Criar uma tela de cadastro".
  *
  * Obrigatório: key, path, label, permission, query, columns, row, title.

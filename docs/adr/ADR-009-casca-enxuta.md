@@ -1,17 +1,16 @@
-# ADR-009 — O demo-base é uma casca, no espírito do oka6/admin
+# ADR-009 — O demo-base é uma casca
 
-**Status:** ACEITA, revista pelo ADR-010 (sem multi-empresa, com auditoria) · **Data:** 2026-11-26 · **Origem:** Diego, rodada 03.
-Revisa o escopo do `00-PROPOSTA.md` e dos ADR-006 a ADR-008. Resolve OD-03, OD-08, OD-09 e OD-10.
+**Status:** ACEITA, revista pelo ADR-010 (sem multi-empresa, com auditoria) · **Data:** 2026-11-26 · **Origem:** decisão da equipe.
+Revisa o escopo da proposta inicial e dos ADR-006 a ADR-008. Resolve OD-03, OD-08, OD-09 e OD-10.
 
 ## O pedido
-"Só quero literalmente uma casca para começar." A referência é o pacote `oka6/admin` do sulradio
-(`~/projects/sulradio/packages/oka6/admin`, congelado, só leitura): login, esqueci/redefinir senha, usuários (com foto,
+"Só quero literalmente uma casca para começar." O que todo painel administrativo tem: login, esqueci/redefinir senha, usuários (com foto,
 perfil, ativo e página inicial), perfis com recursos marcados, menu montado pelas permissões, "meu perfil" e páginas 403/404.
 Regra de negócio não entra: cada projeto adapta.
 
 ## Escopo da v1
 A lista de entregas está em `docs/01-ESCOPO-V1.md`. Os critérios:
-- **Entra:** tudo que o oka6 tinha, refeito na stack atual (API Laravel + Vue), mais o que já foi escolhido nas rodadas e
+- **Entra:** a lista acima, na stack atual (API Laravel + Vue), mais o que já foi decidido e
   é barato: MFA opcional, sessões por dispositivo, link de acesso por e-mail.
 - **Sai para "quando um projeto precisar":** tudo que depende de regra de negócio. São eles:
   - cadastro público da equipe (o que ele cria depende do projeto: OD-03 fica para o projeto);

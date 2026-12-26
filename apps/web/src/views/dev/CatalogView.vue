@@ -116,7 +116,7 @@ const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g
 const situation = ref<'todos' | 'ativos' | 'inativos'>('todos');
 const all = Array.from({ length: 63 }, (_, i) => ({
   id: i + 1,
-  name: ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Diego Reis', 'Elisa Prado', 'Fábio Nunes', 'Gabi Rocha'][i % 7]! + ` ${i + 1}`,
+  name: ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Reis', 'Elisa Prado', 'Fábio Nunes', 'Gabi Rocha'][i % 7]! + ` ${i + 1}`,
   city: ['Porto Alegre', 'Florianópolis', 'Curitiba', 'São Paulo', 'Caxias do Sul', 'Joinville', 'Londrina'][i % 7]!,
   limit: (i % 5) * 125000,
   since: `2026-${String((i % 11) + 1).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,

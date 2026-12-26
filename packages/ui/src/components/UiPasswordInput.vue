@@ -2,7 +2,7 @@
 import { ref, useId } from 'vue';
 
 /**
- * Campo de senha com mostrar/ocultar (base: PasswordInput do allux). Use `autocomplete="current-password"` no login e
+ * Campo de senha com mostrar/ocultar. Use `autocomplete="current-password"` no login e
  * `"new-password"` na troca, para o gerenciador de senhas do navegador funcionar.
  */
 withDefaults(defineProps<{ label: string; error?: string; hint?: string; autocomplete?: string; required?: boolean }>(), {

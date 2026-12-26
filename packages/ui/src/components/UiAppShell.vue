@@ -7,17 +7,17 @@ import UiBrandLogo from './UiBrandLogo.vue';
 import UiIcon from './UiIcon.vue';
 
 /**
- * A moldura das telas de quem está logado (base: AppShell do seadv2/rodaro): menu lateral com grupos, cabeçalho no
+ * A moldura das telas de quem está logado: menu lateral com grupos, cabeçalho no
  * celular e a pessoa no rodapé do menu. Item com `permission` só aparece para quem tem (`can`); a API barra de novo.
  * O menu de cada app fica no `nav.ts` do app; a moldura não sabe de regra nenhuma.
  *
- * Duas áreas com menu próprio (base: seadv2, ADR-027): a do sistema e a da plataforma (super administrador). O app passa
+ * Duas áreas com menu próprio: a do sistema e a da plataforma (super administrador). O app passa
  * o menu da área em que está, e a moldura mostra:
  * - `back`: o botão de voltar no topo do menu (ex.: "Voltar para o sistema", "Voltar ao escritório");
  * - `note`: uma frase sob o botão, dizendo onde a pessoa está;
  * - `shortcuts`: atalhos no rodapé, acima da pessoa (ex.: "Plataforma", só para quem tem a permissão).
  *
- * No rodapé, abaixo da pessoa: "Sair" e, com `theme`, o botão do tema (base: rodaro), que emite o próximo.
+ * No rodapé, abaixo da pessoa: "Sair" e, com `theme`, o botão do tema, que emite o próximo.
  *
  * Ícones (ADR-031): cada grupo e cada item podem ter `icon` (src/icons.ts). No computador, o botão "Recolher menu"
  * deixa só os ícones (o nome aparece ao passar o mouse); a escolha fica guardada neste navegador.
@@ -175,7 +175,7 @@ const activeTo = computed(() => {
         </div>
       </nav>
 
-      <!-- Rodapé (como no rodaro): atalhos, a pessoa e, abaixo, Sair e o tema. Tudo na mesma coluna de ícones. -->
+      <!-- Rodapé: atalhos, a pessoa e, abaixo, Sair e o tema. Tudo na mesma coluna de ícones. -->
       <div v-if="userName || visibleShortcuts.length" class="space-y-1 border-t border-default p-3" data-test="shell-footer">
         <RouterLink
           v-for="item in visibleShortcuts"

@@ -8,7 +8,7 @@ use App\Support\Menu\MenuEntry;
 use Illuminate\Support\Str;
 
 /**
- * Um módulo de domínio (ADR-016; base: seadv2/rodaro). Cada um tem a sua pasta em app/Domain/<Nome>, esta classe em
+ * Um módulo de domínio (ADR-016). Cada um tem a sua pasta em app/Domain/<Nome>, esta classe em
  * app/Domain/<Nome>/<Nome>Module.php e uma linha em config/modules.php. Crie com `make module n=Nome`.
  *
  * O módulo é dono das suas regras, models e tabelas. Outro módulo só usa o que ele expõe em Ports (interfaces) e

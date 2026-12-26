@@ -1,6 +1,5 @@
 /**
  * Dinheiro no padrão da casca (ADR-012): a API e o banco guardam CENTAVOS (inteiro). A tela mostra "R$ 1.234,56".
- * Base: utils/money.ts do prospek (centavos) e typeMoney do rodaro (digitação de banco).
  */
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 

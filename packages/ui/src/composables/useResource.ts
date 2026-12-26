@@ -2,7 +2,7 @@ import { ref, type Ref } from 'vue';
 import { api, ApiError } from '@demo-base/api-client';
 
 /**
- * GET com carregando/erro, recarregável (base: seadv2). A API responde `{ data, meta? }`.
+ * GET com carregando/erro, recarregável. A API responde `{ data, meta? }`.
  *
  *   const { data, loading, error, load } = useResource<User[]>(() => `/users?busca=${busca.value}`);
  */

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * Algo que a pessoa faz numa tela (base: rodaro, no lugar das actions do Nova). Só junta o que foi digitado e chama a
+ * Algo que a pessoa faz numa tela. Só junta o que foi digitado e chama a
  * regra em app/Domain, que confere de novo e recusa com uma mensagem legível (DomainException → 422).
  *
  *   - do registro: na ficha de um registro;

@@ -1,8 +1,7 @@
 # ADR-016 — A API é construída por domínios
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** Diego, durante o bloco 3: "na API, vamos usar domínios, separar todas
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** decisão da equipe, durante o bloco 3: "na API, vamos usar domínios, separar todas
 as regras no backend como fizemos nos projetos anteriores. Então, além de uma casca, é o modo de construir as coisas."
-Base: ADR 0001 do rodaro e ADR-066 do seadv2 (que já é o padrão do rodaro com isolamento).
 
 ## Decisão
 Toda regra de negócio mora num **módulo de domínio** em `apps/api/app/Domain/<Modulo>`. As camadas de fora (HTTP,
@@ -41,10 +40,10 @@ apps/api/tests/{Feature,Unit}/<Modulo>/ testes do módulo
    nelas.
 6. **Módulo novo:** `make module n=Nome`. Cria as pastas, a classe, as migrations, as rotas, os testes e registra.
 
-## Diferenças em relação ao seadv2
-- Sem schema por módulo (o seadv2 usa Postgres com um schema para cada um; aqui é MySQL, um banco só).
+## O que ficou mais simples, de propósito
+- Sem schema por módulo (é MySQL, um banco só).
 - Sem outbox de eventos: os eventos são os do Laravel (`event()`, com listener que pode ir para a fila). Se um projeto
-  precisar de entrega garantida entre módulos, o seadv2 tem o outbox pronto.
+  precisar de entrega garantida entre módulos, acrescenta o outbox.
 - Sem `office_id` (a casca é de um cliente só, ADR-010).
 
 ## Consequências

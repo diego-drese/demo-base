@@ -21,7 +21,7 @@ import { RESOURCE_CHANGED_EVENT } from './events';
 import type { ActionInfo, FilterInfo, ListMeta, Outcome, ResourceRow } from './types';
 
 /**
- * TODA tela de lista/cadastro (ADR-011/015; base: ResourceScreen do rodaro): pílulas com contagem, busca, filtros,
+ * TODA tela de lista/cadastro (ADR-011/015): pílulas com contagem, busca, filtros,
  * tabela com ordenação, ações em lote e avulsas (Novo), exportar e o registro aberto à direita.
  * TUDO o que muda o que aparece fica na URL (situacao, busca, ordem, filtros, abrir), então um link ou F5 abrem a mesma
  * visão. A tela não sabe nada do negócio: o Resource da API diz o que mostrar.

@@ -1,6 +1,6 @@
 # ADR-018 — Usuários (e o mínimo de perfis que eles precisam)
 
-**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 5. Base: Users do oka6 + ADR-005/010/017.
+**Status:** ACEITA · **Data:** 2026-11-26 · **Origem:** construção do bloco 5. Detalha os ADR-005, 010 e 017.
 
 ## Decisão
 - **Usuários é uma tela Resource** (`app/Http/Panel/Resources/Identity/UsersScreen.php`), a primeira de verdade.
@@ -17,7 +17,7 @@
   - e-mail único;
   - ninguém se desativa nem tira de si o perfil Administrador (evita se trancar para fora);
   - sempre sobra pelo menos um Administrador ativo.
-- **Página inicial por pessoa** (o `resource_default_id` do oka6): a tela que abre ao entrar. As opções são o Início e as
+- **Página inicial por pessoa**: a tela que abre ao entrar. As opções são o Início e as
   telas registradas em `config/screens.php`. O `?voltar=` continua tendo prioridade.
 - **Foto (ADR-005):**
   - o servidor aceita JPG, PNG e WEBP, recorta em quadrado pelo centro e guarda 64 e 256 px em webp (sem o original);

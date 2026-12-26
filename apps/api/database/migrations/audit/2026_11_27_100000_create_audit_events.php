@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Auditoria (ADR-010/022; base: seadv2): quem fez o quê, quando, de onde, antes → depois.
+ * Auditoria (ADR-010/022): quem fez o quê, quando, de onde, antes → depois.
  * Sem chave estrangeira para pessoas e registros: o evento guarda tipo + id + nome do momento e sobrevive a exclusões.
  * Só inclusão: o model recusa alterar e apagar; quem limpa é o `model:prune` (AUDIT_RETENTION_DAYS).
  */

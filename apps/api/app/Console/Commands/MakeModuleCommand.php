@@ -11,7 +11,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
- * Esqueleto de um módulo de domínio (ADR-016; base: make:module do seadv2): pastas, a classe do módulo, a pasta de
+ * Esqueleto de um módulo de domínio (ADR-016): pastas, a classe do módulo, a pasta de
  * migrations, o arquivo de rotas, a pasta de testes e a linha em config/modules.php.
  */
 #[Signature('make:module {name : Nome do módulo em PascalCase, no plural do que ele cuida (ex.: Contacts)}')]

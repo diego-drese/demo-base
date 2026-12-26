@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Uma sessão aberta num aparelho (base: seadv2). Vale até expires_at, a não ser que seja encerrada antes (pela pessoa,
+ * Uma sessão aberta num aparelho. Vale até expires_at, a não ser que seja encerrada antes (pela pessoa,
  * pelo administrador, por troca de senha, por desativação ou pelo "Não fui eu").
  *
  * @property int $id

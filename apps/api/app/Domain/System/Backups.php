@@ -12,7 +12,7 @@ use Spatie\Backup\BackupDestination\BackupDestinationFactory;
 use Spatie\Backup\Config\Config;
 
 /**
- * Os backups que existem nos discos de config/backup.php (base: BackupController do rodaro). Só lista e encontra:
+ * Os backups que existem nos discos de config/backup.php. Só lista e encontra:
  * gerar é a Action RequestBackup; apagar é só o `backup:clean`, pela política de retenção, nunca à mão.
  */
 final class Backups

@@ -12,7 +12,7 @@ use DomainException;
 use Throwable;
 
 /**
- * Aparência da instalação (ADR-028; base: PanelTheme do rodaro): nome, cores do claro e do escuro, tema pronto, logo e
+ * Aparência da instalação (ADR-028): nome, cores do claro e do escuro, tema pronto, logo e
  * ícone. Guardada numa linha (`appearance`) e lida pelo cache, que se apaga ao salvar. Sem nada salvo, valem os
  * padrões (tema Azul e o APP_NAME).
  */

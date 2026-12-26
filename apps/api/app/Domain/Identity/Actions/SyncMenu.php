@@ -9,8 +9,8 @@ use App\Support\Cache\AppCache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Grava o menu que o código declara (ADR-031; quem descobre é o MenuDiscovery, pelo `permissions:sync`). Diferente do
- * sulradio, o padrão SEMPRE acompanha o código (nome, grupo, ícone, ordem, permissão); a troca feita na tela fica por
+ * Grava o menu que o código declara (ADR-031; quem descobre é o MenuDiscovery, pelo `permissions:sync`).
+ * O padrão SEMPRE acompanha o código (nome, grupo, ícone, ordem, permissão); a troca feita na tela fica por
  * cima e não é tocada. O que sumiu do código fica órfão (sai do menu) e volta se o código voltar.
  */
 final class SyncMenu

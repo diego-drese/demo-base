@@ -21,7 +21,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Usuários: quem opera o sistema (oka6: Users). Nome, e-mail, foto, perfil, página inicial e ativo. Cadastrar manda o link
+ * Usuários: quem opera o sistema. Nome, e-mail, foto, perfil, página inicial e ativo. Cadastrar manda o link
  * de primeiro acesso. Ninguém é apagado: desativa-se (o histórico continua ligado à pessoa).
  * As regras (e-mail único, não se desativar, sempre um Administrador) estão nas Actions de app/Domain/Identity.
  *

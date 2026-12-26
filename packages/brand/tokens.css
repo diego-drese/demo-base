@@ -3,7 +3,7 @@
  * aparência: com o sistema no ar, as cores vêm de Administração → Aparência (GET /api/v1/brand/tokens.css, ADR-028),
  * que sobrepõe estas. Um projeto novo pode trocar aqui o padrão dele. Mesmos valores de ThemeTokens::PALETTES['ouro'].
  * Os componentes nunca usam cor concreta (bg-blue-600): só estes tokens, pelos nomes de theme.css
- * (bg-surface, text-primary, bg-action text-on-action...). Mesmos nomes de token do prospek e do seadv2.
+ * (bg-surface, text-primary, bg-action text-on-action...).
  */
 :where(:root) {
   color-scheme: light;

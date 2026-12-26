@@ -1,9 +1,9 @@
 # ADR-036 — Todo container que fica rodando tem um init (tini) como PID 1
 
-**Status:** ACEITA · **Data:** 2026-12-02 · **Origem:** incidente em produção no Prospek (2026-11), revisto no
+**Status:** ACEITA · **Data:** 2026-12-02 · **Origem:** incidente em produção num sistema da equipe (2026-11), revisto no
 demo-base para os projetos novos já nascerem certos.
 
-## O que aconteceu no Prospek
+## O que aconteceu
 - O agendador rodava `php artisan schedule:work` como PID 1, sem init.
 - Uma tarefa com `->runInBackground()` a cada minuto vira `(comando ; php artisan schedule:finish ...) &` num `sh -c`:
   o subshell fica órfão e é adotado pelo PID 1. O PHP nunca chama `wait()` para ele, e ele fica **zumbi**.

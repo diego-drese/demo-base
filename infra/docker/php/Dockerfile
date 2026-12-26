@@ -1,4 +1,4 @@
-# Imagem PHP de desenvolvimento da API: mesma base FrankenPHP da produção (PHP 8.4), como no allux e no seadv2.
+# Imagem PHP de desenvolvimento da API: mesma base FrankenPHP da produção (PHP 8.4).
 FROM dunglas/frankenphp:1-php8.4-alpine
 
 ARG UID=1000

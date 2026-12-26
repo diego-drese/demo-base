@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * A ajuda dentro do sistema (ADR-032; base: travacerca/rodaro): a ajuda curta de cada tela (o "?" do cabeçalho) e o
+ * A ajuda dentro do sistema (ADR-032): a ajuda curta de cada tela (o "?" do cabeçalho) e o
  * manual (/ajuda). Equipe em /api/v1/help, portal em /api/v1/portal/help; cada app tem os seus textos
  * (resources/manual/web, resources/manual/portal). O texto é nosso (Markdown da equipe, nunca de usuário): mesmo assim
  * sai sem HTML cru e sem link perigoso.

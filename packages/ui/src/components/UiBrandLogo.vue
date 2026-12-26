@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 
 /**
- * Logo do produto: o símbolo e o nome. O nome vem do projeto, nunca fixo na tela (white label, como no prospek).
+ * Logo do produto: o símbolo e o nome. O nome vem do projeto, nunca fixo na tela (white label).
  * Sem logo enviada, o símbolo é desenhado pelo tema: um quadrado na cor do botão com a inicial do nome, e o nome na cor
  * do texto. Assim a marca se lê no claro e no escuro e acompanha qualquer tema. `variant="mark"` mostra só o símbolo.
  * Com `logo`, o símbolo é esse arquivo (ex.: `/favicon.svg`).
