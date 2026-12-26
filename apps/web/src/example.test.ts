@@ -12,6 +12,7 @@ vi.mock('@demo-base/api-client', async (original) => ({
       total: 60, people: 42, companies: 18, new_this_month: 5, credit_limit_cents: 1595000,
       by_month: { labels: ['out/26', 'nov/26'], data: [3, 5] },
       by_state: { labels: ['RS', 'SC'], data: [10, 7] },
+      by_day: { from: '2026-06-28', to: '2026-12-24', weeks: 26, days: [{ date: '2026-12-20', count: 3 }, { date: '2026-12-24', count: 1 }] },
       by_tag: { labels: ['VIP'], data: [4] },
     },
   })),
@@ -22,7 +23,7 @@ const { default: HomeView } = await import('./views/HomeView.vue');
 const { useSessionStore } = await import('@demo-base/auth');
 
 describe('painel de contatos (exemplo)', () => {
-  it('mostra os números, que levam à lista filtrada, e os três gráficos', async () => {
+  it('mostra os números, que levam à lista filtrada, os quatro gráficos e o calendário de atividade', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: defineComponent({ render: () => null }) }] });
     const wrapper = mount(ContactsDashboardView, { global: { plugins: [router] } });
     await flushPromises();
@@ -31,7 +32,7 @@ describe('painel de contatos (exemplo)', () => {
     expect(stats.text()).toContain('42');
     expect(stats.text()).toMatch(/R\$\s15\.950,00/);
     expect(stats.find('a[href="/cadastros/contatos?situacao=empresas"]').exists()).toBe(true);
-    expect(wrapper.findAll('canvas')).toHaveLength(3);
+    expect(wrapper.findAll('canvas')).toHaveLength(4);
   });
 });
 

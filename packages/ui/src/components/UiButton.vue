@@ -44,7 +44,7 @@ async function onClick(event: MouseEvent): Promise<void> {
       block && 'w-full',
       size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2.5',
       // Same border width on every variant: all buttons have the same height.
-      variant === 'primary' && 'border-action bg-action text-on-action hover:brightness-110',
+      variant === 'primary' && 'finish-action border-action bg-action text-on-action hover:brightness-110',
       variant === 'secondary' && 'border-default bg-surface text-primary hover:bg-elevated',
       // Every button looks like a button: the lightest one still has its outline.
       variant === 'ghost' && 'border-default bg-transparent text-secondary hover:bg-elevated hover:text-primary',

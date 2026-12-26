@@ -22,7 +22,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  * @property ?string $two_factor_secret
  * @property ?list<string> $two_factor_recovery_codes
  * @property ?CarbonImmutable $two_factor_confirmed_at
- * @property string $theme auto | light | dark
+ * @property string $theme auto | light | dark (padrão: dark)
  */
 interface Account extends Authenticatable
 {

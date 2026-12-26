@@ -106,13 +106,17 @@ final class ContactsTest extends TestCase
 
     public function test_the_dashboard_counts_and_needs_the_permission(): void
     {
-        Contact::factory()->count(3)->create(['kind' => 'person', 'state_id' => 43, 'city_id' => 4314902, 'tags' => ['vip'], 'credit_limit_cents' => 1000]);
-        Contact::factory()->create(['kind' => 'company', 'document' => '11222333000181', 'state_id' => 42, 'city_id' => 4205407, 'tags' => [], 'credit_limit_cents' => 0]);
+        // Cadastrados agora (a fábrica espalha as datas pelos últimos meses): o calendário de atividade conta os 4 em hoje.
+        Contact::factory()->count(3)->create(['kind' => 'person', 'state_id' => 43, 'city_id' => 4314902, 'tags' => ['vip'], 'credit_limit_cents' => 1000, 'created_at' => now()]);
+        Contact::factory()->create(['kind' => 'company', 'document' => '11222333000181', 'state_id' => 42, 'city_id' => 4205407, 'tags' => [], 'credit_limit_cents' => 0, 'created_at' => now()]);
         $viewer = User::factory()->create(['role_id' => Role::query()->create(['key' => 'leitura', 'name' => 'Leitura', 'permissions' => ['example.contacts.view']])->id]);
 
         $summary = $this->actingAs($viewer)->getJson('/api/v1/example/contacts/summary')->assertOk()->json('data');
         $this->assertSame([4, 3, 1, 3000], [$summary['total'], $summary['people'], $summary['companies'], $summary['credit_limit_cents']]);
         $this->assertSame(['RS', 'SC'], $summary['by_state']['labels']);
+        // O calendário de atividade: 26 semanas, e os cadastros de hoje somados no dia de hoje.
+        $this->assertSame(26, $summary['by_day']['weeks']);
+        $this->assertSame([['date' => $summary['by_day']['to'], 'count' => 4]], $summary['by_day']['days']);
         $this->assertSame(3, $summary['by_tag']['data'][array_search('VIP', $summary['by_tag']['labels'], true)]);
 
         $this->actingAs(User::factory()->create())->getJson('/api/v1/example/contacts/summary')->assertForbidden();

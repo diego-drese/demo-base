@@ -12,6 +12,7 @@ import {
   UiButton,
   UiCard,
   UiChart,
+  UiHeatmap,
   UiAvatarUpload,
   UiCheckboxGroups,
   UiChips,
@@ -141,6 +142,9 @@ const openedRow = computed(() => all.find((row) => row.id === opened.value) ?? n
 // ---------- Datas e gráficos
 const period = ref({ from: '', to: '' });
 const months = ['Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov'];
+
+/** Dias de mentira para o calendário de atividade: uns 4 em cada 10 dias das últimas 26 semanas, com 1 a 5 cadastros. */
+const heat = Array.from({ length: 180 }, (_, back) => ({ date: new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10), count: (back * 7919) % 10 < 4 ? 1 + ((back * 31) % 5) : 0 })).filter((day) => day.count > 0);
 
 async function fakeUpload(_file: File, progress: (percent: number) => void): Promise<void> {
   for (let p = 20; p <= 100; p += 20) {
@@ -309,8 +313,9 @@ const anchor = (title: string) => plain(title).replace(/[^a-z0-9]+/g, '-');
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
           <div><p class="mb-2 text-sm font-semibold">Barras (dinheiro)</p><UiChart type="bar" :labels="months" :series="[{ label: 'Vendas', data: [120000, 98000, 143000, 151000, 132000, 176000] }]" money /></div>
           <div><p class="mb-2 text-sm font-semibold">Linhas (duas séries)</p><UiChart type="line" :labels="months" :series="[{ label: 'Novos', data: [4, 7, 5, 9, 12, 10] }, { label: 'Saíram', data: [1, 2, 1, 3, 2, 4] }]" /></div>
-          <div><p class="mb-2 text-sm font-semibold">Rosca</p><UiChart type="doughnut" :labels="['RS', 'SC', 'PR', 'SP']" :series="[{ label: 'Contatos', data: [24, 18, 12, 9] }]" /></div>
+          <div><p class="mb-2 text-sm font-semibold">Rosca</p><UiChart type="doughnut" :labels="['RS', 'SC', 'PR', 'SP']" :series="[{ label: 'Contatos', data: [24, 18, 12, 9] }]" center="contatos" /></div>
           <div><p class="mb-2 text-sm font-semibold">Barras deitadas</p><UiChart type="bar" horizontal :labels="['Porto Alegre', 'Florianópolis', 'Curitiba', 'São Paulo']" :series="[{ label: 'Contatos', data: [14, 9, 7, 5] }]" /></div>
+          <div class="lg:col-span-2"><p class="mb-2 text-sm font-semibold">Calendário de atividade</p><UiHeatmap :days="heat" :weeks="26" :unit="['cadastro', 'cadastros']" /></div>
         </div>
       </UiCard>
 

@@ -117,12 +117,12 @@ const activeTo = computed(() => {
 
     <aside
       data-print-hide
-      class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-default bg-surface transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
+      class="finish-rail fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-default bg-surface transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
       :class="[open ? 'translate-x-0' : '-translate-x-full', collapsed ? 'lg:w-16' : '2xl:w-72']"
       :data-collapsed="collapsed ? 'true' : undefined"
     >
       <div class="flex items-center justify-between gap-2 pt-5 pb-4" :class="collapsed ? 'px-5 lg:flex-col lg:px-2' : 'px-5'">
-        <RouterLink to="/" class="min-w-0 text-xl" :class="collapsed ? 'lg:hidden' : ''"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
+        <RouterLink to="/" class="flex min-w-0 text-base" :class="collapsed ? 'lg:hidden' : ''"><UiBrandLogo :name="productName" :image="logo" /></RouterLink>
         <button
           type="button"
           class="hidden size-9 shrink-0 place-items-center rounded-md text-secondary hover:bg-elevated hover:text-primary lg:inline-grid"
@@ -149,7 +149,7 @@ const activeTo = computed(() => {
       </div>
 
       <nav class="flex-1 overflow-y-auto pb-4" :class="collapsed ? 'px-3 lg:px-2' : 'px-3'" aria-label="Menu" data-test="nav">
-        <RouterLink v-if="back" :to="back.to" :title="back.label" class="mb-2 flex items-center gap-2 rounded-md bg-action px-3 py-2 text-sm font-semibold text-on-action hover:brightness-110" data-test="nav-back">
+        <RouterLink v-if="back" :to="back.to" :title="back.label" class="finish-action mb-2 flex items-center gap-2 rounded-md bg-action px-3 py-2 text-sm font-semibold text-on-action hover:brightness-110" data-test="nav-back">
           <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
           <span :class="hideWhenCollapsed">{{ back.label }}</span>
         </RouterLink>
@@ -165,7 +165,7 @@ const activeTo = computed(() => {
             :to="item.to"
             :title="collapsed ? item.label : undefined"
             class="flex items-center gap-3 rounded-md px-3 py-1.5 text-sm font-semibold hover:bg-elevated hover:text-primary"
-            :class="[item.to === activeTo ? 'bg-action/10 text-action' : 'text-secondary', collapsed ? 'lg:justify-center lg:px-0 lg:py-2' : '']"
+            :class="[item.to === activeTo ? 'finish-current bg-action/10 text-action' : 'text-secondary', collapsed ? 'lg:justify-center lg:px-0 lg:py-2' : '']"
             :aria-current="item.to === activeTo ? 'page' : undefined"
             :data-test="`nav-${item.to}`"
           >

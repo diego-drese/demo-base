@@ -93,8 +93,8 @@ final class SessionController
                 'enabled' => $mfa->enabled($user),
                 'passed' => $request->hasSession() && $request->session()->get(Mfa::SESSION_PASSED) !== null,
             ],
-            // Claro, escuro ou automático: o app aplica e guarda no navegador (ADR-028).
-            'preferences' => ['theme' => $user->theme ?? 'auto'],
+            // Claro, escuro ou automático: o app aplica e guarda no navegador (ADR-028). Quem não escolheu fica no escuro.
+            'preferences' => ['theme' => $user->theme ?? 'dark'],
             // Termos obrigatórios publicados que a pessoa ainda não aceitou: o app leva para /termos/aceitar (ADR-030).
             'terms_pending' => count(app(PendingTerms::class)->pending(Fronts::of($request, $user->accountType()), $user->accountType(), (int) $user->id)),
             'product' => ['name' => app(Branding::class)->name()],

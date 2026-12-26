@@ -491,14 +491,26 @@ Antes, confira no Catálogo se já não existe um que resolva. Dois jeitos de fa
 
 ## Trocar as cores, o nome, a logo e o ícone
 - **Com o sistema no ar** (o normal): Administração → **Aparência**, como super administrador.
-  1. Escolha um dos 10 temas prontos e ajuste as cores do claro e do escuro, se quiser.
+  1. Escolha um dos 11 temas prontos (cada cartão mostra uma amostra do claro e do escuro) e ajuste as cores, se
+     quiser.
   2. Mude o nome e envie a logo e o ícone.
   3. Salvar. Vale na hora para a equipe, o portal e os e-mails. Tema ilegível (contraste baixo) é recusado.
 - **O padrão do projeto** (antes da API responder, ou instalação nova): `packages/brand/tokens.css` (claro e escuro) e o
   tema padrão em `ThemeTokens::DEFAULT_PRESET` (`app/Domain/System/Appearance/ThemeTokens.php`).
-- **Mais um tema pronto:** uma linha em `ThemeTokens::PALETTES` (primária e destaque do claro e do escuro). O teste
-  `AppearanceTest` confere o contraste de todos.
-- **Cada pessoa:** Automático / Claro / Escuro em "Meu perfil".
+- **Mais um tema pronto:** uma entrada em `ThemeTokens::PALETTES`, com as dez cores do claro e as dez do escuro na
+  ordem de `PALETTE_ORDER` (fundo, cartão, elevada, borda, três textos, botão, destaque, texto do botão). **Um tema é
+  uma família de cor inteira:** o fundo e os textos puxam para a cor do botão, e o destaque é da mesma família. Não
+  ponha uma cor solta sobre o fundo de outro tema. O teste `AppearanceTest` confere o contraste de todos.
+- **O padrão é o Ouro** (preto quente com ouro no escuro, creme com grafite no claro). Mudou o padrão? Troque junto o
+  `packages/brand/tokens.css`, que tem de trazer as mesmas cores.
+- **O acabamento** (`packages/brand/theme.css`) vale para qualquer tema, porque sai dos tokens: a luz da marca e a
+  malha de pontos no fundo, `finish-surface` nos cartões, `finish-action` no botão principal, `finish-rail` no menu e
+  `finish-current` no item em que a pessoa está. Cartão ou botão principal novo: use o `UiCard` e o `UiButton`, que
+  já trazem; fora deles, acrescente a classe.
+- **Cada pessoa:** Automático / Claro / Escuro em "Meu perfil". **Quem não escolheu abre no escuro** (padrão da
+  coluna `theme` e `DEFAULT_THEME` em `packages/auth/src/theme.ts`; o script do `index.html` aplica antes de desenhar).
+- **A marca sem logo enviada** é desenhada pelo tema (`UiBrandLogo`: quadrado na cor do botão com a inicial + o nome):
+  lê-se no claro e no escuro. A logo enviada é uma imagem só para os dois temas: letras claras somem no tema claro.
 - **Nos componentes,** nunca cor concreta (`bg-blue-600`): só as semânticas (`bg-action`, `text-primary`...). É o que
   faz o tema e o escuro funcionarem.
 

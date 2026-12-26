@@ -209,7 +209,7 @@ async function done(result: Outcome): Promise<void> {
     </div>
 
     <UiAlert v-if="error" tone="danger">{{ error }}</UiAlert>
-    <div v-else class="overflow-hidden rounded-lg border border-default bg-surface">
+    <div v-else class="finish-surface overflow-hidden rounded-lg border border-default bg-surface">
       <UiSpinner v-if="loading && !meta" />
       <template v-else>
         <UiDataTable

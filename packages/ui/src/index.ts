@@ -42,6 +42,7 @@ export { default as UiIcon } from './components/UiIcon.vue';
 export { default as UiIconPicker } from './components/UiIconPicker.vue';
 export { default as UiStatCard } from './components/UiStatCard.vue';
 export { default as UiChart } from './components/UiChart.vue';
+export { default as UiHeatmap } from './components/UiHeatmap.vue';
 export { default as UiAuditHistory } from './components/UiAuditHistory.vue';
 
 // Telas de lista/cadastro (padrão Resource, ADR-011/015): a tela genérica e as peças dela

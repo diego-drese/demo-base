@@ -693,3 +693,12 @@ verdade.
 
 **Próximo passo:** levar o bloco 22 para o Demonstração; depois, o primeiro projeto de verdade.
 
+## 2026-12-26 — Tema Ouro e temas refeitos (pedido do Luan)
+- **Tema (ADR-028, revisão de 2026-12-24):** o padrão passa a ser o Ouro, os outros dez foram refeitos em famílias de
+  cor inteiras, há um acabamento comum em `packages/brand/theme.css`, e quem não escolheu abre no escuro (migration).
+- **Telas:** Aparência com amostras do claro e do escuro, tela de entrar nova, marca desenhada pelo tema.
+- **Gráficos:** `UiChart` refeito, `UiHeatmap` novo e Painel de contatos rediagramado (o resumo da API ganhou `by_day`).
+- **Auditoria:** textos dos eventos que faltavam, com o `AuditEventsHaveLabelsTest` para não faltar de novo.
+- API (164), front e lint passaram.
+
+**Próximo passo:** o Luan confere no navegador e o Diego revisa o branch `tema-ouro`; depois, PR para a `homolog`.

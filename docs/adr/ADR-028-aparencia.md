@@ -46,3 +46,27 @@
   - O app guarda também no navegador. Um script no `index.html` aplica antes de desenhar, sem piscar.
   - A escolha não entra na auditoria.
 - **Auditoria:** salvar a aparência e trocar logo ou ícone ficam registrados.
+
+## Revisão de 2026-12-24: tema Ouro e temas refeitos (pedido do Luan)
+- **O padrão passa a ser o Ouro** (preto quente com ouro no escuro, creme com grafite no claro), no lugar do Azul. São
+  **11 temas** agora.
+- **Os outros dez foram refeitos.** Antes, só a cor do botão e a de destaque mudavam, sobre o mesmo fundo
+  azul-marinho, e o destaque vinha de outra família (azul com ciano, roxo com rosa). Agora cada tema traz o fundo, os
+  cartões, as bordas e os textos na própria família de cor, e o destaque é um tom do botão. As chaves (`azul`,
+  `verde`...) não mudaram: quem já tinha um tema salvo continua com as cores que salvou.
+- **Acabamento** em `packages/brand/theme.css`, igual para todos os temas: luz da marca e malha de pontos no fundo,
+  cartões com fio de luz e sombra, botão principal com brilho, marcador no item atual do menu.
+- **A tela Aparência** mostra cada tema como uma amostra do claro e do escuro, e marca o que está em uso.
+- **Gráficos** (`UiChart`): área em degradê, rosca em tons da cor principal com o total no meio, dica e grade no tema.
+  O Início do exemplo ganhou a seção de gráficos nova.
+- Está no branch `tema-ouro`, para o Diego revisar.
+- **O escuro é o padrão** (pedido do Luan, mesma data): quem ainda não escolheu abre no escuro, no lugar do automático.
+  O automático continua existindo para quem o escolher. Quem já tinha "auto" gravado continua com ele.
+- **A marca sem logo enviada é desenhada pelo tema** (símbolo com a inicial + nome em texto), para se ler no claro e no
+  escuro. A tela de entrar ganhou a marca no centro e o segundo caminho ("Receber um link por e-mail") como botão.
+- **Gráficos, segunda passada** (mesma data): barras com a maior em destaque e o valor em cima, ranking com trilho,
+  entrada em cascata e desenho só quando o gráfico entra na tela. Componente novo `UiHeatmap` (calendário de atividade,
+  um quadrado por dia). O Painel de contatos do exemplo foi rediagramado numa grade de 12 colunas: quatro números,
+  atividade e dias da semana em metades, e a curva por mês com a rosca e o ranking; o resumo da API ganhou `by_day`.
+- **Fica em aberto:** uma logo enviada serve aos dois temas; logo de letras claras some no tema claro. Uma segunda logo
+  para o tema escuro resolveria, e não foi feita.

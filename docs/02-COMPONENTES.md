@@ -60,8 +60,9 @@ moeda. Temos um padrão, senão cada projeto fica diferente, e se eu precisar da
 | `UiAvatar` | Foto da pessoa ou a inicial | seadv2 |
 | `UiAuditHistory` | **Histórico** de um registro: quem fez o quê e quando, antes → depois e detalhes (textos prontos da API) | seadv2 (`AuditHistory`/`AuditChanges`) |
 | `UiBrandLogo` | Símbolo + nome do produto (nunca fixo na tela); com `image`, a logo enviada em Aparência | seadv2 / prospek |
-| `UiStatCard` | Número que pede atenção, com link para a lista já filtrada | rodaro |
-| `UiChart` | Gráfico (Chart.js): barras (também deitadas e empilhadas), linhas, pizza, rosca, com as cores do tema; `money` para centavos | novo |
+| `UiStatCard` | Número que pede atenção, com link para a lista já filtrada; o tamanho do valor acompanha a largura do cartão (um valor em dinheiro não é cortado) | rodaro |
+| `UiChart` | Gráfico (Chart.js): barras (também deitadas e empilhadas), linhas (área em degradê com uma série), pizza, rosca (tons da cor principal; `center` escreve o total no meio), com as cores do tema; barras com uma série destacam a maior (`highlight="none"` desliga) e, deitadas, viram ranking com trilho e valor; `money` para centavos | novo |
+| `UiHeatmap` | Calendário de atividade no estilo do GitHub: uma coluna por semana, um quadrado por dia, mais forte quanto mais aconteceu; dica por dia e legenda | novo |
 
 ## Telas de lista/cadastro (padrão Resource)
 | Componente | Para quê |

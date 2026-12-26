@@ -107,6 +107,21 @@ describe('UiChart', () => {
   });
 });
 
+describe('UiHeatmap', () => {
+  it('uma coluna por semana, o dia mais cheio no nível 4 e os dias depois do fim escondidos', async () => {
+    const { default: UiHeatmap } = await import('./UiHeatmap.vue');
+    // 2026-12-23 é uma quarta: a última coluna vai de domingo 20 a sábado 26, com quinta a sábado escondidos.
+    const wrapper = mount(UiHeatmap, { props: { weeks: 4, end: '2026-12-23', unit: ['cadastro', 'cadastros'], days: [{ date: '2026-12-22', count: 8 }, { date: '2026-12-01', count: 1 }, { date: '2020-01-01', count: 99 }] } });
+
+    expect(wrapper.findAll('[data-date]')).toHaveLength(28);
+    expect(wrapper.get('[data-date="2026-11-29"]').attributes('data-level')).toBe('0');
+    expect(wrapper.get('[data-date="2026-12-22"]').attributes('data-level')).toBe('4');
+    expect(wrapper.get('[data-date="2026-12-01"]').attributes('data-level')).toBe('1');
+    expect(wrapper.get('[data-date="2026-12-24"]').classes()).toContain('invisible');
+    expect(wrapper.get('[data-test="heatmap-summary"]').text()).toBe('9 cadastros nas últimas 4 semanas.');
+  });
+});
+
 describe('useToasts + UiToasts', () => {
   it('mostra o aviso e fecha', async () => {
     const wrapper = mount(UiToasts);

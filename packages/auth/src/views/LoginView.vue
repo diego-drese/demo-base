@@ -7,8 +7,8 @@ import AuthLayout from '../AuthLayout.vue';
 import { useSessionStore } from '../session';
 
 /**
- * Entrar. Dois jeitos na mesma tela: e-mail + senha, ou "esqueci a senha / entrar sem senha", que manda o link de uso
- * único por e-mail. O link também é o primeiro acesso de quem foi cadastrado.
+ * Entrar. Dois jeitos na mesma tela: e-mail + senha, ou "receber um link por e-mail" (para quem esqueceu a senha ou
+ * prefere entrar sem ela), que manda o link de uso único. O link também é o primeiro acesso de quem foi cadastrado.
  * No portal, se o servidor ligar (PORTAL_GOOGLE_ENABLED), aparece "Entrar com o Google"; a volta com erro chega em ?erro=.
  */
 const session = useSessionStore();
@@ -50,7 +50,7 @@ function useLink(): void {
 </script>
 
 <template>
-  <AuthLayout v-if="mode === 'password'" title="Entrar" description="Use o seu e-mail e a sua senha.">
+  <AuthLayout v-if="mode === 'password'" title="Acesse a sua conta" description="Entre com o seu e-mail e a sua senha.">
     <form class="space-y-4" data-test="login-form" @submit.prevent="enter">
       <UiAlert v-if="login.message || failure" tone="danger" data-test="login-error">{{ login.message || failure }}</UiAlert>
       <UiField v-model="login.data.email" label="E-mail" type="email" autocomplete="username" :error="login.error('email')" required />
@@ -62,9 +62,12 @@ function useLink(): void {
         <span aria-hidden="true" class="font-extrabold">G</span> Entrar com o Google
       </a>
     </div>
-    <p class="mt-6 text-center text-sm">
-      <button type="button" class="font-semibold text-action hover:underline" data-test="use-link" @click="useLink">Esqueci a senha ou quero entrar sem senha</button>
-    </p>
+    <!-- O segundo jeito de entrar fica separado do primeiro, como um botão, e não como um link perdido no rodapé. -->
+    <div class="mt-6 flex items-center gap-3 text-xs font-semibold text-muted" aria-hidden="true">
+      <span class="flex-1 border-t border-default" />ou<span class="flex-1 border-t border-default" />
+    </div>
+    <UiButton class="mt-6" variant="secondary" block data-test="use-link" @click="useLink">Receber um link por e-mail</UiButton>
+    <p class="mt-3 text-center text-xs text-muted">Para quem esqueceu a senha ou prefere entrar sem ela.</p>
   </AuthLayout>
 
   <AuthLayout v-else title="Receber um link de acesso" description="Mandamos um link para o seu e-mail. Com ele você entra e, se quiser, escolhe uma senha nova.">

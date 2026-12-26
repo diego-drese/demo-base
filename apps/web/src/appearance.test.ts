@@ -39,10 +39,12 @@ describe('Administração → Aparência', () => {
 
     expect(wrapper.findAll('[data-test^="preset-"]')).toHaveLength(2);
     await wrapper.get('[data-test="preset-verde"]').trigger('click');
-    expect((wrapper.get('[data-test="preview"]').attributes('style') ?? '').toLowerCase()).toContain('--action-primary: #15803d');
-
-    await wrapper.get('[data-test="mode-dark"]').trigger('click');
+    // A prévia (a tela de entrar em miniatura) abre no escuro, que é o padrão.
     expect((wrapper.get('[data-test="preview"]').attributes('style') ?? '').toLowerCase()).toContain('--action-primary: #4ade80');
+    expect(wrapper.get('[data-test="preview"]').text()).toContain('Acesse a sua conta');
+
+    await wrapper.get('[data-test="mode-light"]').trigger('click');
+    expect((wrapper.get('[data-test="preview"]').attributes('style') ?? '').toLowerCase()).toContain('--action-primary: #15803d');
 
     await wrapper.get('[data-test="appearance-save"]').trigger('click');
     await flushPromises();

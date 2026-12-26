@@ -86,6 +86,57 @@ body {
   }
 }
 
+/*
+ * Acabamento: o que faz o sistema parecer acabado, e não só colorido. Tudo sai dos tokens, então vale para qualquer
+ * tema e para o claro e o escuro.
+ *  - fundo: uma luz da cor da marca no canto e uma malha de pontos que some para baixo;
+ *  - .finish-surface: cartão com um fio de luz no topo, um degradê curto e sombra macia;
+ *  - .finish-action: o botão principal com brilho de metal;
+ *  - .finish-rail: o menu lateral, com a luz da marca no alto;
+ *  - .finish-current: o item em que a pessoa está, com o marcador na borda.
+ */
+:root {
+  --finish-shade: light-dark(rgb(26 25 22 / 0.07), rgb(0 0 0 / 0.5));
+  --finish-edge: light-dark(rgb(255 255 255 / 0.9), color-mix(in srgb, var(--text-primary) 9%, transparent));
+  --finish-dot: light-dark(color-mix(in srgb, var(--text-primary) 17%, transparent), color-mix(in srgb, var(--text-primary) 15%, transparent));
+}
+
+body {
+  background-image: radial-gradient(70rem 34rem at 92% -12%, light-dark(color-mix(in srgb, var(--brand-primary) 11%, transparent), color-mix(in srgb, var(--brand-primary) 13%, transparent)), transparent 64%);
+  background-attachment: fixed;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, var(--finish-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(130% 100% at 78% 0%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(130% 100% at 78% 0%, #000 0%, transparent 78%);
+}
+
+@layer components {
+  .finish-surface {
+    background-image: linear-gradient(180deg, light-dark(transparent, color-mix(in srgb, var(--text-primary) 3.5%, transparent)), transparent 7rem);
+    box-shadow: inset 0 1px 0 var(--finish-edge), 0 1px 2px var(--finish-shade), 0 18px 36px -24px var(--finish-shade);
+  }
+  .finish-action {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 52%, rgb(0 0 0 / 0.1));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38), 0 8px 20px -10px color-mix(in srgb, var(--action-primary) 75%, transparent);
+  }
+  .finish-rail {
+    background-image: radial-gradient(22rem 14rem at 0% 0%, light-dark(color-mix(in srgb, var(--brand-primary) 7%, transparent), color-mix(in srgb, var(--brand-primary) 9%, transparent)), transparent 70%);
+  }
+  .finish-current {
+    box-shadow: inset 2px 0 0 var(--action-primary);
+  }
+  h1 {
+    letter-spacing: -0.02em;
+  }
+}
+
 /* Controle de formulário padrão: mesma altura, fonte e borda em todos os campos. */
 @layer components {
   .ui-control {
@@ -96,4 +147,5 @@ body {
 @media print {
   [data-print-hide] { display: none !important; }
   body { background: #fff !important; }
+  body::before { display: none; }
 }
